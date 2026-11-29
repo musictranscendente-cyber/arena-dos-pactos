@@ -2691,3 +2691,20 @@ body.tab-skin.batalha:not(.rot)::before,body.tab-skin.batalha.rot #app::before{f
 .hub-nome-linha b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hub-edit{flex:none;font:inherit;font-size:min(3cqh,11.5px);font-weight:800;color:#3a1d00;background:linear-gradient(180deg,#ffe9a8,#e8b04a);border:1px solid #fff2b0;border-radius:12px;padding:1px 8px;cursor:pointer;line-height:1.5;box-shadow:0 1px 3px #0008}
 @media (max-height:420px){.pv-tab.grande{gap:6px;padding:6px}.pv-tab.grande .pv-plat{grid-template-columns:repeat(3,22px);gap:3px;padding:4px}.pv-tab.grande i{height:18px}.pv-camp.grande{width:130px;height:96px}.vs-nome-campo{margin-bottom:4px}}
+/* Loja: pacotes de Gemas */
+.vs-aba.aba-gemas{background:linear-gradient(180deg,#3a8fe0,#2a5ab0);color:#fff;border-color:#9fd0ff}
+.vs-aba.aba-gemas.on{background:linear-gradient(180deg,#8fe0ff,#3a9fe8);color:#08204a;border-color:#fff}
+.gm-aviso{margin:4px 0 8px;padding:8px 12px;border-radius:10px;background:#ffffff14;font-size:14px;text-align:center;color:#e6defa}
+.gm-grade{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;flex:none}
+.gm-pac{position:relative;font:inherit;color:#fff;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 6px 10px;border-radius:14px;
+  background:radial-gradient(120% 80% at 50% 0%,#3d6fd8,#1c2a6a 70%);border:2px solid #9fd0ff;box-shadow:0 4px 0 #0b1236,0 0 16px #3a8fe066}
+.gm-pac.p3{background:radial-gradient(120% 80% at 50% 0%,#a05ae0,#3a1a7a 70%);border-color:#ffd76a;box-shadow:0 4px 0 #1a0a36,0 0 20px #ffd76a66}
+.gm-pac:disabled{cursor:default;filter:grayscale(.5) brightness(.8)}
+.gm-pac:not(:disabled):active{translate:0 2px}
+.gm-bonus{position:absolute;top:-8px;right:-6px;background:linear-gradient(180deg,#ff7a5a,#d62f2f);border:2px solid #fff;border-radius:10px;padding:0 6px;font-size:12px;font-weight:900;rotate:8deg}
+.gm-pilha{font-size:22px;line-height:1.2;letter-spacing:-6px;filter:drop-shadow(0 2px 3px #000a);min-height:30px}
+.gm-qtd{font-family:var(--fonte-titulo);font-size:26px;line-height:1;text-shadow:0 2px 0 #0008}
+.gm-pac small{font-size:12px;color:#cfe6ff;font-weight:700}
+.gm-preco{margin-top:6px;background:linear-gradient(180deg,#ffe9a8,#e8b04a);color:#3a1d00;font-weight:900;font-size:15px;border-radius:10px;padding:3px 12px;box-shadow:0 2px 0 #7a4a00}
+.gm-msg{text-align:center;margin-top:10px}.gm-dica{text-align:center;margin-top:8px}
+@media (max-width:620px){body:not(.rot) .gm-grade{grid-template-columns:repeat(2,1fr)}}

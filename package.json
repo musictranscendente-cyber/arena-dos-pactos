@@ -35,6 +35,7 @@
     "@capacitor/browser": "^8.0.5",
     "@capacitor/core": "^8.5.3",
     "@capawesome/capacitor-app-update": "8.1.0",
+    "@capgo/native-purchases": "8.9.16",
     "@supabase/supabase-js": "^2.117.3",
     "zod": "^4.6.5"
   }

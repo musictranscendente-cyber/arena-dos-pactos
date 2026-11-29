@@ -46,6 +46,7 @@ import { sortearRival, type Rival } from '../meta/ranking';
 import { buscaHtml, ligaNome, premioTemporadaHtml, rankingHtml, vsRankHtml, type AcessoRanking } from './ranking';
 import { aplicarTabuleiro, avatarHtml, nomeVisual, visualHtml, type TelaVisual } from './visual';
 import { comprarVisual, itemVisual, podeComprar, usarVisual } from '../meta/cosmeticos';
+import { comprarPacote, iniciarPagamentos } from '../services/pagamento';
 import { lerConvidado, lerDev, lerNivel, salvarDev, lerTelaCampanha, salvarConvidado, salvarNivel, salvarTelaCampanha } from '../services/preferencias';
 
 /** Nome da raridade em minúsculas, para os avisos. */
@@ -989,6 +990,16 @@ function menuClick(a: string | undefined, t: HTMLElement): boolean {
       dialogo = 'visual'; render(); return true;
     case 'vis-aba': telaVisual = { ...telaVisual, aba: t.dataset.a as TelaVisual['aba'], sel: null, confirmar: false, msg: '' }; render(); return true;
     case 'vis-item': telaVisual = { ...telaVisual, sel: t.dataset.id!, confirmar: false, msg: '' }; tocar('selecionar'); render(); return true;
+    case 'gema-comprar': {
+      if (telaVisual.comprando) return true;
+      telaVisual = { ...telaVisual, comprando: true, msg: T.vis.comprando };
+      render();
+      void comprarPacote(t.dataset.id!).then(r => {
+        telaVisual = { ...telaVisual, comprando: false, msg: r === 'ok' ? telaVisual.msg : r === 'pendente' ? T.vis.pendente : r === 'cancelada' ? T.vis.cancelada : T.vis.erroCompra };
+        if (!M) render();
+      });
+      return true;
+    }
     case 'vis-comprar-nao': telaVisual = { ...telaVisual, confirmar: false }; render(); return true;
     case 'vis-comprar': {
       // 1º toque: confere a moeda e pede confirmação (nada é gasto ainda)
@@ -1650,6 +1661,13 @@ export function startApp(): void {
   if (!dev && prog.teste) mudarProgresso({ ...prog, teste: false });
   anotar('abriu');
   aplicarTabuleiro(prog.visual.tabuleiro);
+  // compras de Gemas (Play Store): entrega as que ficaram pela metade e deixa a Loja pronta
+  void iniciarPagamentos(gemas => {
+    mudarProgresso({ ...prog, gemas: prog.gemas + gemas });
+    tocar('vitoria');
+    telaVisual = { ...telaVisual, comprando: false, msg: T.vis.recebeu(gemas) };
+    if (!M) render();
+  }).then(() => { if (!M && dialogo === 'visual') render(); });
   conferirAtualizacao();
   void import('@capacitor/app').then(({ App }) => App.addListener('resume', conferirAtualizacao)).catch(() => undefined);
   void iniciarAnuncios(pausarSom, () => { prog = lerProgresso(); meus = lerDecks(); perfil = lerPerfil(); if (!M) render(); }).then(() => { avisarCarregou(); if (temAnuncios() && M?.fim) render(); });

@@ -10,9 +10,10 @@ import { T } from '../data/textos';
 import { AVATARES, CAMPEOES, itemVisual, podeComprar, TABULEIROS, temVisual, type ItemVisual, type TipoVisual } from '../meta/cosmeticos';
 import type { Progresso } from '../meta/progresso';
 import { moedasHtml } from './colecao';
+import { pacoteDisponivel, PACOTES, precoDe, situacaoPagamento } from '../services/pagamento';
 import { ic, sg as sgImg } from './icones';
 
-export interface TelaVisual { modo: 'loja' | 'meus'; aba: TipoVisual; sel: string | null; confirmar: boolean; msg: string }
+export interface TelaVisual { modo: 'loja' | 'meus'; aba: TipoVisual | 'gemas'; sel: string | null; confirmar: boolean; msg: string; comprando?: boolean }
 
 const esc = (x: string) => x.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 
@@ -95,13 +96,14 @@ const precoHtml = (i: ItemVisual) => !i.preco ? T.vis.gratis
  */
 export function visualHtml(p: Progresso, t: TelaVisual, signo: Signo, nome = ''): string {
   const loja = t.modo === 'loja';
-  const todos = t.aba === 'tabuleiro' ? TABULEIROS : t.aba === 'duelo' ? CAMPEOES : AVATARES;
+  if (t.aba === 'gemas' && !loja) t = { ...t, aba: 'avatar' };
+  const aba = t.aba;
+  if (aba === 'gemas') return molduraHtml(p, t, gemasHtml(t), true);
+  const todos = aba === 'tabuleiro' ? TABULEIROS : aba === 'duelo' ? CAMPEOES : AVATARES;
   const lista = todos.filter(i => (loja ? !!i.preco : temVisual(p, i.id)));
-  const usando = p.visual[t.aba] || (t.aba === 'avatar' ? `av-sg-${signo}` : '');
+  const usando = p.visual[aba] || (aba === 'avatar' ? `av-sg-${signo}` : '');
   const sel = (t.sel && lista.some(i => i.id === t.sel) ? itemVisual(t.sel) : undefined)
     ?? (lista.some(i => i.id === usando) ? itemVisual(usando) : undefined) ?? lista[0];
-  const abas = (['avatar', 'duelo', 'tabuleiro'] as TipoVisual[]).map(a =>
-    `<button class="vs-aba${a === t.aba ? ' on' : ''}" data-act="vis-aba" data-a="${a}" aria-pressed="${a === t.aba}">${T.vis.abas[a]}</button>`).join('');
   const itens = lista.map(i => {
     const tem = temVisual(p, i.id), uso = usando === i.id;
     const etiqueta = uso ? `✓ ${T.vis.usando}` : tem ? (loja ? `✓ ${T.vis.comprado}` : T.vis.usar) : precoHtml(i);
@@ -126,11 +128,34 @@ export function visualHtml(p: Progresso, t: TelaVisual, signo: Signo, nome = '')
   // personalizar: nome de invocador no alto (o mesmo campo das Configurações)
   const campoNome = loja ? '' : `<label class="vs-nome-campo">${T.cfgNome}<input id="cfg-nome" type="text" maxlength="16" autocomplete="off" spellcheck="false" value="${esc(nome)}" placeholder="${T.invocador}"></label>`;
   const vazio = `<p class="vs-vazio">${loja ? T.vis.tudoComprado : T.vis.nadaAinda}</p>`;
+  return molduraHtml(p, t, campoNome + `<div class="vs-corpo">${det || '<div class="vs-det"></div>'}<div class="vs-grade">${itens || vazio}</div></div>`, loja);
+}
+
+/** Título, moedas, abas e atalho (Loja ⇄ Personalizar) em volta do conteúdo. */
+function molduraHtml(p: Progresso, t: TelaVisual, conteudo: string, loja: boolean): string {
+  const lista: (TipoVisual | 'gemas')[] = loja ? ['gemas', 'avatar', 'duelo', 'tabuleiro'] : ['avatar', 'duelo', 'tabuleiro'];
+  const abas = lista.map(a => `<button class="vs-aba${a === t.aba ? ' on' : ''}${a === 'gemas' ? ' aba-gemas' : ''}" data-act="vis-aba" data-a="${a}" aria-pressed="${a === t.aba}">${a === 'gemas' ? `💎 ${T.vis.gemas}` : T.vis.abas[a]}</button>`).join('');
   const atalho = loja
     ? `<button class="btn rc vs-atalho" data-act="personalizar">✏️ ${T.vis.personalizar}</button>`
     : `<button class="btn rc vs-atalho" data-act="loja">🛒 ${T.vis.irLoja}</button>`;
   return `<div class="ov visual ${loja ? 'modo-loja' : 'modo-meus'}"><div class="panel wide vs-painel">`
     + `<div class="gtop vs-topo"><h2>${loja ? `🛒 ${T.vis.titulo}` : `✏️ ${T.vis.personalizar}`}</h2>${moedasHtml(p)}<button class="m-fecha" data-act="fechar" aria-label="${T.sair}">✕</button></div>`
-    + `<div class="vs-abas">${abas}${atalho}</div>${campoNome}`
-    + `<div class="vs-corpo">${det || '<div class="vs-det"></div>'}<div class="vs-grade">${itens || vazio}</div></div></div></div>`;
+    + `<div class="vs-abas">${abas}${atalho}</div>${conteudo}</div></div>`;
+}
+
+/** Aba de Gemas: os pacotes à venda pela Google Play (no site e no APK, avisa que é só pelo app da Play Store). */
+function gemasHtml(t: TelaVisual): string {
+  const sit = situacaoPagamento();
+  const aviso = sit === 'fora' ? `<p class="gm-aviso">${T.vis.soNaPlay}</p>`
+    : sit === 'carregando' ? `<p class="gm-aviso">${T.vis.carregandoLoja}</p>`
+    : sit === 'indisponivel' ? `<p class="gm-aviso">${T.vis.lojaIndisponivel}</p>` : '';
+  const cards = PACOTES.map((pac, i) => {
+    const pode = pacoteDisponivel(pac) && !t.comprando;
+    return `<button class="gm-pac p${i}" data-act="gema-comprar" data-id="${pac.id}" ${pode ? '' : 'disabled'}>`
+      + (pac.bonus ? `<span class="gm-bonus">+${pac.bonus}%</span>` : '')
+      + `<span class="gm-pilha" aria-hidden="true">${'💎'.repeat(i + 1)}</span>`
+      + `<b class="gm-qtd">${pac.gemas.toLocaleString(EN ? 'en-US' : 'pt-BR')}</b><small>${T.vis.gemas}</small>`
+      + `<span class="gm-preco">${precoDe(pac)}</span></button>`;
+  }).join('');
+  return `${aviso}<div class="gm-grade">${cards}</div>${t.msg ? `<p class="vs-msg gm-msg">${t.msg}</p>` : ''}<p class="vs-dica gm-dica">${T.vis.gemasDica}</p>`;
 }
