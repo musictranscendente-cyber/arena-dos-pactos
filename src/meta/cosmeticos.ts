@@ -146,6 +146,12 @@ export function usarVisual(p0: Progresso, id: string): Progresso {
 }
 
 /** Avatar de um jogador da arena (bot): uns usam o medalhão, outros uma criatura (sempre o mesmo para o mesmo bot). */
+/** Tabuleiro de um jogador da arena (bot): quase metade usa o clássico; os outros, um dos que estão à venda. */
+export function tabuleiroDoBot(sorte: number): string {
+  const pagos = TABULEIROS.filter(t => t.preco);
+  return sorte < 0.45 ? 'tab-classico' : pagos[Math.floor(((sorte - 0.45) / 0.55) * pagos.length) % pagos.length].id;
+}
+
 export function avatarDoBot(signo: Signo, sorte: number): string {
   if (sorte < 0.45) return `av-sg-${signo}`;
   return `av-${signo}${sorte < 0.7 ? '23' : sorte < 0.88 ? '24' : '25'}`;

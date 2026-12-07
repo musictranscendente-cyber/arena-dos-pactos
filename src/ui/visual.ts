@@ -47,14 +47,18 @@ export function varsTabuleiro(id: string): string {
     + `--tab-borda:${t.borda};--tab-brilho:${t.brilho};--tab-cena:${t.cena};--tab-friso:${t.friso}`;
 }
 
-/** Põe o tabuleiro escolhido no <body> (as regras do CSS só valem durante a partida). */
-export function aplicarTabuleiro(id: string): void {
+/**
+ * Põe o tabuleiro de um lado no <body> (as regras do CSS só valem durante a partida e só pintam aquele lado):
+ * 'p' = o seu (o que você escolheu), 'e' = o do rival (Ranqueada; nos outros modos, o clássico).
+ */
+export function aplicarTabuleiro(id: string, lado: 'p' | 'e' = 'p'): void {
   const vars = varsTabuleiro(id);
-  document.body.classList.toggle('tab-skin', !!vars);
-  // tira as variáveis antigas e põe as novas (o resto do style do body fica)
+  const pre = lado === 'p' ? '--tab-' : '--tabe-';
+  document.body.classList.toggle(lado === 'p' ? 'tab-skin' : 'tabe-skin', !!vars);
+  // tira as variáveis antigas deste lado e põe as novas (o resto do style do body fica)
   const st = document.body.style;
-  for (const k of [...st]) if (k.startsWith('--tab-')) st.removeProperty(k);
-  for (const par of vars.split(';')) { const [k, v] = par.split(':'); if (k && v) st.setProperty(k, v); }
+  for (const k of [...st]) if (k.startsWith(pre)) st.removeProperty(k);
+  for (const par of vars.split(';')) { const [k, v] = par.split(':'); if (k && v) st.setProperty(pre + k.slice('--tab-'.length), v); }
 }
 
 /* ---------- campeão do duelo ---------- */

@@ -281,6 +281,8 @@ function startMatch(cfg: Modo): void {
     // cada carta do deck já tem o seu nível (escolhido na Montagem)
     state = newGame({ pSign: pa, pSign2: pb === pa ? undefined : pb, pDeck: [...cfg.deck.cartas], eSign: ea, eSign2: eb, eDeck, seed, record: false }).state;
   }
+  // tabuleiro do rival: o dele na Ranqueada; nos outros modos, o clássico (o seu só pinta o seu lado)
+  aplicarTabuleiro(cfg.modo === 'ranqueada' ? cfg.rival.tabuleiro : 'tab-classico', 'e');
   M = { g: state, shown: state, sel: null, busy: false, msg: '', active: null, striking: null, aiRng: new Rng(seed ^ 0x5bd1e995), base: state, plan: [], inspect: null, cont: {}, inicio: Date.now(), nivel: cfg.modo === 'rapida' ? cfg.nivel : cfg.modo === 'ranqueada' ? cfg.rival.ia : cfg.modo === 'campanha' ? dadosFase(cfg.signo, cfg.fase).nivelIA : cfg.modo === 'tutorial' ? 'facil' : 'normal' };
   beginPlanning([]);
 }

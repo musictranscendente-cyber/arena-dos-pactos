@@ -16,7 +16,7 @@ import { ORDER, RACES } from '../data/signos';
 import type { Signo } from '../data/schema';
 import type { Nivel } from '../engine/ai/niveis';
 import type { Rng } from '../engine/rng';
-import { avatarDoBot } from './cosmeticos';
+import { avatarDoBot, tabuleiroDoBot } from './cosmeticos';
 
 /* ---------- ligas ---------- */
 
@@ -281,6 +281,8 @@ export interface Rival {
   forte: boolean;
   /** Avatar (id do visual). */
   avatar: string;
+  /** Tabuleiro do lado dele (id do visual). */
+  tabuleiro: string;
 }
 
 /** Força do rival pela liga dele; acompanha o nível médio das cartas do seu deck (como na campanha). */
@@ -337,5 +339,8 @@ export function sortearRival(rng: Rng, temp: Temporada, agora: number, meus: num
     const b = BOTS[l.bot!];
     nome = b.nome; signo = b.signo; signo2 = b.signo2; pontos = l.pontos; avatar = l.avatar ?? `av-sg-${signo}`;
   }
-  return { nome, signo, signo2, pontos, avatar, ...forcaDaLiga(pontos, nivelDeck) };
+  // o mesmo jogador da arena sempre usa o mesmo tabuleiro; os da multidão, um sorteado
+  const idx = BOTS.findIndex(b => b.nome === nome);
+  const tabuleiro = tabuleiroDoBot(idx >= 0 ? sorte(idx, 10) : rng.float());
+  return { nome, signo, signo2, pontos, avatar, tabuleiro, ...forcaDaLiga(pontos, nivelDeck) };
 }

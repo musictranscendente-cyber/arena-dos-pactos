@@ -2620,16 +2620,21 @@ body.palco #app .desafio{zoom:var(--zinv,1)}
 .fim-parado{font-size:13px;color:#ffb4a8;margin:4px 0 0}
 
 /* ================= Visuais (cosméticos) ================= */
-/* tabuleiro: as casas ganham a tinta do tema por cima do mármore; o bloco, a borda, o friso e o cenário mudam de cor */
-body.tab-skin .cell,body.tab-skin .cell.front,.pv-tab.tab-skin i{
-  background:linear-gradient(var(--tab-tinta),var(--tab-tinta)) center/100% 100% no-repeat,var(--laje) center/100% 100% no-repeat;
-  background-blend-mode:var(--tab-modo),normal}
-body.tab-skin.batalha .plat,.pv-tab.tab-skin .pv-plat{
-  background:url('./img/constelacoes.svg') 0 0/120px 120px,radial-gradient(120% 90% at 50% 0,#ffffff44,transparent 60%),linear-gradient(180deg,var(--tab-p1),var(--tab-p2) 55%,var(--tab-p3));
+/* tabuleiro: só o lado de cada jogador muda (o seu: --tab-*; o do rival na Ranqueada: --tabe-*).
+   As casas ganham a tinta do tema por cima do mármore; a plataforma, a borda e o friso mudam de cor. O meio e o cenário não mudam. */
+body.tab-skin :is(.cell.mine,.plat.mine){--k-tinta:var(--tab-tinta);--k-modo:var(--tab-modo);--k-p1:var(--tab-p1);--k-p2:var(--tab-p2);--k-p3:var(--tab-p3);--k-borda:var(--tab-borda);--k-brilho:var(--tab-brilho);--k-friso:var(--tab-friso)}
+body.tabe-skin :is(.cell.theirs,.plat.theirs){--k-tinta:var(--tabe-tinta);--k-modo:var(--tabe-modo);--k-p1:var(--tabe-p1);--k-p2:var(--tabe-p2);--k-p3:var(--tabe-p3);--k-borda:var(--tabe-borda);--k-brilho:var(--tabe-brilho);--k-friso:var(--tabe-friso)}
+body.tab-skin .cell.mine,body.tabe-skin .cell.theirs{
+  background:linear-gradient(var(--k-tinta),var(--k-tinta)) center/100% 100% no-repeat,var(--laje) center/100% 100% no-repeat;
+  background-blend-mode:var(--k-modo),normal}
+body.tab-skin.batalha .plat.mine,body.tabe-skin.batalha .plat.theirs{
+  background:url('./img/constelacoes.svg') 0 0/120px 120px,radial-gradient(120% 90% at 50% 0,#ffffff44,transparent 60%),linear-gradient(180deg,var(--k-p1),var(--k-p2) 55%,var(--k-p3));
+  box-shadow:inset 0 0 0 3px var(--k-borda),inset 0 0 0 6px #ffffff40,inset 0 0 34px color-mix(in srgb,var(--k-brilho) 55%,transparent),0 0 0 1px #0008}
+body.tab-skin.batalha .plat.mine::after,body.tabe-skin.batalha .plat.theirs::after{filter:var(--k-friso);box-shadow:inset 0 3px 0 var(--k-borda),inset 0 -6px 10px #0006,0 10px 18px #0009,0 18px 50px color-mix(in srgb,var(--k-brilho) 55%,transparent)}
+/* prévia na Loja */
+.pv-tab.tab-skin i{background:linear-gradient(var(--tab-tinta),var(--tab-tinta)) center/100% 100% no-repeat,var(--laje) center/100% 100% no-repeat;background-blend-mode:var(--tab-modo),normal}
+.pv-tab.tab-skin .pv-plat{background:url('./img/constelacoes.svg') 0 0/120px 120px,radial-gradient(120% 90% at 50% 0,#ffffff44,transparent 60%),linear-gradient(180deg,var(--tab-p1),var(--tab-p2) 55%,var(--tab-p3));
   box-shadow:inset 0 0 0 3px var(--tab-borda),inset 0 0 0 6px #ffffff40,inset 0 0 34px color-mix(in srgb,var(--tab-brilho) 55%,transparent),0 0 0 1px #0008}
-body.tab-skin.batalha .plat::after{filter:var(--tab-friso);box-shadow:inset 0 3px 0 var(--tab-borda),inset 0 -6px 10px #0006,0 10px 18px #0009,0 18px 50px color-mix(in srgb,var(--tab-brilho) 55%,transparent)}
-body.tab-skin.batalha .chasm{background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--tab-brilho) 35%,transparent) 35%,color-mix(in srgb,var(--tab-brilho) 75%,#fff) 50%,color-mix(in srgb,var(--tab-brilho) 35%,transparent) 65%,transparent);box-shadow:0 0 26px var(--tab-brilho)}
-body.tab-skin.batalha:not(.rot)::before,body.tab-skin.batalha.rot #app::before{filter:var(--tab-cena)}
 
 /* avatar de criatura: a arte num círculo com a cor do signo (no lugar do medalhão) */
 .av{display:inline-block;position:relative;border-radius:50%;overflow:hidden;width:100%;height:100%;vertical-align:middle;
