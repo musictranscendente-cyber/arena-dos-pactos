@@ -62,11 +62,24 @@ export function rankingHtml(sit: SituacaoRanking, cls: Classificacao | null, ace
     + `<div class="rk-direita"><div class="rk-lista-topo"><b class="rk-lista-tit">${T.rank.rankingTemporada}</b>${minha}</div><ol class="rk-lista">${lista}</ol>${fixo}</div></div></div></div>`;
 }
 
-export function buscaHtml(achou: Rival | null): string {
-  return `<div class="ov rk-busca"><div class="rk-radar${achou ? ' achou' : ''}"><i></i><i></i><i></i>`
-    + (achou ? `<span class="rk-radar-sg" style="--rc:${RACES[achou.signo].c}">${avatarHtml(achou.avatar, achou.signo)}</span>` : '<span class="rk-radar-sg">🔍</span>')
-    + `</div><p>${achou ? `${T.rank.achou}<br><b>${esc(achou.nome)}</b>` : T.rank.procurando}</p>`
-    + (achou ? '' : `<button class="btn rc rk-cancelar" data-act="rk-cancelar">${T.vis.nao}</button>`) + '</div>';
+/** Tempo decorrido da busca (m:ss). */
+export const tempoBusca = (ms: number) => { const t = Math.max(0, Math.floor(ms / 1000)); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
+
+/** Procurando adversário: roda do zodíaco com a lupa girando; ao achar, o avatar do rival aparece no centro. */
+export function buscaHtml(achou: Rival | null, decorrido = 0): string {
+  // ao achar: o signo real do rival fica aceso na roda e o medalhão dele aparece no centro
+  const roda = ORDER.map((k, i) => `<i class="${achou?.signo === k ? 'dele' : ''}" style="--a:${i * 30}deg;--i:${i}">${RACES[k].g}</i>`).join('');
+  const centro = achou ? `<span class="rk-radar-sg rk-medalhao" style="--rc:${RACES[achou.signo].c}" title="${RACES[achou.signo].n}">${sgImg(achou.signo)}</span>`
+    : '<span class="rk-lupa" aria-hidden="true"><i class="rk-lente"></i><i class="rk-cabo"></i></span>';
+  return `<div class="ov rk-busca rk-busca2 cosmo-fundo${achou ? ' achou' : ''}" role="status" aria-live="polite">`
+    + '<span class="vs2-logo rk-busca-logo" role="img" aria-label="Cosmic Citadel"></span>'
+    + `<div class="rk-mira"><span class="rk-orbita o1" aria-hidden="true"></span><span class="rk-orbita o2" aria-hidden="true"></span>`
+    + `<span class="rk-roda" aria-hidden="true">${roda}</span><span class="rk-nucleo">${centro}</span></div>`
+    + (achou ? `<p class="rk-status">${T.rank.achou}</p><p class="rk-achou-nome"><i class="fim2-louro" aria-hidden="true"></i><b>${esc(achou.nome)}</b><i class="fim2-louro d" aria-hidden="true"></i></p>`
+      : `<p class="rk-status">${T.rank.procurandoCurto}<span class="rk-pontos" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span></p>`
+        + `<p class="rk-tempo">⏳ ${T.rank.tempoBusca}: <b>${tempoBusca(decorrido)}</b></p>`
+        + `<button class="btn rc rk-cancelar" data-act="rk-cancelar">${T.cancelar}</button>`)
+    + '</div>';
 }
 
 /** Criatura que representa o rival: a lendária do signo dele (ou outra forte com arte). */

@@ -3644,3 +3644,61 @@ body.tab-skin.batalha .plat.mine::after,body.tabe-skin.batalha .plat.theirs::aft
 }
 @media (prefers-reduced-motion:reduce){.fim2-titulo span,.fim2-part,.ov.fim2>.panel{animation:none}}
 .ov.fim2{overflow-y:auto;overflow-x:hidden}.ov.fim2>.panel{overflow:visible;max-height:none;margin:auto}
+
+/* ================= Procurando adversário v2 ================= */
+.ov.rk-busca2{container-type:size;z-index:150;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.6cqmin;text-align:center;overflow:hidden;
+  padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+.ov.rk-busca2>*{position:relative;z-index:1}
+.rk-busca-logo{width:min(26cqmin,170px)}
+.rk-mira{position:relative;width:min(46cqmin,300px);aspect-ratio:1;display:grid;place-items:center;flex:none}
+.rk-orbita{position:absolute;left:50%;top:50%;border-radius:50%;pointer-events:none;translate:-50% -50%}
+.rk-orbita.o1{width:170%;height:46%;border:2px solid #ffb86a;box-shadow:0 0 14px #ff9a3c,inset 0 0 12px #ff9a3c88;opacity:.75;animation:rk-orb 6s linear infinite}
+.rk-orbita.o2{width:140%;height:30%;border:1.5px solid #c88aff;box-shadow:0 0 12px #b96aff;opacity:.6;animation:rk-orb 9s linear infinite reverse}
+@keyframes rk-orb{from{rotate:0deg}to{rotate:360deg}}
+.rk-roda{position:absolute;inset:0;border-radius:50%;border:2px solid #ffd76acc;
+  background:radial-gradient(circle,#2a1466 0 40%,#150a36dd 41%,#0b0620cc 72%);box-shadow:0 0 24px #b96aff99,inset 0 0 26px #b96aff66;animation:roda 40s linear infinite}
+.rk-roda::before{content:'';position:absolute;inset:17%;border-radius:50%;border:1.5px solid #ffd76a88;box-shadow:0 0 12px #ffcf6a66}
+.rk-roda i{position:absolute;left:50%;top:50%;font-style:normal;font-size:min(4.4cqmin,26px);line-height:1;color:#ffd76a;text-shadow:0 0 6px #ffcf6a;
+  transform:translate(-50%,-50%) rotate(var(--a)) translateY(min(-19cqmin,-124px)) rotate(calc(-1 * var(--a)))}
+.rk-nucleo{position:relative;width:62%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;
+  background:radial-gradient(circle at 45% 40%,#8a3aff,#2a0a6a 55%,#0b0620);box-shadow:0 0 30px #b96aff,inset 0 0 24px #000a;overflow:visible}
+/* lupa: lente azul com aro dourado, girando em volta do centro (procurando) */
+.rk-lupa{position:absolute;inset:0;animation:rk-procura 3.2s ease-in-out infinite}
+.rk-lente{position:absolute;left:18%;top:14%;width:52%;aspect-ratio:1;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#fff 0 6%,#9ae6ff 14%,#2a8aff 48%,#0a2a8a 80%);border:max(4px,1.4cqmin) solid #f3c24a;
+  box-shadow:0 0 0 2px #7a4a10,0 0 18px #5ae0ff,inset 0 0 12px #001a5a}
+.rk-cabo{position:absolute;left:62%;top:60%;width:30%;height:11%;border-radius:6px;rotate:45deg;transform-origin:left center;
+  background:linear-gradient(180deg,#ffe9a0,#c8902a 60%,#7a4a10);box-shadow:0 0 8px #ffcf6a88}
+@keyframes rk-procura{0%,100%{transform:translate(0,0) rotate(0deg)}25%{transform:translate(6%,-5%) rotate(8deg)}50%{transform:translate(-4%,6%) rotate(-6deg)}75%{transform:translate(-6%,-3%) rotate(4deg)}}
+.rk-busca2.achou .rk-nucleo .rk-radar-sg{width:86%;aspect-ratio:1;display:grid;place-items:center;animation:s2-entra .4s cubic-bezier(.2,1.6,.4,1) both}
+.rk-busca2.achou .rk-nucleo .rk-radar-sg>*{width:100%;height:100%}
+.rk-busca2.achou .rk-roda{border-color:#7dff9a;box-shadow:0 0 30px #3dff5a99,inset 0 0 26px #3dff5a55}
+.rk-busca2 .rk-status{margin:0;font-family:var(--fonte-titulo);font-weight:800;font-size:clamp(20px,6.6cqmin,44px);color:#fff4e0;text-shadow:0 2px 0 #3a1a6a,0 0 14px #ffb86a,0 0 30px #b96aff}
+.rk-busca2.achou .rk-status{color:#ffe28a}
+.rk-pontos i{font-style:normal;animation:rk-ponto 1.2s ease-in-out infinite}
+.rk-pontos i:nth-child(2){animation-delay:.2s}.rk-pontos i:nth-child(3){animation-delay:.4s}
+@keyframes rk-ponto{0%,100%{opacity:.2}50%{opacity:1}}
+.rk-busca2 .rk-achou-nome{margin:0;font-size:clamp(16px,4.6cqmin,28px);color:#fff}
+.rk-busca2 .rk-tempo{margin:0;padding:5px 20px;border-radius:999px;font-size:clamp(12px,3.2cqmin,17px);color:#f3eaff;border:1.5px solid #f6d27a;background:#0b0620cc;box-shadow:0 0 10px #ffcf6a44}
+.rk-busca2 .rk-tempo b{color:#ffe7a3;font-variant-numeric:tabular-nums}
+.rk-busca2 .rk-cancelar{width:auto;min-width:min(52cqmin,280px);min-height:clamp(40px,9cqmin,56px);font-size:clamp(15px,4cqmin,22px);
+  border:2px solid #f6d27a;background:linear-gradient(180deg,#7a4ae0,#3a1a8a);box-shadow:inset 0 1px 0 #fff5,0 0 16px #b96aff99}
+@media (max-height:430px){body:not(.rot) .rk-busca-logo{display:none}}
+@media (max-width:430px){body.rot .rk-busca-logo{display:none}}
+@media (prefers-reduced-motion:reduce){.rk-orbita,.rk-roda,.rk-lupa,.rk-pontos i{animation:none}}
+/* adversário encontrado: a roda acende signo a signo, o do rival fica em destaque, depois o nome */
+.rk-busca2.achou .rk-roda{animation:roda 40s linear infinite,s2-entra .4s ease-out both}
+.rk-busca2.achou .rk-roda i{animation:rk-acende .5s calc(var(--i) * 40ms) ease-out both}
+@keyframes rk-acende{from{color:#5a4a8a;text-shadow:none}50%{color:#fff;text-shadow:0 0 14px #fff}}
+.rk-busca2.achou .rk-roda i.dele{color:#fff;font-size:min(6cqmin,34px);text-shadow:0 0 8px var(--rc,#fff),0 0 18px #fff;animation:rk-dele 1.4s .45s ease-in-out infinite both}
+@keyframes rk-dele{0%,100%{filter:brightness(1)}50%{filter:brightness(1.6)}}
+.rk-busca2.achou .rk-orbita{animation-duration:3s}
+.rk-medalhao{width:88% !important;filter:drop-shadow(0 0 14px var(--rc)) drop-shadow(0 0 26px #fff6);animation:rk-revela .6s .35s cubic-bezier(.2,1.6,.4,1) both !important}
+.rk-medalhao>*{width:100%;height:100%}
+@keyframes rk-revela{from{opacity:0;transform:scale(.2) rotate(-90deg)}}
+.rk-busca2.achou .rk-status{animation:s2-entra .4s .55s ease-out both;color:#ffe28a;text-shadow:0 3px 0 #6a3200,0 0 14px #ffcf6a,0 0 30px #ff9a3c99;text-transform:uppercase}
+.rk-busca2 .rk-achou-nome{display:flex;align-items:center;gap:10px;animation:s2-entra .4s .75s ease-out both}
+.rk-busca2 .rk-achou-nome b{display:block;max-width:70vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:4px clamp(24px,8cqmin,60px);border-radius:14px;font-family:var(--fonte-titulo);font-size:clamp(16px,4.6cqmin,28px);color:#fff;
+  border:2px solid #f6d27a;background:linear-gradient(180deg,#5a2ab0,#24105a);box-shadow:inset 0 1px 0 #fff4,0 0 14px #b96aff99}
+.rk-busca2 .rk-achou-nome .fim2-louro{width:clamp(20px,5cqmin,34px);height:clamp(30px,8cqmin,52px)}
+@media (prefers-reduced-motion:reduce){.rk-busca2.achou *{animation:none !important}}

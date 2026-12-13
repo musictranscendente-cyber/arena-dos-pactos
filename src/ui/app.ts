@@ -43,7 +43,7 @@ import { missoesHtml, temColeta, tempoAteMeiaNoite, type TelaMissoes } from './m
 import { colecaoHtml, escolherOpcao, inicialHtml, limparFiltros, moedasHtml, pacotesHtml, proximoFiltro, cartasGanhasHtml, revelarHtml, type MenuColecao, type TelaColecao, type TelaPacotes } from './colecao';
 import { classificacaoAtual, carregarRanking, comecarRanqueada, situacaoRanking, terminarRanqueada } from '../services/ranking';
 import { sortearRival, type Rival } from '../meta/ranking';
-import { buscaHtml, ligaNome, premioTemporadaHtml, rankingHtml, vsRankHtml, type AcessoRanking } from './ranking';
+import { buscaHtml, tempoBusca, ligaNome, premioTemporadaHtml, rankingHtml, vsRankHtml, type AcessoRanking } from './ranking';
 import { aplicarTabuleiro, avatarHtml, nomeVisual, visualHtml, type TelaVisual } from './visual';
 import { comprarVisual, itemVisual, podeComprar, usarVisual } from '../meta/cosmeticos';
 import { comprarPacote, iniciarPagamentos } from '../services/pagamento';
@@ -790,7 +790,7 @@ function desenhar(): void {
     const dlg = dialogo === 'nivel' ? dificuldadeHtml(deckAtivo(meus), nivel) : dialogo === 'regras' ? regrasHtml(prog.teste, dev)
       : dialogo === 'missoes' ? missoesHtml(prog, hoje(), telaMissoes) : dialogo === 'config' ? configHtml(perfil, avisoCfg, telaCfg)
       : dialogo === 'visual' ? visualHtml(prog, telaVisual, signoDoJogador(), perfil.nome)
-      : dialogo === 'ranking' ? rankingHtml(situacaoRanking(), situacaoRanking().estado !== 'carregando' && acessoRanking() !== 'indisponivel' ? classificacaoAtual() : null, acessoRanking(), moedasHtml(prog)) + (busca ? buscaHtml(busca.rival) : '') + (premioRank ?? '') : '';
+      : dialogo === 'ranking' ? rankingHtml(situacaoRanking(), situacaoRanking().estado !== 'carregando' && acessoRanking() !== 'indisponivel' ? classificacaoAtual() : null, acessoRanking(), moedasHtml(prog)) + (busca ? buscaHtml(busca.rival, Date.now() - busca.inicio) : '') + (premioRank ?? '') : '';
     root.innerHTML = gal ? galleryHtml(gal, galSel)
       : tela === 'montar' && montagem ? montarHtml(montagem, meus.decks, meus.ativo, prog)
       : tela === 'conhecer' ? startHtml(new Date())
@@ -1064,7 +1064,15 @@ function menuClick(a: string | undefined, t: HTMLElement): boolean {
       return true;
     }
     case 'rk-jogar': buscarRival(); return true;
-    case 'rk-cancelar': busca = null; render(); return true;
+    case 'rk-cancelar': {
+      // a busca é local: cancelar é imediato (o rival sorteado depois disso é descartado)
+      if (!busca || busca.rival) return true;
+      busca = null;
+      window.clearInterval(relogioBusca);
+      render();
+      aviso(T.rank.buscaCancelada);
+      return true;
+    }
     case 'rk-minha': {
       // rola só a lista até a sua linha (a tela não se mexe)
       const lista = app().querySelector<HTMLElement>('.rk-lista:not(.rk-fixo)'), eu = lista?.querySelector<HTMLElement>('.rk-l.eu');
@@ -1428,7 +1436,8 @@ function keepScroll(): void {
 /* ---------- Ranqueada ---------- */
 
 /** Busca de adversário em andamento (rival = já encontrado, mostrando o nome antes do VS). */
-let busca: { rival: Rival | null } | null = null;
+let busca: { rival: Rival | null; inicio: number } | null = null;
+let relogioBusca = 0;
 /** Prêmio do fim da temporada, aberto por cima do ranking até tocar em OK. */
 let premioRank: string | null = null;
 
@@ -1460,9 +1469,16 @@ function buscarRival(): void {
   if (busca || !meu || acessoRanking() !== 'sim') return;
   const d = deckPronto();
   if (!d) return;
-  busca = { rival: null };
+  busca = { rival: null, inicio: Date.now() };
   tocar('clique');
   render();
+  // tempo decorrido de verdade (só o número muda; a animação não recomeça)
+  window.clearInterval(relogioBusca);
+  relogioBusca = window.setInterval(() => {
+    const el = app().querySelector('.rk-tempo b');
+    if (!busca || busca.rival) { window.clearInterval(relogioBusca); return; }
+    if (el) el.textContent = tempoBusca(Date.now() - busca.inicio);
+  }, 1000);
   const espera = 1200 + Math.floor(Math.random() * 1600);
   window.setTimeout(() => {
     if (!busca) return;
@@ -1476,7 +1492,7 @@ function buscarRival(): void {
       dialogo = null;
       void tryLandscape();
       mostrarDesafio({ modo: 'ranqueada', deck: d, rival });
-    }, 1100);
+    }, 1700);
   }, espera);
 }
 
