@@ -25,7 +25,7 @@ export interface TelaVisual { modo: 'loja' | 'meus'; aba: TipoVisual | 'gemas'; 
 /** Nome do item no idioma do jogo (avatar de criatura usa o nome da carta). */
 export function nomeVisual(i: ItemVisual): string {
   if (i.cid) return CARDS[i.cid]?.name ?? i.cid;
-  if (i.tipo === 'avatar' && i.signo) return `${T.vis.medalhao} · ${RACES[i.signo].n}`;
+  if (i.tipo === 'avatar' && i.signo) return `${i.id.startsWith('av-ret-') ? T.vis.retrato : T.vis.medalhao} · ${RACES[i.signo].n}`;
   if (IDIOMA === 'pt' || IDIOMA === 'en') return i.n[IDIOMA === 'en' ? 1 : 0];
   return TABULEIROS_I18N[IDIOMA][i.id] ?? i.n[1];
 }
@@ -40,8 +40,13 @@ export function avatarHtml(id: string | undefined, signo: Signo, cls = ''): stri
     const c = CARDS[i.cid];
     return `<span class="av av-cri ${cls}" style="--avc:${RACES[c.race].c}"><img src="${artUrl(i.cid, c.race, 'parado')}" alt="" draggable="false" loading="lazy"></span>`;
   }
+  const arte = i ? RETRATOS[i.id] : undefined;
+  if (arte) return `<span class="av av-ret ${cls}"><img src="${arte}" alt="" draggable="false" loading="lazy"></span>`;
   return sgImg(i?.signo ?? signo, cls);
 }
+/** Arte própria dos Retratos Celestiais (img/avatares/<id>.webp). */
+const RETRATOS = Object.fromEntries(Object.entries(import.meta.glob('./img/avatares/*.webp', { eager: true, import: 'default' }) as Record<string, string>)
+  .map(([k, v]) => [k.replace(/^.*\/|\.webp$/g, ''), v]));
 
 /* ---------- tabuleiro ---------- */
 

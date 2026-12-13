@@ -2642,6 +2642,9 @@ body.tab-skin.batalha .plat.mine::after,body.tabe-skin.batalha .plat.theirs::aft
   box-shadow:inset 0 0 0 2px #ffe29a,inset 0 0 8px #0008}
 .av img{position:absolute;left:50%;top:6%;width:118%;height:118%;translate:-50% 0;object-fit:cover;object-position:50% 12%}
 .medal>.av,.rk-sg>.av{width:100%;height:100%}
+/* Retrato Celestial: a arte já é o retrato inteiro, sem zoom */
+.av.av-ret{background:#2a1208}
+.av.av-ret img{left:0;top:0;width:100%;height:100%;translate:none;object-position:50% 50%}
 .rk-sg .av{width:26px;height:26px}
 
 /* loja de visuais */

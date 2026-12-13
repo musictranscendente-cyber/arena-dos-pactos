@@ -488,6 +488,7 @@ export const T_IT: TextosPT = {
     abas: { tabuleiro: 'Tabelloni', avatar: 'Avatar', duelo: 'Campione' } as Record<string, string>,
     tipo: { tabuleiro: 'Tabellone', avatar: 'Avatar', duelo: 'Campione del duello' } as Record<string, string>,
     medalhao: 'Medaglione',
+    retrato: 'Ritratto Celeste',
     gratis: 'Gratis',
     usando: 'In uso',
     usar: 'Usa',

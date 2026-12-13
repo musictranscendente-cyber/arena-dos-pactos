@@ -35,6 +35,13 @@ describe('visuais', () => {
     expect(r.visual.avatar).toBe('av-sg-peixes');
     expect(temVisual(r, 'av-sg-libra')).toBe(false);
   });
+  it('Retrato Celestial: avatar lendário por Gemas, só dos signos com arte pronta', () => {
+    const r = itemVisual('av-ret-aries')!;
+    expect(r.tipo).toBe('avatar');
+    expect(r.preco).toEqual({ m: 'gemas', v: 40 });
+    expect(temVisual(novoProgresso(), 'av-ret-aries')).toBe(false);
+    expect(comprarVisual(rico(), 'av-ret-aries').visual.avatar).toBe('av-ret-aries');
+  });
   it('comprar desconta a moeda certa e já passa a usar', () => {
     const p = comprarVisual(rico(), 'tab-gelo');
     expect(p.gemas).toBe(500 - itemVisual('tab-gelo')!.preco!.v);

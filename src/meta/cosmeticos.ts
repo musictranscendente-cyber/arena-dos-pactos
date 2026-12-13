@@ -86,7 +86,11 @@ export function reembolsoAntigo(raw: unknown): { poeira: number; gemas: number }
  * Medalhão: grátis só o dos signos que você já joga (o do começo e os dos seus decks); os outros, por Poeira.
  */
 export const PRECO_MEDALHAO = 300;
+/** Retratos Celestiais (avatar com arte própria, não a da carta): os signos que já têm arte em ui/img/avatares/av-ret-<signo>.webp. */
+export const RETRATOS_PRONTOS: readonly Signo[] = ['aries'];
+export const PRECO_RETRATO = 40;
 export const AVATARES: readonly ItemVisual[] = [
+  ...RETRATOS_PRONTOS.map((s): ItemVisual => ({ id: `av-ret-${s}`, tipo: 'avatar', n: ['Retrato Celestial', 'Celestial Portrait'], r: 'l', preco: g(PRECO_RETRATO), signo: s })),
   ...ORDER.flatMap((s): ItemVisual[] => [
     { id: `av-${s}25`, tipo: 'avatar', n: ['', ''], r: 'l', preco: g(40), cid: `${s}25`, signo: s },
     { id: `av-${s}24`, tipo: 'avatar', n: ['', ''], r: 'e', preco: g(25), cid: `${s}24`, signo: s },

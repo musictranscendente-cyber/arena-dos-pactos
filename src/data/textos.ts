@@ -495,6 +495,7 @@ const T_PT = {
     abas: { tabuleiro: 'Tabuleiros', avatar: 'Avatares', duelo: 'Campeão' } as Record<string, string>,
     tipo: { tabuleiro: 'Tabuleiro', avatar: 'Avatar', duelo: 'Campeão do duelo' } as Record<string, string>,
     medalhao: 'Medalhão',
+    retrato: 'Retrato Celestial',
     gratis: 'Grátis',
     usando: 'Usando',
     usar: 'Usar',
