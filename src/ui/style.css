@@ -3146,3 +3146,61 @@ body.tab-skin.batalha .plat.mine::after,body.tabe-skin.batalha .plat.theirs::aft
 .ov.rapida .nv-topo h2{font-size:clamp(22px,5.4vmin,42px) !important;line-height:1.05}
 .ov.rapida .nv-topo{min-height:0 !important;height:auto !important;padding-top:10px;padding-bottom:10px}
 .ov.rapida .nivel-painel{max-height:100%;overflow-y:auto;overscroll-behavior:contain}
+
+/* ================= Ranqueada v2 ================= */
+.ov.ranking.cosmo-fundo{padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+.ov.ranking .rk-painel{height:100%;max-width:1100px;width:100%}
+.ov.ranking .rk-topo{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ov.ranking .rk-topo .titulo-faixa{display:inline-flex;align-items:center;gap:8px;margin:0;padding:3px 20px 3px 10px;border-radius:14px;font-size:clamp(20px,5vmin,34px);
+  border:2px solid #f6d27a;background:linear-gradient(180deg,#3a1d80,#150a36);box-shadow:inset 0 0 0 1px #fff4,0 0 16px #ffcf6a66,0 4px 10px #000a}
+.ov.ranking .rk-taca{filter:drop-shadow(0 0 8px #ffcf6a)}
+.ov.ranking .rk-temp{display:inline-flex;align-items:center;gap:6px;padding:3px 14px 3px 6px;border-radius:999px;border:1.5px solid #e9c77a;font-size:clamp(11px,2.3vmin,14px);color:#fff3e6;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--rc) 40%,#2a1660),#150a36);box-shadow:0 0 12px color-mix(in srgb,var(--rc) 55%,transparent)}
+.ov.ranking .rk-temp .sgm{width:22px;height:22px}
+.ov.ranking .rk-topo-dir{margin-left:auto;display:flex;align-items:center;gap:8px}
+/* painel do jogador */
+.ov.ranking .rk-eu{border-radius:16px;padding:10px 10px 12px;border:2px solid #e9c77acc;
+  background:radial-gradient(100% 60% at 50% 0%,color-mix(in srgb,var(--lc,#7a4fd6) 45%,transparent),transparent 65%),linear-gradient(180deg,#24125a,#0f0826);box-shadow:inset 0 0 0 1px #fff3,inset 0 0 26px #b96aff44,0 0 16px #b96aff66}
+.ov.ranking .rk-emblema{width:clamp(70px,20vmin,120px);height:clamp(70px,20vmin,120px);font-size:clamp(36px,11vmin,64px);border:3px solid #f6d27a;
+  box-shadow:0 0 0 3px #4a2c0a,0 0 22px var(--lc),0 0 50px color-mix(in srgb,var(--lc) 60%,transparent),inset 0 -8px 14px #0007;animation:s2-pulsa 3s ease-in-out infinite}
+.ov.ranking .rk-ligaNome{padding:3px 18px;border-radius:10px;border:1.5px solid #f6d27a;background:linear-gradient(180deg,#3a1d80,#150a36);text-shadow:0 2px 0 #000,0 0 10px #ffcf6a;box-shadow:0 0 10px #ffcf6a55}
+.ov.ranking .rk-meus span{position:relative;border:1.5px solid #e9c77a88;background:linear-gradient(180deg,#2a1660,#120a30);box-shadow:inset 0 0 12px #b96aff33}
+.ov.ranking .rk-meus span i{font-style:normal;position:absolute;left:8px;top:50%;translate:0 -50%;font-size:18px;filter:drop-shadow(0 0 6px #ffcf6a)}
+.ov.ranking .rk-barra{height:12px;border:1px solid #e9c77a88}
+.ov.ranking .rk-barra i{box-shadow:0 0 10px #ffcf6a}
+.ov.ranking .rk-jogar{min-height:52px;font-size:clamp(17px,3.4vmin,24px);box-shadow:0 0 18px #ffb84d,0 0 40px #ff7a2a88,0 4px 0 #7a3a00}
+/* ranking */
+.ov.ranking .rk-direita{border-radius:16px;padding:8px;border:2px solid #e9c77acc;background:linear-gradient(180deg,#1d1048cc,#0f0826e6);box-shadow:inset 0 0 20px #b96aff33,0 0 14px #b96aff55}
+.ov.ranking .rk-lista-topo{flex:none;display:flex;align-items:center;justify-content:center;gap:10px;position:relative}
+.ov.ranking .rk-lista-tit{font-family:var(--fonte-titulo);font-size:clamp(15px,3vmin,20px);color:#ffe7a3;text-shadow:0 2px 0 #000,0 0 10px #ffcf6a88;padding:2px 22px;border-bottom:1.5px solid #e9c77a88}
+.ov.ranking .rk-lista-tit::before,.ov.ranking .rk-lista-tit::after{content:'❦';margin:0 8px;color:#f6d27a;text-shadow:0 0 6px #ffcf6a}
+.ov.ranking .rk-minha{position:absolute;right:0;font:inherit;font-size:12px;font-weight:800;color:#3a1d00;cursor:pointer;padding:3px 10px;border-radius:999px;border:1px solid #fff2b0;background:linear-gradient(180deg,#ffe9a8,#e8b04a)}
+.ov.ranking .rk-l{margin:3px 0;border:1px solid #ffffff18;background:linear-gradient(90deg,#2a1660cc,#1a0d3acc)}
+.ov.ranking .rk-l:nth-child(odd){background:linear-gradient(90deg,#2a1660cc,#1a0d3acc)}
+.ov.ranking .rk-l.p1{background:linear-gradient(90deg,#8a5a10,#5a3a0a 40%,#2a1660);border:1.5px solid #ffe28a;box-shadow:0 0 14px #ffcf6a99,inset 0 0 14px #ffcf6a55}
+.ov.ranking .rk-l.p2{border-color:#e3e8f0aa;box-shadow:0 0 8px #e3e8f055}
+.ov.ranking .rk-l.p3{border-color:#e0a46aaa;box-shadow:0 0 8px #e0a46a55}
+.ov.ranking .rk-l.eu{border:1.5px solid #7dff9a;box-shadow:0 0 12px #4fd36a99,inset 0 0 12px #4fd36a44;background:linear-gradient(90deg,#1f4a3a,#1a0d3a)}
+.ov.ranking .rk-sg .av,.ov.ranking .rk-sg .sgm{width:30px;height:30px;filter:drop-shadow(0 0 4px #fff4)}
+.ov.ranking .rk-sg{width:30px;height:30px}
+.ov.ranking .rk-pts{font-weight:900;color:#ffe7a3}
+.ov.ranking .rk-l.p1 .rk-pts{color:#fff3c4;text-shadow:0 0 8px #ffcf6a}
+.rk-busca .rk-cancelar{min-height:40px;width:auto;padding:6px 22px}
+@media (max-height:420px){.ov.ranking .rk-topo .titulo-faixa{font-size:20px}.ov.ranking .rk-emblema{width:60px;height:60px;font-size:32px}.ov.ranking .rk-jogar{min-height:42px}}
+@media (prefers-reduced-motion:reduce){.ov.ranking .rk-emblema{animation:none}}
+.ov.ranking .rk-lista{position:relative}
+.ov.ranking .rk-topo{flex-wrap:nowrap;min-width:0}
+.ov.ranking .rk-temp{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ov.ranking .rk-topo-dir{flex:none}
+.ov.ranking .rk-emblema{width:clamp(60px,15vmin,96px);height:clamp(60px,15vmin,96px);font-size:clamp(30px,8vmin,52px);flex:none}
+.ov.ranking .rk-ligaNome{font-size:clamp(14px,2.8vmin,20px);white-space:nowrap}
+.ov.ranking .rk-eu{overflow-y:auto;overscroll-behavior:contain}
+.ov.ranking .rk-lista-topo{justify-content:space-between;flex-wrap:wrap}
+.ov.ranking .rk-minha{position:static}
+.ov.ranking .rk-lista-tit{padding:2px 8px}
+@media (max-width:700px){.ov.ranking .rk-temp{display:none}}
+.ov.ranking .rk-jogar{white-space:nowrap;font-size:clamp(15px,2.8vmin,22px);padding-left:10px;padding-right:10px}
+.ov.ranking .rk-meus span{padding-left:30px}
+.ov.ranking .rk-eu{container-type:inline-size}
+.ov.ranking .rk-jogar{font-size:clamp(13px,7cqw,22px)}
+.ov.ranking .rk-ligaNome{font-size:clamp(13px,6.4cqw,20px)}

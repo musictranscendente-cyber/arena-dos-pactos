@@ -40,7 +40,7 @@ import { desafioHtml, TEMPO_DESAFIO } from './desafio';
 import { deckDaFase, fase as dadosFase, FASES, estrelas, faseLiberada, mundoAtual, mundoLiberado, MUNDOS, nivelMedioDeck, vencerFase } from '../meta/campanha';
 import { abrirBau, BAU_POEIRA, coletar, coletarLogin, garantirDia, loginDisponivel, registrar, trocar, type Contagem } from '../meta/missoes';
 import { missoesHtml, temColeta } from './missoes';
-import { colecaoHtml, inicialHtml, pacotesHtml, proximoFiltro, cartasGanhasHtml, revelarHtml, type TelaColecao, type TelaPacotes } from './colecao';
+import { colecaoHtml, inicialHtml, moedasHtml, pacotesHtml, proximoFiltro, cartasGanhasHtml, revelarHtml, type TelaColecao, type TelaPacotes } from './colecao';
 import { classificacaoAtual, carregarRanking, comecarRanqueada, situacaoRanking, terminarRanqueada } from '../services/ranking';
 import { sortearRival, type Rival } from '../meta/ranking';
 import { buscaHtml, ligaNome, premioTemporadaHtml, rankingHtml, vsRankHtml, type AcessoRanking } from './ranking';
@@ -782,7 +782,7 @@ function desenhar(): void {
     const dlg = dialogo === 'nivel' ? dificuldadeHtml(deckAtivo(meus), nivel) : dialogo === 'regras' ? regrasHtml(prog.teste, dev)
       : dialogo === 'missoes' ? missoesHtml(prog, hoje()) : dialogo === 'config' ? configHtml(perfil, avisoCfg, telaCfg)
       : dialogo === 'visual' ? visualHtml(prog, telaVisual, signoDoJogador(), perfil.nome)
-      : dialogo === 'ranking' ? rankingHtml(situacaoRanking(), situacaoRanking().estado !== 'carregando' && acessoRanking() !== 'indisponivel' ? classificacaoAtual() : null, acessoRanking()) + (busca ? buscaHtml(busca.rival) : '') + (premioRank ?? '') : '';
+      : dialogo === 'ranking' ? rankingHtml(situacaoRanking(), situacaoRanking().estado !== 'carregando' && acessoRanking() !== 'indisponivel' ? classificacaoAtual() : null, acessoRanking(), moedasHtml(prog)) + (busca ? buscaHtml(busca.rival) : '') + (premioRank ?? '') : '';
     root.innerHTML = gal ? galleryHtml(gal, galSel)
       : tela === 'montar' && montagem ? montarHtml(montagem, meus.decks, meus.ativo, prog)
       : tela === 'conhecer' ? startHtml(new Date())
@@ -1054,6 +1054,13 @@ function menuClick(a: string | undefined, t: HTMLElement): boolean {
       return true;
     }
     case 'rk-jogar': buscarRival(); return true;
+    case 'rk-cancelar': busca = null; render(); return true;
+    case 'rk-minha': {
+      // rola só a lista até a sua linha (a tela não se mexe)
+      const lista = app().querySelector<HTMLElement>('.rk-lista:not(.rk-fixo)'), eu = lista?.querySelector<HTMLElement>('.rk-l.eu');
+      if (lista && eu) lista.scrollTo({ top: eu.offsetTop - lista.clientHeight / 2 + eu.clientHeight / 2, behavior: 'smooth' });
+      return true;
+    }
     case 'rk-premio-ok': premioRank = null; render(); return true;
     case 'missoes': emDia(); dialogo = 'missoes'; render(); return true;
     case 'login': {

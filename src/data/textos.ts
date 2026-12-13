@@ -488,6 +488,8 @@ const T_PT = {
   },
 
   rank: {
+    rankingTemporada: 'Ranking da temporada',
+    minhaPosicao: 'Minha posição',
     titulo: 'Ranqueada',
     temporada: (s: string) => `Temporada de ${s}`,
     termina: (d: number) => d <= 1 ? 'termina hoje' : `termina em ${d} dias`,

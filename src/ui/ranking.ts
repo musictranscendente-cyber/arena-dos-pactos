@@ -28,11 +28,13 @@ function linhaHtml(l: Linha, pos: number): string {
 
 export type AcessoRanking = 'sim' | 'conta' | 'indisponivel';
 
-export function rankingHtml(sit: SituacaoRanking, cls: Classificacao | null, acesso: AcessoRanking): string {
+/** `moedas` = HTML das moedas do jogador (Poeira e Gemas, valores reais). */
+export function rankingHtml(sit: SituacaoRanking, cls: Classificacao | null, acesso: AcessoRanking, moedas = ''): string {
   const t = sit.temporada, r = RACES[t.signo];
   const dias = Math.max(1, Math.ceil((t.fim - Date.now()) / 86400_000));
-  const topo = `<div class="gtop rk-topo"><div><h2>🏆 ${T.rank.titulo}</h2><small class="rk-temp">${sgImg(t.signo)} ${T.rank.temporada(r.n)} · ${T.rank.termina(dias)}</small></div>`
-    + `<button class="m-fecha" data-act="fechar" aria-label="${T.sair}">✕</button></div>`;
+  const topo = `<div class="gtop rk-topo"><h2 class="titulo-faixa"><span class="rk-taca" aria-hidden="true">🏆</span>${T.rank.titulo}</h2>`
+    + `<small class="rk-temp">${sgImg(t.signo)} ${T.rank.temporada(r.n)} · ${T.rank.termina(dias)}</small>`
+    + `<span class="rk-topo-dir">${moedas}<button class="m-fecha" data-act="fechar" aria-label="${T.sair}">✕</button></span></div>`;
   let eu: string;
   if (acesso === 'indisponivel') eu = `<p class="rk-aviso">${T.rank.indisponivel}</p>`;
   else if (acesso === 'conta') eu = `<p class="rk-aviso">${T.rank.precisaConta}</p><button class="btn go" data-act="config">${T.rank.entrar}</button>`;
@@ -43,25 +45,28 @@ export function rankingHtml(sit: SituacaoRanking, cls: Classificacao | null, ace
     const pct = prox ? Math.round(100 * (m.pontos - LIGAS[li].min) / (prox.min - LIGAS[li].min)) : 100;
     eu = `<div class="rk-emblema l-${LIGAS[li].id}"><span>${LIGAS[li].i}</span></div>`
       + `<b class="rk-ligaNome">${T.rank.liga(nomeLiga(li))}</b>`
-      + `<div class="rk-meus"><span><small>${T.rank.posicao}</small><b>#${num(cls.posicao)}</b></span><span><small>${T.rank.pontos}</small><b>${num(m.pontos)}</b></span></div>`
+      + `<div class="rk-meus"><span><i aria-hidden="true">🏅</i><small>${T.rank.posicao}</small><b>#${num(cls.posicao)}</b></span><span><i aria-hidden="true">⭐</i><small>${T.rank.pontos}</small><b>${num(m.pontos)}</b></span></div>`
       + `<div class="rk-barra"><i style="width:${pct}%"></i></div>`
       + `<small class="rk-falta">${prox ? T.rank.proxima(prox.min - m.pontos, nomeLiga(li + 1)) : T.rank.topo}</small>`
       + `<small class="rk-vd">${T.rank.vd(m.vitorias, m.derrotas)}${m.seguidas >= 2 ? ` · ${T.rank.sequencia(m.seguidas)}` : ''}</small>`
-      + `<button class="btn go rk-jogar" data-act="rk-jogar">${T.rank.jogar}</button>`;
+      + `<button class="btn go rk-jogar" data-act="rk-jogar"><span aria-hidden="true">⚔️</span> ${T.rank.jogar}</button>`;
   }
   const lista = cls ? cls.top.map((l, i) => linhaHtml(l, i + 1)).join('') : '';
   const fixo = cls?.eu && cls.posicao > cls.top.length
     ? `<ol class="rk-lista rk-fixo">${linhaHtml(cls.eu!, cls.posicao)}</ol>`
     : '';
-  return `<div class="ov ranking"><div class="panel wide rk-painel" style="--rc:${r.c}">${topo}`
+  // achar a própria posição rápido: dentro do Top 100, um botão rola a lista até a sua linha
+  const minha = cls?.eu && cls.posicao <= cls.top.length ? `<button class="rk-minha" data-act="rk-minha">📍 ${T.rank.minhaPosicao}</button>` : '';
+  return `<div class="ov ranking cosmo-fundo"><div class="panel wide rk-painel painel-cosmico" style="--rc:${r.c}">${topo}`
     + `<div class="rk-corpo"><div class="rk-eu">${eu}<p class="rk-regras">${T.rank.regras}</p></div>`
-    + `<div class="rk-direita"><ol class="rk-lista">${lista}</ol>${fixo}</div></div></div></div>`;
+    + `<div class="rk-direita"><div class="rk-lista-topo"><b class="rk-lista-tit">${T.rank.rankingTemporada}</b>${minha}</div><ol class="rk-lista">${lista}</ol>${fixo}</div></div></div></div>`;
 }
 
 export function buscaHtml(achou: Rival | null): string {
   return `<div class="ov rk-busca"><div class="rk-radar${achou ? ' achou' : ''}"><i></i><i></i><i></i>`
     + (achou ? `<span class="rk-radar-sg" style="--rc:${RACES[achou.signo].c}">${avatarHtml(achou.avatar, achou.signo)}</span>` : '<span class="rk-radar-sg">🔍</span>')
-    + `</div><p>${achou ? `${T.rank.achou}<br><b>${esc(achou.nome)}</b>` : T.rank.procurando}</p></div>`;
+    + `</div><p>${achou ? `${T.rank.achou}<br><b>${esc(achou.nome)}</b>` : T.rank.procurando}</p>`
+    + (achou ? '' : `<button class="btn rc rk-cancelar" data-act="rk-cancelar">${T.vis.nao}</button>`) + '</div>';
 }
 
 /** Criatura que representa o rival: a lendária do signo dele (ou outra forte com arte). */

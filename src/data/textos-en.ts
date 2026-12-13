@@ -487,6 +487,8 @@ export const T_EN: TextosPT = {
   },
 
   rank: {
+    rankingTemporada: 'Season ranking',
+    minhaPosicao: 'My position',
     titulo: 'Ranked',
     temporada: (s: string) => `${s} Season`,
     termina: (d: number) => d <= 1 ? 'ends today' : `ends in ${d} days`,
