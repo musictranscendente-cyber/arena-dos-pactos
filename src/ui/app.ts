@@ -801,7 +801,7 @@ function desenhar(): void {
       : dialogo === 'ranking' ? rankingHtml(situacaoRanking(), situacaoRanking().estado !== 'carregando' && acessoRanking() !== 'indisponivel' ? classificacaoAtual() : null, acessoRanking(), moedasHtml(prog)) + (busca ? buscaHtml(busca.rival, Date.now() - busca.inicio) : '') + (premioRank ?? '') : '';
     root.innerHTML = gal ? galleryHtml(gal, galSel)
       : tela === 'montar' && montagem ? montarHtml(montagem, meus.decks, meus.ativo, prog)
-      : tela === 'conhecer' ? startHtml(new Date())
+      : tela === 'conhecer' ? startHtml(new Date()) + (dialogo === 'regras' ? dlg : '')
       : tela === 'colecao' ? colecaoHtml(prog, telaColecao, deckAtivo(meus)?.cartas)
       : tela === 'campanha' ? campanhaHtml(prog, telaCamp, deckAtivo(meus))
       : tela === 'pacotes' ? hubHtml(new Date(), deckAtivo(meus), prog, temColeta(prog, hoje()), perfil.nome) + pacotesHtml(prog, telaPacotes)

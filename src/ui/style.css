@@ -3769,3 +3769,94 @@ body.tabe-skin.tabe-arte .cell.theirs{background:var(--tabe-casa) center/100% 10
 .ov.visual .vs-det .vs-det-nome{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.3em;line-height:1.15}
 @media (max-height:430px){body:not(.rot) .ov.visual{--pv-h:64px;--pv-g:80px}body:not(.rot) .ov.visual .vs-det .vs-det-nome{min-height:0}}
 @media (max-width:430px){body.rot .ov.visual{--pv-h:64px;--pv-g:80px}body.rot .ov.visual .vs-det .vs-det-nome{min-height:0}}
+
+/* ===== Conhecer os Decks: cabe numa tela, sem rolar (botões no alto; os 12 cartões dividem a altura que sobra) ===== */
+.conhecer2 .cn-topo{flex-wrap:nowrap}
+.conhecer2 .cn-acoes{display:flex;align-items:center;gap:8px;flex:none}
+.conhecer2 .cn-acoes .btn{width:auto;margin:0;min-height:40px;padding:6px 14px;white-space:nowrap}
+.conhecer2 .cn-acoes .cn-360{min-height:40px;font-size:clamp(13px,2.6vmin,18px);gap:8px}
+.conhecer2 .cn-acoes .cn-como{border:2px solid #c88aff;background:linear-gradient(180deg,#6a3ad0,#3a1a8a)}
+.conhecer2 .cn-rolar{overflow-y:hidden;padding-bottom:4px}
+.conhecer2 .signs2{padding:20px 4px 4px;height:100%;grid-template-rows:repeat(2,minmax(0,1fr));row-gap:clamp(18px,4cqh,26px)}
+.conhecer2 .sign2{height:auto;min-height:0}
+.conhecer2 .sign2 .s2-arte{height:auto;top:14%;bottom:34%;max-height:none}
+@media (max-height:430px){
+  body:not(.rot) .conhecer2 .cn-acoes .btn{min-height:32px;padding:3px 10px;font-size:13px}
+  body:not(.rot) .conhecer2 .cn-instr{margin:2px 0 0;font-size:11.5px}
+  body:not(.rot) .conhecer2 .sign2 .s2-txt{padding:10px 2px 5px}
+}
+@media (max-width:430px){
+  body.rot .conhecer2 .cn-acoes .btn{min-height:32px;padding:3px 10px;font-size:13px}
+  body.rot .conhecer2 .cn-instr{margin:2px 0 0;font-size:11.5px}
+  body.rot .conhecer2 .sign2 .s2-txt{padding:10px 2px 5px}
+}
+/* celular realmente em pé (sem girar): 2 ou 3 colunas, aí rola */
+@media (max-width:760px) and (orientation:portrait){body:not(.rot) .conhecer2 .cn-rolar{overflow-y:auto}body:not(.rot) .conhecer2 .signs2{height:auto;grid-template-rows:none}body:not(.rot) .conhecer2 .sign2{height:150px}body:not(.rot) .conhecer2 .cn-topo{flex-wrap:wrap}}
+.conhecer2 .signs2{box-sizing:border-box}
+.conhecer2 .sign2 .s2-arte{top:auto;bottom:33%;height:56%;max-width:92%;object-fit:contain}
+.conhecer2 .titulo-faixa{white-space:nowrap}
+@media (max-width:720px) and (orientation:landscape){.conhecer2 .titulo-faixa{font-size:18px;padding:2px 12px 2px 6px}.conhecer2 .cn-acoes{gap:5px}.conhecer2 .cn-acoes .btn{padding:3px 8px;font-size:12px}}
+@media (max-width:430px){body.rot .conhecer2 .titulo-faixa{font-size:18px}}
+
+/* ===== Meus Decks: cabe numa tela; o leque usa só o espaço livre e os botões ficam inteiros embaixo ===== */
+.meus-decks .md-rolar{overflow:hidden;display:flex;padding:12px 4px 4px}
+.meus-decks .md-slots{flex:1;min-height:0;height:100%}
+.meus-decks .md-slot{min-height:0;overflow:hidden;gap:4px;padding:12px 10px 10px}
+.meus-decks .md-leque{flex:1 1 0;min-height:36px;height:auto;max-height:150px;aspect-ratio:auto;margin:2px 0}
+.meus-decks .md-carta{height:88%;width:auto;max-width:none;aspect-ratio:.72}
+.meus-decks .md-bts{flex:none;margin-top:2px;flex-wrap:nowrap}
+.meus-decks .md-bts .btn{min-height:38px;font-size:clamp(12px,2.2vmin,15px);padding:4px 8px}
+.meus-decks .md-bts .btn.go::before,.meus-decks .md-bts .btn.go::after{display:none}
+@media (max-height:430px){
+  body:not(.rot) .meus-decks .md-sgs i{width:34px;height:34px}
+  body:not(.rot) .meus-decks .md-titulo{font-size:15px;padding:2px 12px}
+  body:not(.rot) .meus-decks .md-nome{font-size:15px}
+  body:not(.rot) .meus-decks .md-sub{font-size:11px}
+  body:not(.rot) .meus-decks .cn-instr{margin:2px 0 0;font-size:11px}
+  body:not(.rot) .meus-decks .md-bts .btn{min-height:32px}
+}
+@media (max-width:430px){
+  body.rot .meus-decks .md-sgs i{width:34px;height:34px}
+  body.rot .meus-decks .md-titulo{font-size:15px;padding:2px 12px}
+  body.rot .meus-decks .md-nome{font-size:15px}
+  body.rot .meus-decks .md-sub{font-size:11px}
+  body.rot .meus-decks .cn-instr{margin:2px 0 0;font-size:11px}
+  body.rot .meus-decks .md-bts .btn{min-height:32px}
+}
+@media (max-width:760px) and (orientation:portrait){body:not(.rot) .meus-decks .md-rolar{overflow-y:auto;display:block}body:not(.rot) .meus-decks .md-leque{flex:none;height:110px}}
+.meus-decks .md-leque{container-type:size;overflow:visible}
+.meus-decks .md-carta{height:min(88cqh,26cqw);width:auto}
+.meus-decks .md-bts{gap:6px}
+.meus-decks .md-bts .btn{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.meus-decks .md-bts .btn.md-lixo{flex:0 0 40px;min-width:40px;width:40px}
+.meus-decks .md-carta{height:min(92cqh,40cqw)}
+.meus-decks .md-bts{flex-wrap:wrap}
+.meus-decks .md-bts .btn:first-child{flex:1 1 100%}
+.meus-decks .md-bts .btn{text-overflow:clip}
+
+/* Coleção: nada da carta é cortado (custo, elemento, etiqueta Fundir) */
+.colecao2 .ggrid .card{content-visibility:visible;contain:none}
+.colecao2 .m-corpo .ggrid{padding:16px 10px 18px;row-gap:22px;overflow-x:hidden}
+/* as estrelas de fundo não podem aumentar a área de rolagem */
+.ov.cosmo-fundo::after{transform:none;background-position:37px 23px}
+/* Partida Rápida: o painel nunca passa da altura da tela (a imagem de cada cartão encolhe) */
+.ov.rapida{overflow:hidden}
+.ov.rapida>.panel{max-height:100% !important;height:auto;display:flex;flex-direction:column;overflow:visible}
+.ov.rapida .niveis{flex:1 1 auto;min-height:0;padding-bottom:20px}
+.ov.rapida .nivel{min-height:0}
+.ov.rapida>.panel{height:min(100%,600px);overflow:hidden}
+.ov.rapida .niveis{grid-template-rows:minmax(0,1fr);padding-bottom:22px;margin-bottom:0}
+.ov.rapida .nivel{height:100%;margin-bottom:0}
+.ov.rapida .nivel .nv-cena{flex:1 1 0;min-height:44px;aspect-ratio:auto !important;width:100%;background-size:cover;background-position:center}
+/* as três imagens com a mesma altura: o texto reserva sempre o mesmo espaço */
+.ov.rapida .nivel small{flex:none;min-height:calc(4 * 1.35em)}
+@media (max-height:500px){.ov.rapida .nivel small{min-height:calc(3 * 1.3em)}}
+/* subgrid: imagem, nome, divisor e texto alinhados entre os três cartões */
+@supports (grid-template-rows:subgrid){
+  .ov.rapida .niveis{grid-template-rows:minmax(0,1fr) auto auto auto;row-gap:0}
+  .ov.rapida .nivel{display:grid;grid-row:span 4;grid-template-rows:subgrid;justify-items:center;align-content:stretch}
+  .ov.rapida .nivel .nv-cena{grid-row:1;height:100%;min-height:40px}
+  .ov.rapida .nivel small{min-height:0;align-self:start}
+}
+@media (max-width:560px){body:not(.rot) .ov.rapida .niveis{grid-template-rows:none}body:not(.rot) .ov.rapida .nivel{grid-row:auto;grid-template-rows:120px auto auto auto}}
+.ov.rapida .nv-escolha{display:none}
