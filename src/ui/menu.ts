@@ -151,15 +151,32 @@ export function dificuldadeHtml(deck: DeckMontado | null, ultimo: Nivel): string
     + `<div class="niveis">${nv('facil', '🌱')}${nv('normal', '⚔️')}${nv('dificil', '🔥')}</div></div></div>`;
 }
 
+/** Ilustração do campo: seu lado (esquerda) e o do rival (direita), 3×3 cada, com a coluna da frente no centro. */
+function tabuleiroExplicado(): string {
+  const lado = (q: 'p' | 'e') => `<span class="rg-lado rg-${q}">${Array.from({ length: 9 }, (_, i) => {
+    const col = i % 3, frente = q === 'p' ? col === 2 : col === 0;
+    return `<i class="${frente ? 'frente' : ''}"></i>`;
+  }).join('')}</span>`;
+  return `<figure class="rg-campo" aria-label="${T.regrasGrade}">`
+    + `<div class="rg-rotulos"><span>${T.regrasSuaArea}<small>${T.regrasLadoEsq}</small></span><span>${T.regrasAreaRival}<small>${T.regrasLadoDir}</small></span></div>`
+    + `<div class="rg-mesa"><span class="rg-fileiras" aria-hidden="true"><b>1</b><b>2</b><b>3</b><i>↓</i></span>${lado('p')}<span class="rg-meio" aria-hidden="true"></span>${lado('e')}`
+    + `<span class="rg-frente">${T.regrasFrente}</span></div>`
+    + `<figcaption class="rg-grade">${T.regrasGrade}</figcaption></figure>`;
+}
+
 export function regrasHtml(teste: boolean, dev = false): string {
-  // modo teste e tutorial no alto, à vista sem precisar rolar
-  return `<div class="ov regras"><div class="panel wide"><div class="gtop"><h2>${T.comoJogar}</h2><button class="btn rc" data-act="fechar">${T.voltar}</button></div>`
+  const ICONES = ['⚔️', '🃏', '↕️', '💥', '💧', '❤️'];
+  const regras = T.regras.slice(1).map((x, i) => `<li class="rg-regra"><span class="rg-ic" aria-hidden="true">${ICONES[i] ?? '✦'}</span><p><b>${T.regrasTitulos[i] ?? ''}:</b> ${x}</p></li>`).join('');
+  return `<div class="ov regras regras2 cosmo-fundo"><div class="panel wide painel-cosmico"><div class="gtop rg-topo"><h2 class="titulo-faixa"><span class="rg-tit-ic" aria-hidden="true">📖</span>${T.comoJogar}</h2>`
+    + `<button class="btn rc rg-voltar" data-act="fechar">⬅ ${T.voltar}</button></div>`
     + `<div class="acts2 regras-bts">`
     // Modo teste só para o desenvolvedor (jogadores não veem)
     + (dev ? `<button class="btn rc teste${teste ? ' on' : ''}" data-act="teste" aria-pressed="${teste}">${T.modoTeste}: ${teste ? T.ligado : T.desligado}</button>` : '')
     + (dev && teste ? `<button class="btn rc" data-act="teste-poeira">${T.maisPoeira}</button>` : '')
-    + `<button class="btn rc" data-act="rever-tut">${T.reverTutorial}</button></div>`
-    + `<ul>${T.regras.map(x => `<li>${x}</li>`).join('')}</ul></div></div>`;
+    + `<button class="btn rc rg-tut" data-act="rever-tut">${T.reverTutorial}</button></div>`
+    + `<div class="rg-corpo"><div class="rg-esq">${tabuleiroExplicado()}`
+    + `<div class="rg-dica"><span class="rg-lampada" aria-hidden="true">💡</span><div><b>${T.dicaRapida}</b><p>${T.regras[0]}</p></div></div></div>`
+    + `<ul class="rg-lista">${regras}</ul></div></div></div>`;
 }
 
 export interface Montagem {
