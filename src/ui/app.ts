@@ -1499,7 +1499,18 @@ function onClick(ev: Event): void {
   if (a === 'gal') { gal = t.dataset.r as Signo; galSel = null; render(); return; }
   if (a === 'gcard') { galSel = t.dataset.k!; keepScroll(); return; }
   if (a === 'galback') { gal = null; tela = 'conhecer'; render(); return; }
-  if (a === 'pick') { void tryLandscape(); startMatch({ modo: 'signo', sign: t.dataset.r as Signo }); return; }
+  if (a === 'pick') {
+    // retorno imediato: o cartão escolhido brilha e aparece qual deck vai ser usado; a partida começa logo depois
+    if (app().querySelector('.sign2.escolhido')) return;
+    const sg = t.dataset.r as Signo;
+    t.classList.add('escolhido');
+    app().querySelector('.signs2')?.classList.add('com-escolha');
+    tocar('selecionar');
+    aviso(T.deckEscolhido(RACES[sg].n));
+    void tryLandscape();
+    window.setTimeout(() => { if (!M) startMatch({ modo: 'signo', sign: sg }); }, 700);
+    return;
+  }
   if (a === 'anuncio-premio' && M && !M.anuncio) {
     const m = M;
     m.anuncio = true; render();

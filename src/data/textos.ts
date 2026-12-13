@@ -448,6 +448,7 @@ const T_PT = {
   cfgFaleConosco: 'Fale conosco',
   cfgPrivacidade: 'Privacidade',
   cfgRecuperarBt: 'Recuperar',
+  deckEscolhido: (s: string) => `Deck de ${s} · 30 cartas`,
   vis: {
     titulo: 'Loja',
     abas: { tabuleiro: 'Tabuleiros', avatar: 'Avatares', duelo: 'Campeão' } as Record<string, string>,

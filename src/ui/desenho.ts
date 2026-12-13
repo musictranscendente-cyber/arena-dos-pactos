@@ -378,24 +378,36 @@ export function galleryHtml(sign: Signo, selected: string | null): string {
     + `<div class="m-corpo"><div class="m-lado">${lado}</div><div class="ggrid">${cards}</div></div></div></div>`;
 }
 
+/** Classe de luz do cartão pelo elemento do signo (Fogo, Terra, Ar, Água). */
+const LUZ_ELEMENTO: Record<string, string> = { Fogo: 'el-fogo', Terra: 'el-terra', Ar: 'el-ar', 'Água': 'el-agua' };
+
+/**
+ * Conhecer os Decks: os 12 signos em cartões iluminados pela cor do elemento, com a lendária do signo,
+ * o medalhão, o nome, o elemento e a mecânica. O signo da temporada atual ganha o selo TEMPORADA.
+ * Tocar num signo começa a partida com o deck inteiro dele (30 cartas) contra um signo aleatório.
+ */
 export function startHtml(now: Date): string {
   const cur = currentSign(now);
-  const signs = ORDER.map(k => {
+  const signs = ORDER.map((k, i) => {
     const r = RACES[k];
-    return `<button class="sign" data-act="pick" data-r="${k}" style="--rc:${r.c}">${k === cur ? `<span class="tag">${T.temporada}</span>` : ''}`
-      + `<span class="g">${sgImg(k)}</span><span class="sn">${r.n}</span><span class="sm">${nomeElemento(r.el)}, ${r.m}</span></button>`;
+    const lenda = `${k}25`;
+    const arte = CARDS[lenda] && ARTE[lenda] ? `<img class="s2-arte" src="${artUrl(lenda, k, 'parado')}" alt="" draggable="false" loading="lazy">` : '';
+    return `<button class="sign2 ${LUZ_ELEMENTO[r.el] ?? ''}${k === cur ? ' temporada' : ''}" data-act="pick" data-r="${k}" style="--rc:${r.c};--i:${i}" aria-label="${r.n}: ${nomeElemento(r.el)}, ${r.m}">`
+      + '<span class="s2-luz" aria-hidden="true"></span><span class="s2-part" aria-hidden="true"></span>'
+      + (k === cur ? `<span class="s2-selo">${T.temporada}</span>` : '')
+      + `<span class="s2-med">${sgImg(k)}</span>${arte}`
+      + `<span class="s2-txt"><b class="s2-nome">${r.n}</b><small class="s2-el">${ELEMENTO[r.el].i} ${nomeElemento(r.el)}, ${r.m}</small></span>`
+      + '<span class="s2-reflexo" aria-hidden="true"></span></button>';
   }).join('');
   const legend = Object.values(KW).map(k => `<span>${k.i}</span><span>${k.n}: ${k.d}</span>`).join('') + `<span>⭐</span><span>${T.efeitoChegada}</span>`;
-  return `<div class="ov conhecer"><div class="panel wide">
-    <div class="gtop"><h2>${T.conhecerDecks}</h2><button class="btn rc" data-act="hub">${T.voltar}</button></div>
-    <p>${T.escolhaSigno}</p>
-    <div class="signs">${signs}</div>
-    <button class="btn rc" data-act="gal" data-r="${cur}" style="width:100%;margin-bottom:6px">${T.verCartas}</button>
-    <details><summary>${T.comoJogar}</summary>
-    <ul>${T.regras.map(x => `<li>${x}</li>`).join('')}</ul>
-    <div class="legend">${legend}</div>
-    </details>
-  </div></div>`;
+  return `<div class="ov conhecer conhecer2 cosmo-fundo"><div class="panel wide painel-cosmico">`
+    + `<div class="cn-topo"><h2 class="titulo-faixa"><span class="cn-ic" aria-hidden="true">${ic('carta')}</span>${T.conhecerDecks}</h2>`
+    + `<button class="btn rc cn-voltar" data-act="hub">↩ ${T.voltar}</button></div>`
+    + `<p class="cn-instr"><i aria-hidden="true">✦</i>${T.escolhaSigno}<i aria-hidden="true">✦</i></p>`
+    + `<div class="cn-rolar"><div class="signs2">${signs}</div>`
+    + `<button class="btn cn-360" data-act="gal" data-r="${cur}"><span aria-hidden="true">${ic('carta')}</span>${T.verCartas}</button>`
+    + `<details class="cn-regras"><summary>${T.comoJogar}</summary><ul>${T.regras.map(x => `<li>${x}</li>`).join('')}</ul><div class="legend">${legend}</div></details>`
+    + '</div></div></div>';
 }
 
 /** Pergunta antes de desistir, para não sair da batalha por um toque sem querer. */

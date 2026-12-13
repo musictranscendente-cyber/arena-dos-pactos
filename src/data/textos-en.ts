@@ -447,6 +447,7 @@ export const T_EN: TextosPT = {
   cfgFaleConosco: 'Contact us',
   cfgPrivacidade: 'Privacy',
   cfgRecuperarBt: 'Restore',
+  deckEscolhido: (s: string) => `${s} deck · 30 cards`,
   vis: {
     titulo: 'Shop',
     abas: { tabuleiro: 'Boards', avatar: 'Avatars', duelo: 'Champion' } as Record<string, string>,

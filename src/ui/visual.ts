@@ -91,6 +91,14 @@ function previa(i: ItemVisual, grande = false): string {
 const precoHtml = (i: ItemVisual) => !i.preco ? T.vis.gratis
   : `${ic(i.preco.m === 'gemas' ? 'gema' : 'poeira')}<b>${i.preco.v}</b>`;
 
+/** Cor da aura do item: a do signo (avatar, campeão), a do tabuleiro, ou a da raridade. */
+function corBrilho(i: ItemVisual): string {
+  if (i.tab) return i.tab.brilho;
+  const sg = i.cid && CARDS[i.cid] ? CARDS[i.cid].race : i.signo;
+  if (sg && RACES[sg as Signo]) return RACES[sg as Signo].c;
+  return i.tipo === 'duelo' ? '#b48aff' : RARITY[i.r].col;
+}
+
 /* ---------- a tela ---------- */
 
 /**
@@ -114,7 +122,7 @@ export function visualHtml(p: Progresso, t: TelaVisual, signo: Signo, nome = '')
     const acao = uso ? `<span class="vs-tag usando">✓ ${T.vis.usando}</span>`
       : tem ? (loja ? `<span class="vs-tag comprado">✓ ${T.vis.comprado}</span>` : `<button class="vs-tag usar" data-act="vis-usar" data-id="${i.id}">${T.vis.usar}</button>`)
       : `<span class="vs-tag preco">${precoHtml(i)}</span>`;
-    return `<div class="vs-item r-${i.r}${sel && i.id === sel.id ? ' sel' : ''}${uso ? ' usando' : ''}${tem && loja ? ' comprado' : ''}" data-act="vis-item" data-id="${i.id}" role="button" tabindex="0" aria-pressed="${!!sel && i.id === sel.id}" style="--rr:${RARITY[i.r].col}">`
+    return `<div class="vs-item r-${i.r}${sel && i.id === sel.id ? ' sel' : ''}${uso ? ' usando' : ''}${tem && loja ? ' comprado' : ''}" data-act="vis-item" data-id="${i.id}" role="button" tabindex="0" aria-pressed="${!!sel && i.id === sel.id}" style="--rr:${RARITY[i.r].col};--vb:${corBrilho(i)}">`
       + (uso ? '<i class="vs-check" aria-hidden="true">✓</i>' : '')
       + `<span class="vs-prev">${previa(i)}</span><small class="vs-nome">${nomeVisual(i)}</small>${acao}</div>`;
   }).join('');
@@ -130,7 +138,7 @@ export function visualHtml(p: Progresso, t: TelaVisual, signo: Signo, nome = '')
     else botao = `<button class="btn go${falta ? ' sem' : ''}" data-act="vis-comprar" data-id="${sel.id}">${T.vis.comprar} · ${precoHtml(sel)}</button>`;
     // campeão: o signo da criatura (dado real da carta)
     const info = sel.cid && CARDS[sel.cid] ? `<small class="vs-info">${sgImg(CARDS[sel.cid].race)} ${RACES[CARDS[sel.cid].race].n}</small>` : '';
-    det = `<div class="vs-det" style="--rr:${RARITY[sel.r].col}"><span class="vs-palco${uso ? ' em-uso' : ''}">${previa(sel, true)}</span>`
+    det = `<div class="vs-det" style="--rr:${RARITY[sel.r].col};--vb:${corBrilho(sel)}"><span class="vs-palco${uso ? ' em-uso' : ''}">${previa(sel, true)}</span>`
       + `<b class="vs-det-nome">${nomeVisual(sel)}</b><small class="vs-rar">${RARITY[sel.r].n} · ${T.vis.tipo[sel.tipo]}</small>${info}`
       + `${botao}${t.msg ? `<p class="vs-msg">${t.msg}</p>` : ''}`
       + (loja ? `<p class="vs-dica">${T.vis.dica}</p>` : '') + '</div>';
@@ -150,7 +158,7 @@ function molduraHtml(p: Progresso, t: TelaVisual, conteudo: string, loja: boolea
   const atalho = loja
     ? `<button class="btn rc vs-atalho" data-act="personalizar">✏️ ${T.vis.personalizar}</button>`
     : `<button class="btn rc vs-atalho" data-act="loja">🛒 ${T.vis.irLoja}</button>`;
-  return `<div class="ov visual ${loja ? 'modo-loja' : 'modo-meus'}"><div class="panel wide vs-painel">`
+  return `<div class="ov visual cosmo-fundo ${loja ? 'modo-loja' : 'modo-meus'}"><div class="panel wide vs-painel">`
     + `<div class="gtop vs-topo"><h2>${loja ? `🛒 ${T.vis.titulo}` : `✏️ ${T.vis.personalizar}`}</h2>${moedasHtml(p)}<button class="m-fecha" data-act="fechar" aria-label="${T.sair}">✕</button></div>`
     + `<div class="vs-abas">${abas}${atalho}</div>${conteudo}</div></div>`;
 }
