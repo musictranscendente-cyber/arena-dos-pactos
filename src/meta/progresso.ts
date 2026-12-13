@@ -5,7 +5,7 @@ import { ORDER } from '../data/signos';
 import type { Raridade, Signo } from '../data/schema';
 import { maxCopias } from '../engine/deck';
 import type { Rng } from '../engine/rng';
-import { normalizarVisual, reembolsoAntigo, visualPadrao, type EstadoVisual } from './cosmeticos';
+import { ganharMedalhoes, normalizarVisual, reembolsoAntigo, visualPadrao, type EstadoVisual } from './cosmeticos';
 
 /** Quantas cópias de uma carta o jogador tem em cada nível: [nv1, nv2, nv3, nv4, nv5]. */
 export type Copias = [number, number, number, number, number];
@@ -84,7 +84,8 @@ export function normalizar(raw: unknown): Progresso {
   const volta = reembolsoAntigo(r.visual);
   p.poeira += volta.poeira; p.gemas += volta.gemas;
   if (Array.isArray(r.novas)) p.novas = [...new Set(r.novas.filter(k => typeof k === 'string' && p.cartas[k]))];
-  return p;
+  // o medalhão do signo do começo é sempre seu
+  return ganharMedalhoes(p, [p.inicial]);
 }
 
 /* ---------- coleção ---------- */
@@ -152,7 +153,7 @@ export function escolherInicial(p: Progresso, signo: Signo): Progresso {
   for (const cid of cardsOfSign(signo)) q = darCarta(q, cid);
   q.novas = [];
   q.poeira += POEIRA_INICIAL;
-  return q;
+  return ganharMedalhoes(q, [signo]);
 }
 
 /** Cartas do deck (ids sem nível) → ids com o nível de cada cópia, usando as de maior nível primeiro. */

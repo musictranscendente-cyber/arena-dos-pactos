@@ -1,23 +1,39 @@
 import { describe, expect, it } from 'vitest';
-import { AVATARES, CAMPEOES, comprarVisual, itemVisual, normalizarVisual, podeComprar, TABULEIROS, temVisual, usarVisual, VISUAIS } from '../src/meta/cosmeticos';
-import { normalizar, novoProgresso } from '../src/meta/progresso';
+import { AVATARES, CAMPEOES, comprarVisual, ganharMedalhoes, itemVisual, normalizarVisual, podeComprar, TABULEIROS, temVisual, usarVisual, VISUAIS } from '../src/meta/cosmeticos';
+import { escolherInicial, normalizar, novoProgresso } from '../src/meta/progresso';
 
 const rico = () => ({ ...novoProgresso(), gemas: 500, poeira: 5000 });
 
 describe('visuais', () => {
-  it('catálogo: ids únicos, um tabuleiro e um campeão grátis (automático), 12 medalhões grátis', () => {
+  it('catálogo: ids únicos, um tabuleiro e um campeão grátis (automático), medalhões por Poeira', () => {
     expect(new Set(VISUAIS.map(i => i.id)).size).toBe(VISUAIS.length);
     expect(TABULEIROS.filter(i => !i.preco)).toHaveLength(1);
     expect(CAMPEOES.filter(i => !i.preco)).toHaveLength(1);
     expect(CAMPEOES.filter(i => i.preco).every(i => i.cid)).toBe(true);
-    expect(AVATARES.filter(i => !i.preco)).toHaveLength(12);
+    expect(AVATARES.filter(i => !i.preco)).toHaveLength(0);
+    expect(AVATARES.filter(i => i.id.startsWith('av-sg-') && i.preco?.m === 'poeira')).toHaveLength(12);
     expect(TABULEIROS.filter(i => i.preco).every(i => i.tab)).toBe(true);
   });
   it('itens grátis já são seus; pagos não', () => {
     const p = novoProgresso();
     expect(temVisual(p, 'tab-classico')).toBe(true);
-    expect(temVisual(p, 'av-sg-leao')).toBe(true);
+    expect(temVisual(p, 'av-sg-leao')).toBe(false);
     expect(temVisual(p, 'tab-gelo')).toBe(false);
+  });
+  it('medalhão: grátis só o do signo do começo e os dos signos dos decks', () => {
+    const p = escolherInicial(novoProgresso(), 'leao');
+    expect(temVisual(p, 'av-sg-leao')).toBe(true);
+    expect(temVisual(p, 'av-sg-touro')).toBe(false);
+    const q = ganharMedalhoes(p, ['leao', 'touro']);
+    expect(temVisual(q, 'av-sg-touro')).toBe(true);
+    expect(q.visual.tem.filter(id => id.startsWith('av-sg-'))).toHaveLength(2);
+    expect(ganharMedalhoes(q, ['touro'])).toBe(q);
+    // salvo antigo: o signo do começo e o medalhão que estava em uso continuam seus
+    const r = normalizar({ ...novoProgresso(), inicial: 'aries', visual: { tem: [], tabuleiro: 'tab-classico', avatar: 'av-sg-peixes', duelo: 'camp-auto' } });
+    expect(temVisual(r, 'av-sg-aries')).toBe(true);
+    expect(temVisual(r, 'av-sg-peixes')).toBe(true);
+    expect(r.visual.avatar).toBe('av-sg-peixes');
+    expect(temVisual(r, 'av-sg-libra')).toBe(false);
   });
   it('comprar desconta a moeda certa e já passa a usar', () => {
     const p = comprarVisual(rico(), 'tab-gelo');

@@ -29,7 +29,7 @@ import { anotar } from '../services/estatisticas';
 import { emPortal, anuncioIntervalo, anuncioRecompensa, avisarCarregou, avisarJogando, iniciarAnuncios, temAnuncios } from '../services/anuncios';
 import { diasParaTrocarNome, lerPerfil, salvarPerfil, trocarNome } from '../services/perfil';
 import { avisoHtml, dificuldadeHtml, hubHtml, montarHtml, regrasHtml, type Montagem } from './menu';
-import { deckAtivo, lerDecks, salvarDecks } from '../services/deckSalvo';
+import { deckAtivo, lerDecks, salvarDecks as gravarDecks, type MeusDecks } from '../services/deckSalvo';
 import { lerProgresso, salvarProgresso } from '../services/progresso';
 import {
   abrirPacotes, ajustarDeck, completarDeck, copiasNoNivel, copiasParaDeck, MAX_PACOTES, precoPacote, deckComNiveis, diaDe, escolherInicial, faltando, fundir, podeFundir, premioRapida, type Progresso,
@@ -46,7 +46,7 @@ import { classificacaoAtual, carregarRanking, comecarRanqueada, situacaoRanking,
 import { sortearRival, type Rival } from '../meta/ranking';
 import { buscaHtml, tempoBusca, ligaNome, premioTemporadaHtml, rankingHtml, vsRankHtml, type AcessoRanking } from './ranking';
 import { aplicarTabuleiro, avatarHtml, nomeVisual, visualHtml, type TelaVisual } from './visual';
-import { comprarVisual, itemVisual, podeComprar, usarVisual } from '../meta/cosmeticos';
+import { comprarVisual, ganharMedalhoes, itemVisual, podeComprar, usarVisual } from '../meta/cosmeticos';
 import { comprarPacote, iniciarPagamentos } from '../services/pagamento';
 import { lerConvidado, lerDev, lerNivel, salvarDev, lerTelaCampanha, salvarConvidado, salvarNivel, salvarTelaCampanha } from '../services/preferencias';
 
@@ -167,6 +167,13 @@ let dev = lerDev(), toquesVersao = 0;
 let nivel: Nivel = lerNivel();
 /** Os 3 espaços de deck e qual está em uso. */
 let meus = lerDecks();
+/** Salva os decks e libera (grátis) o medalhão dos signos usados neles. */
+function salvarDecks(m: MeusDecks): boolean {
+  const p = ganharMedalhoes(prog, m.decks.flatMap(d => d?.signos ?? []));
+  if (p !== prog) mudarProgresso(p);
+  return gravarDecks(m);
+}
+{ const p = ganharMedalhoes(prog, meus.decks.flatMap(d => d?.signos ?? [])); if (p !== prog) mudarProgresso(p); }
 // decks antigos guardavam só a carta (o nível era escolhido na hora): agora cada cópia guarda o nível dela
 (function migrarDecksComNivel() {
   const CHAVE_V2 = 'arena-dos-pactos:decks-niveis';

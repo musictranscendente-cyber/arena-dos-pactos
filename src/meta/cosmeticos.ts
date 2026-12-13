@@ -81,14 +81,18 @@ export function reembolsoAntigo(raw: unknown): { poeira: number; gemas: number }
   return r;
 }
 
-/** Avatares: criaturas (lendária e épica por Gemas, rara por Poeira) e, no fim, o medalhão de cada signo, grátis. */
+/**
+ * Avatares: criaturas (lendária e épica por Gemas, rara por Poeira) e, no fim, o medalhão de cada signo.
+ * Medalhão: grátis só o dos signos que você já joga (o do começo e os dos seus decks); os outros, por Poeira.
+ */
+export const PRECO_MEDALHAO = 300;
 export const AVATARES: readonly ItemVisual[] = [
   ...ORDER.flatMap((s): ItemVisual[] => [
     { id: `av-${s}25`, tipo: 'avatar', n: ['', ''], r: 'l', preco: g(40), cid: `${s}25`, signo: s },
     { id: `av-${s}24`, tipo: 'avatar', n: ['', ''], r: 'e', preco: g(25), cid: `${s}24`, signo: s },
     { id: `av-${s}23`, tipo: 'avatar', n: ['', ''], r: 'r', preco: p(700), cid: `${s}23`, signo: s },
   ]),
-  ...ORDER.map((s): ItemVisual => ({ id: `av-sg-${s}`, tipo: 'avatar', n: ['Medalhão', 'Medallion'], r: 'c', preco: null, signo: s })),
+  ...ORDER.map((s): ItemVisual => ({ id: `av-sg-${s}`, tipo: 'avatar', n: ['Medalhão', 'Medallion'], r: 'c', preco: p(PRECO_MEDALHAO), signo: s })),
 ];
 
 export const VISUAIS: readonly ItemVisual[] = [...TABULEIROS, ...AVATARES, ...CAMPEOES];
@@ -108,6 +112,8 @@ export function normalizarVisual(raw: unknown): EstadoVisual {
   const r = raw as Partial<EstadoVisual>;
   if (Array.isArray(r.tem)) v.tem = [...new Set(r.tem.filter(id => typeof id === 'string' && POR_ID.get(id)?.preco))];
   const ok = (id: unknown, t: TipoVisual) => typeof id === 'string' && POR_ID.get(id)?.tipo === t && (!POR_ID.get(id)!.preco || v.tem.includes(id));
+  // medalhão que já estava em uso quando todos eram grátis: continua seu
+  if (typeof r.avatar === 'string' && r.avatar.startsWith('av-sg-') && POR_ID.has(r.avatar) && !v.tem.includes(r.avatar)) v.tem.push(r.avatar);
   if (ok(r.tabuleiro, 'tabuleiro')) v.tabuleiro = r.tabuleiro!;
   if (ok(r.duelo, 'duelo')) v.duelo = r.duelo!;
   if (r.avatar === '' || ok(r.avatar, 'avatar')) v.avatar = r.avatar ?? '';
@@ -137,6 +143,13 @@ export function comprarVisual(p0: Progresso, id: string): Progresso {
   if (i.preco) p[i.preco.m] -= i.preco.v;
   p.visual.tem.push(id);
   return usarVisual(p, id);
+}
+
+/** Ganha (de graça) o medalhão dos signos que o jogador passou a jogar. Devolve o mesmo progresso se já tinha todos. */
+export function ganharMedalhoes(p: Progresso, signos: readonly (Signo | null | undefined)[]): Progresso {
+  const novos = [...new Set(signos)].filter((s): s is Signo => !!s && ORDER.includes(s)).map(s => `av-sg-${s}`).filter(id => !p.visual.tem.includes(id));
+  if (!novos.length) return p;
+  return { ...p, visual: { ...p.visual, tem: [...p.visual.tem, ...novos] } };
 }
 
 export function usarVisual(p0: Progresso, id: string): Progresso {
