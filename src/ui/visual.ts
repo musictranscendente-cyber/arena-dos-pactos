@@ -99,6 +99,13 @@ function corBrilho(i: ItemVisual): string {
   return i.tipo === 'duelo' ? '#b48aff' : RARITY[i.r].col;
 }
 
+/** Na confirmação: saldo agora e depois da compra, na moeda do item. */
+function saldoHtml(p: Progresso, i: ItemVisual): string {
+  if (!i.preco) return '';
+  const tem = i.preco.m === 'gemas' ? p.gemas : p.poeira, moeda = ic(i.preco.m === 'gemas' ? 'gema' : 'poeira');
+  return `<p class="vs-saldo"><span>${T.seuSaldo}: ${moeda}<b>${tem}</b></span><span>${T.saldoDepois}: ${moeda}<b>${Math.max(0, tem - i.preco.v)}</b></span></p>`;
+}
+
 /* ---------- a tela ---------- */
 
 /**
@@ -134,12 +141,14 @@ export function visualHtml(p: Progresso, t: TelaVisual, signo: Signo, nome = '')
     let botao: string;
     if (uso) botao = `<button class="btn go vs-usando" disabled>✓ ${T.vis.usando}</button>`;
     else if (tem) botao = `<button class="btn go" data-act="vis-usar" data-id="${sel.id}">${loja ? T.vis.usarAgora : T.vis.usar}</button>`;
-    else if (t.confirmar) botao = `<p class="vs-conf">${T.vis.confirmar(nomeVisual(sel))}</p><div class="vs-bts"><button class="btn go" data-act="vis-comprar-ok" data-id="${sel.id}">${T.vis.sim} · ${precoHtml(sel)}</button><button class="btn rc" data-act="vis-comprar-nao">${T.vis.nao}</button></div>`;
+    else if (t.confirmar) botao = `<p class="vs-conf">${T.vis.confirmar(nomeVisual(sel))}</p>${saldoHtml(p, sel)}<div class="vs-bts"><button class="btn go" data-act="vis-comprar-ok" data-id="${sel.id}">${T.vis.sim} · ${precoHtml(sel)}</button><button class="btn rc" data-act="vis-comprar-nao">${T.vis.nao}</button></div>`;
     else botao = `<button class="btn go${falta ? ' sem' : ''}" data-act="vis-comprar" data-id="${sel.id}">${T.vis.comprar} · ${precoHtml(sel)}</button>`;
     // campeão: o signo da criatura (dado real da carta)
     const info = sel.cid && CARDS[sel.cid] ? `<small class="vs-info">${sgImg(CARDS[sel.cid].race)} ${RACES[CARDS[sel.cid].race].n}</small>` : '';
+    const estado = uso ? ['usando', T.vis.usando] : tem ? ['comprado', T.vis.comprado] : ['disponivel', T.vis.disponivel];
     det = `<div class="vs-det" style="--rr:${RARITY[sel.r].col};--vb:${corBrilho(sel)}"><span class="vs-palco${uso ? ' em-uso' : ''}">${previa(sel, true)}</span>`
       + `<b class="vs-det-nome">${nomeVisual(sel)}</b><small class="vs-rar">${RARITY[sel.r].n} · ${T.vis.tipo[sel.tipo]}</small>${info}`
+      + `<span class="vs-estado ${estado[0]}">${estado[0] === 'disponivel' ? '' : '✓ '}${estado[1]}</span>`
       + `${botao}${t.msg ? `<p class="vs-msg">${t.msg}</p>` : ''}`
       + (loja ? `<p class="vs-dica">${T.vis.dica}</p>` : '') + '</div>';
   }
@@ -159,7 +168,7 @@ function molduraHtml(p: Progresso, t: TelaVisual, conteudo: string, loja: boolea
     ? `<button class="btn rc vs-atalho" data-act="personalizar">✏️ ${T.vis.personalizar}</button>`
     : `<button class="btn rc vs-atalho" data-act="loja">🛒 ${T.vis.irLoja}</button>`;
   return `<div class="ov visual cosmo-fundo ${loja ? 'modo-loja' : 'modo-meus'}"><div class="panel wide vs-painel">`
-    + `<div class="gtop vs-topo"><h2>${loja ? `🛒 ${T.vis.titulo}` : `✏️ ${T.vis.personalizar}`}</h2>${moedasHtml(p)}<button class="m-fecha" data-act="fechar" aria-label="${T.sair}">✕</button></div>`
+    + `<div class="gtop vs-topo"><h2 class="titulo-faixa"><span class="vs-tit-ic" aria-hidden="true">${loja ? '🛒' : '✏️'}</span>${loja ? T.vis.titulo : T.vis.personalizar}</h2>${moedasHtml(p)}<button class="m-fecha" data-act="fechar" aria-label="${T.sair}">✕</button></div>`
     + `<div class="vs-abas">${abas}${atalho}</div>${conteudo}</div></div>`;
 }
 

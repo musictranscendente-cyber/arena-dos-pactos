@@ -486,6 +486,7 @@ export const T_EN: TextosPT = {
     gemasDica: 'Secure payment through Google Play. Use Gems to buy avatars, champions and boards.',
     personalizar: 'Customize',
     irLoja: 'Go to the Shop',
+    disponivel: 'Available',
     comprado: 'Owned',
     usarAgora: 'Equip now',
     tudoComprado: 'You already own everything in this tab! ✨',

@@ -3338,3 +3338,30 @@ body.tab-skin.batalha .plat.mine::after,body.tabe-skin.batalha .plat.theirs::aft
 @keyframes rv-gira{to{rotate:360deg}}
 @media (prefers-reduced-motion:reduce){.rv-abre{display:none}.ov.revela.com-abertura>.panel,.rv-c::before{animation:none}.ov.revela.com-abertura .rv-c{animation-delay:0s}}
 .ov.revela>.panel>h2.titulo-faixa{font-size:clamp(18px,4.6vmin,30px) !important;align-self:center;margin:0 auto 4px;line-height:1.2}
+
+/* ================= Loja v2 ================= */
+.ov.visual .vs-topo h2.titulo-faixa{display:inline-flex;align-items:center;gap:10px;margin:0;padding:3px 22px 3px 10px;border-radius:14px;font-size:clamp(20px,5vmin,34px);white-space:nowrap;
+  border:2px solid #f6d27a;background:linear-gradient(180deg,#3a1d80,#150a36);box-shadow:inset 0 0 0 1px #fff4,0 0 16px #ffcf6a66,0 4px 10px #000a}
+.vs-tit-ic{font-size:1em;filter:drop-shadow(0 0 8px #ffcf6a)}
+.ov.visual .vs-aba.on{color:#3a1d00;background:linear-gradient(180deg,#ffe9a0,#f3b53a 60%,#c77a12);border-color:#fff3c4;box-shadow:0 0 14px #ffcf6aaa,inset 0 1px 0 #fff8}
+.ov.visual .vs-aba.aba-gemas:not(.on){background:linear-gradient(180deg,#3a8aff,#1a4ab0);border-color:#9ad0ff;box-shadow:0 0 10px #3a8aff88}
+.ov.visual .vs-atalho{border:2px solid #c88aff;background:linear-gradient(180deg,#6a3ad0,#3a1a8a);box-shadow:0 0 12px #b96aff99}
+.vs-estado{display:inline-block;margin:4px auto 2px;padding:2px 12px;border-radius:999px;font-size:12px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;border:1.5px solid}
+.vs-estado.usando{color:#b8ffbf;border-color:#6dff7e;background:#0e3a1acc;box-shadow:0 0 10px #3dff5a66}
+.vs-estado.comprado{color:#bfe3ff;border-color:#6ab8ff;background:#0e2a4acc}
+.vs-estado.disponivel{color:#ffe7a3;border-color:#f6d27a;background:#3a2a0acc}
+.vs-saldo{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 12px;margin:2px 0 6px;font-size:12px;color:#d9cdf5}
+.vs-saldo b{color:#ffe7a3;margin-left:2px}
+.vs-saldo .ic{width:14px;height:14px;vertical-align:-2px}
+.ov.visual .vs-item.usando{box-shadow:0 0 0 2px #6dff7e,0 0 18px #3dff5a88,0 0 26px var(--vb)}
+.ov.visual .vs-tag.usando{color:#b8ffbf}
+.ov.visual .vs-tag.comprado{color:#9ad0ff}
+.ov.visual .vs-palco{max-width:100%;container-type:inline-size;width:100%}
+.ov.visual .vs-palco .pv-tab.grande{max-width:100%;gap:min(8px,2cqw);padding:min(10px,2.5cqw)}
+.ov.visual .vs-palco .pv-tab.grande .pv-plat{grid-template-columns:repeat(3,min(30px,11cqw));gap:min(4px,1.2cqw);padding:min(6px,1.6cqw)}
+.ov.visual .vs-palco .pv-tab.grande i{height:min(25px,9cqw)}
+.ov.visual .vs-item.comprado{opacity:1}
+.vs-det:has(.vs-conf) .vs-dica,.vs-det:has(.vs-conf) .vs-estado,.vs-det:has(.vs-conf) .vs-info{display:none}
+@media (max-height:430px){body:not(.rot) .vs-det:has(.vs-conf) .vs-palco{display:none}}
+@media (max-width:430px){body.rot .vs-det:has(.vs-conf) .vs-palco{display:none}}
+.ov.visual .vs-det .vs-bts{display:flex;flex-direction:column;gap:6px;width:100%}.ov.visual .vs-det .vs-bts .btn{width:100%;min-width:0;white-space:normal}

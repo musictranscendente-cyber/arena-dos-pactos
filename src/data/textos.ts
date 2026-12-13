@@ -487,6 +487,7 @@ const T_PT = {
     gemasDica: 'Pagamento seguro pela Google Play. Use as Gemas para comprar avatares, campeões e tabuleiros.',
     personalizar: 'Personalizar',
     irLoja: 'Ir para a Loja',
+    disponivel: 'Disponível',
     comprado: 'Comprado',
     usarAgora: 'Usar agora',
     tudoComprado: 'Você já comprou tudo desta aba! ✨',

@@ -1043,6 +1043,7 @@ function menuClick(a: string | undefined, t: HTMLElement): boolean {
       return true;
     }
     case 'vis-comprar-ok': {
+      if (!telaVisual.confirmar) return true;
       const id = t.dataset.id!, novo = comprarVisual(prog, id), item = itemVisual(id);
       if (novo === prog || !item) { telaVisual = { ...telaVisual, confirmar: false }; render(); return true; }
       mudarProgresso(novo);
