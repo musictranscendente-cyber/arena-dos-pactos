@@ -849,7 +849,7 @@ function desenhar(): void {
 /** Botões da tela final na campanha: próxima fase (se venceu) ou tentar de novo, e voltar ao mapa. */
 function botoesFim(m: Match): string | undefined {
   if (ultimo?.modo === 'ranqueada') {
-    return `<button class="btn go" data-act="rk-de-novo">${T.rank.proximaPartida}</button><button class="btn rc" data-act="rk-ver">${T.rank.verRanking}</button>`;
+    return `<button class="btn go" data-act="rk-de-novo">⚔️ ${T.rank.proximaPartida}</button><button class="btn rc fim2-roxo" data-act="rk-ver">🏆 ${T.rank.verRanking}</button>`;
   }
   if (ultimo?.modo !== 'campanha') return undefined;
   const prox = m.g.result === 'p' && ultimo.fase < FASES;

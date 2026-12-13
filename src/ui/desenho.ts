@@ -416,14 +416,28 @@ export function desistirHtml(): string {
     + `<div class="acts2"><button class="btn rc desiste" data-act="desistir-sim">${BANDEIRA}${T.desistirCurto}</button><button class="btn go" data-act="desistir-nao">${T.desistirNao}</button></div></div></div>`;
 }
 
+/** Um lado do resultado: os signos do deck, o nome e se venceu ou perdeu. */
+function ladoFim(H: GameState['p'], estado: 'venceu' | 'perdeu' | 'empate'): string {
+  const sgs = [H.sign, ...(H.sign2 && H.sign2 !== H.sign ? [H.sign2] : [])]
+    .map(k => `<span class="fim2-sg" style="--rc:${RACES[k].c}">${sgImg(k)}</span>`).join('<i class="fim2-mais" aria-hidden="true">+</i>');
+  const rot = estado === 'venceu' ? `<span class="fim2-ok" aria-hidden="true">✓</span>${T.fimVenceram}`
+    : estado === 'perdeu' ? `${T.fimDerrotados}<span class="fim2-x" aria-hidden="true">✕</span>` : T.fimEmpataram;
+  return `<div class="fim2-lado ${estado}"><div class="fim2-sgs">${sgs}</div><b class="fim2-deck">${nomeLado(H)}</b><small class="fim2-estado">${rot}</small></div>`;
+}
+
 export function endHtml(s: GameState, premio?: string, botoes?: string, cartas?: string, extra = ''): string {
-  const t = s.result === 'p' ? T.vitoria : s.result === 'draw' ? T.empate : T.derrota;
-  const p = s.surrendered === 'p' ? T.voceDesistiu : s.surrendered === 'e' ? T.rivalDesistiu
-    : s.result === 'p' ? T.venceu(nomeLado(s.p), nomeLado(s.e))
-    : s.result === 'draw' ? T.caíramJuntos : T.rivalVenceu(nomeLado(s.e));
-  return `<div class="ov fim${cartas ? ' com-cartas' : ''}"><div class="panel"><h2>${t}</h2><p>${p}</p><p>${T.rodadasJogadas(s.round)}</p>`
-    + (premio ? `<p class="fim-premio">${T.premio}: <b>${premio}</b></p>` : '')
+  const res = s.result === 'p' ? 'vit' : s.result === 'draw' ? 'emp' : 'der';
+  const t = res === 'vit' ? T.vitoria : res === 'emp' ? T.empate : T.derrota;
+  // a frase só aparece quando conta algo a mais que os dois lados (desistência ou empate)
+  const p = s.surrendered === 'p' ? T.voceDesistiu : s.surrendered === 'e' ? T.rivalDesistiu : res === 'emp' ? T.caíramJuntos : '';
+  const eu = res === 'vit' ? 'venceu' : res === 'emp' ? 'empate' : 'perdeu', ele = res === 'vit' ? 'perdeu' : res === 'emp' ? 'empate' : 'venceu';
+  return `<div class="ov fim fim2 fim-${res}${cartas ? ' com-cartas' : ''}"><div class="panel painel-cosmico">`
+    + '<span class="fim2-logo" role="img" aria-label="Cosmic Citadel"></span><span class="fim2-part" aria-hidden="true"></span>'
+    + `<h2 class="fim2-titulo"><i class="fim2-louro" aria-hidden="true"></i><span>${t}</span><i class="fim2-louro d" aria-hidden="true"></i></h2>`
+    + `<div class="fim2-duelo">${ladoFim(s.p, eu)}<span class="fim2-vs" aria-hidden="true">VS</span>${ladoFim(s.e, ele)}</div>`
+    + (p ? `<p class="fim2-msg">${p}</p>` : '')
+    + `<div class="fim2-stats"><span>⏳ ${T.rodadasJogadas(s.round)}</span>${premio ? `<span class="fim-premio">${T.premio}: <b>${premio}</b></span>` : ''}</div>`
     + (cartas ? `<div class="rv-cartas fim-cartas">${cartas}</div>` : '')
     + extra
-    + `<div class="acts2">${botoes ?? `<button class="btn go" data-act="again">${T.revanche}</button><button class="btn rc" data-act="menu">${T.menuPrincipal}</button>`}</div></div></div>`;
+    + `<div class="acts2 fim2-bts">${botoes ?? `<button class="btn go" data-act="again">${T.revanche}</button><button class="btn rc" data-act="menu">${T.menuPrincipal}</button>`}</div></div></div>`;
 }
