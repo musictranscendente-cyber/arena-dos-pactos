@@ -6,6 +6,7 @@ import type { Perfil } from '../services/perfil';
 import { giroLigado } from './orientacao';
 import { emPortal } from '../services/anuncios';
 import { prefsSom } from './som';
+import { campoNomeHtml } from './nome';
 
 const esc = (t: string) => t.replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]!);
 /** Resumo de uma cópia: cartas e Poeira. */
@@ -16,9 +17,9 @@ function resumo(d: Record<string, unknown>): string {
 /** Interruptor Ligado/Desligado. */
 const chave = (on: boolean) => `<b class="cfg-chave${on ? ' on' : ''}" aria-hidden="true"><span>${on ? T.ligado : T.desligado}</span><i></i></b>`;
 
-export type AbaConfig = 'geral' | 'conta' | 'perfil' | 'som' | 'tela' | 'idioma' | 'recuperar' | 'suporte';
+export type AbaConfig = 'geral' | 'conta' | 'som' | 'tela' | 'idioma' | 'recuperar' | 'suporte';
 const ABAS: readonly { id: AbaConfig; i: string }[] = [
-  { id: 'geral', i: '⚙️' }, { id: 'conta', i: '👤' }, { id: 'perfil', i: '🛡️' }, { id: 'som', i: '🎵' },
+  { id: 'geral', i: '⚙️' }, { id: 'conta', i: '👤' }, { id: 'som', i: '🎵' },
   { id: 'tela', i: '📱' }, { id: 'idioma', i: '🌐' }, { id: 'recuperar', i: '☁️' }, { id: 'suporte', i: '🎧' },
 ];
 const SITE = 'https://musictranscendente-cyber.github.io/arena-dos-pactos/';
@@ -45,13 +46,6 @@ function contaHtml(t: TelaConfig): string {
     + `<button class="btn go cfg-google cfg-largo" data-act="cfg-google">${T.cfgGoogle}</button>`
     + `<div class="cfg-email"><input id="cfg-email" type="email" inputmode="email" autocomplete="email" placeholder="${T.cfgEmailDica}">`
     + `<button class="btn rc" data-act="cfg-email">${T.cfgEmailBt}</button></div>${sitHtml}`;
-}
-
-function perfilHtml(perfil: Perfil): string {
-  return `<label class="cfg-campo" for="cfg-nome"><small>${T.cfgNome}</small></label>`
-    + `<div class="cfg-nome-linha"><input id="cfg-nome" type="text" maxlength="16" autocomplete="off" spellcheck="false" value="${esc(perfil.nome)}" placeholder="${T.invocador}">`
-    + `<button class="cfg-lapis" data-act="cfg-editar-nome" aria-label="${T.cfgEditarNome}" title="${T.cfgEditarNome}">✏️</button></div>`
-    + `<small class="cfg-dica">${T.cfgNomeDica}</small>`;
 }
 
 function somHtml(): string {
@@ -98,19 +92,19 @@ function suporteHtml(): string {
  * Configurações: categorias na lateral; "Geral" mostra tudo junto, as outras só a sua parte.
  * Todas as ações são as de antes (mesmos data-act); sair da conta e restaurar cópia pedem confirmação.
  */
-export function configHtml(perfil: Perfil, aviso: string, t: TelaConfig = { aba: 'geral', confirma: null }): string {
+export function configHtml(perfil: Perfil, aviso: string, t: TelaConfig = { aba: 'geral', confirma: null }, nome: string | null = null): string {
   const semConta = emPortal();
-  const abas = ABAS.filter(a => !(semConta && a.id === 'conta'));
+  const abas = ABAS;
   const partes: Record<Exclude<AbaConfig, 'geral'>, () => string> = {
-    conta: () => bloco('conta', '👤', T.cfgConta, contaHtml(t)),
-    perfil: () => bloco('perfil', '🛡️', T.cfgPerfil, perfilHtml(perfil)),
+    // conta e perfil juntos: o nome de invocador logo abaixo do login
+    conta: () => (semConta ? '' : bloco('conta', '👤', T.cfgConta, contaHtml(t))) + bloco('perfil', '🛡️', T.cfgPerfil, `<label class="cfg-campo" for="cfg-nome"><small>${T.cfgNome}</small></label>${campoNomeHtml(perfil, nome)}`),
     som: () => bloco('som', '🔊', T.cfgSom, somHtml()),
     tela: () => bloco('tela', '📱', T.cfgTela, telaHtml()),
     idioma: () => bloco('idioma', '🌐', T.cfgIdioma, idiomaHtml()),
     recuperar: () => bloco('recuperar', '☁️', T.cfgRecuperar, recuperarHtml(t)),
     suporte: () => bloco('suporte', '🎧', T.cfgSuporte, suporteHtml()),
   };
-  const ordem = (Object.keys(partes) as Exclude<AbaConfig, 'geral'>[]).filter(k => !(semConta && k === 'conta'));
+  const ordem = Object.keys(partes) as Exclude<AbaConfig, 'geral'>[];
   const conteudo = t.aba === 'geral' ? ordem.map(k => partes[k]()).join('') : partes[t.aba]();
   const nav = abas.map(a => `<button class="cfg-aba${a.id === t.aba ? ' on' : ''}" data-act="cfg-aba" data-a="${a.id}" aria-pressed="${a.id === t.aba}"><span aria-hidden="true">${a.i}</span><b>${T.cfgAbas[a.id]}</b></button>`).join('');
   return `<div class="ov config cfg-v2 cosmo-fundo"><div class="panel wide"><div class="gtop cfg-topo"><h2><span class="cfg-ic" aria-hidden="true">⚙️</span>${T.config}</h2><button class="m-fecha" data-act="fechar" aria-label="${T.fechar}">✕</button></div>`

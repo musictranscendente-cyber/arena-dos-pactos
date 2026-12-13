@@ -27,7 +27,7 @@ import { idiomaInicialHtml } from './idiomaInicial';
 import { entrarHtml } from './entrar';
 import { anotar } from '../services/estatisticas';
 import { emPortal, anuncioIntervalo, anuncioRecompensa, avisarCarregou, avisarJogando, iniciarAnuncios, temAnuncios } from '../services/anuncios';
-import { lerPerfil, salvarPerfil } from '../services/perfil';
+import { diasParaTrocarNome, lerPerfil, salvarPerfil, trocarNome } from '../services/perfil';
 import { avisoHtml, dificuldadeHtml, hubHtml, montarHtml, regrasHtml, type Montagem } from './menu';
 import { deckAtivo, lerDecks, salvarDecks } from '../services/deckSalvo';
 import { lerProgresso, salvarProgresso } from '../services/progresso';
@@ -137,6 +137,8 @@ let colecaoAberta = false;
 let rolagemColecao = 0;
 let buscaTimer = 0;
 let ultimaCompra = 0;
+/** Nome de invocador sendo editado (null = campo travado). */
+let nomeRascunho: string | null = null;
 let telaMissoes: TelaMissoes = { ajuda: false, trocar: null };
 /** Tira a animação de abertura do pacote (já vista ou pulada). */
 const semAbertura = (h: string) => h.replace(/<div class="rv-abre"[\s\S]*?<span class="rv-abre-flash"><\/span><\/div>/, '').replace(' com-abertura', ' pulou');
@@ -794,8 +796,8 @@ function desenhar(): void {
     if (temAtualizacao) mostrarAtualizacao();
     emDia();
     const dlg = dialogo === 'nivel' ? dificuldadeHtml(deckAtivo(meus), nivel) : dialogo === 'regras' ? regrasHtml(prog.teste, dev)
-      : dialogo === 'missoes' ? missoesHtml(prog, hoje(), telaMissoes) : dialogo === 'config' ? configHtml(perfil, avisoCfg, telaCfg)
-      : dialogo === 'visual' ? visualHtml(prog, telaVisual, signoDoJogador(), perfil.nome)
+      : dialogo === 'missoes' ? missoesHtml(prog, hoje(), telaMissoes) : dialogo === 'config' ? configHtml(perfil, avisoCfg, telaCfg, nomeRascunho)
+      : dialogo === 'visual' ? visualHtml(prog, telaVisual, signoDoJogador(), perfil, nomeRascunho)
       : dialogo === 'ranking' ? rankingHtml(situacaoRanking(), situacaoRanking().estado !== 'carregando' && acessoRanking() !== 'indisponivel' ? classificacaoAtual() : null, acessoRanking(), moedasHtml(prog)) + (busca ? buscaHtml(busca.rival, Date.now() - busca.inicio) : '') + (premioRank ?? '') : '';
     root.innerHTML = gal ? galleryHtml(gal, galSel)
       : tela === 'montar' && montagem ? montarHtml(montagem, meus.decks, meus.ativo, prog)
@@ -988,17 +990,32 @@ function menuClick(a: string | undefined, t: HTMLElement): boolean {
       render();
       return true;
     }
-    case 'fechar': dialogo = null; busca = null; render(); return true;
+    case 'fechar': dialogo = null; busca = null; nomeRascunho = null; render(); return true;
     case 'conhecer': tela = 'conhecer'; render(); return true;
     case 'regras': dialogo = 'regras'; render(); return true;
-    case 'config': avisoCfg = ''; telaCfg = { aba: 'geral', confirma: null }; dialogo = 'config'; tocar('clique'); render(); return true;
+    case 'config': avisoCfg = ''; nomeRascunho = null; telaCfg = { aba: 'geral', confirma: null }; dialogo = 'config'; tocar('clique'); render(); return true;
     case 'cfg-giro': toggleRot(); render(); return true;
     case 'cfg-idioma': if (ehIdioma(t.dataset.l) && t.dataset.l !== IDIOMA) trocarIdioma(t.dataset.l); return true;
-    case 'cfg-aba': telaCfg = { aba: t.dataset.a as TelaConfig['aba'], confirma: null }; avisoCfg = ''; tocar('clique'); render(); app().querySelector('.cfg-conteudo')?.scrollTo(0, 0); return true;
+    case 'cfg-aba': telaCfg = { aba: t.dataset.a as TelaConfig['aba'], confirma: null }; avisoCfg = ''; nomeRascunho = null; tocar('clique'); render(); app().querySelector('.cfg-conteudo')?.scrollTo(0, 0); return true;
     case 'cfg-cancelar': telaCfg = { ...telaCfg, confirma: null }; render(); return true;
     case 'cfg-sair-pede': telaCfg = { ...telaCfg, confirma: 'sair' }; render(); return true;
     case 'cfg-restaurar-pede': telaCfg = { ...telaCfg, confirma: `restaurar-${Number(t.dataset.i)}` }; render(); return true;
-    case 'cfg-editar-nome': { const el = app().querySelector<HTMLInputElement>('#cfg-nome'); el?.focus(); el?.select(); return true; }
+    case 'cfg-editar-nome': {
+      if (diasParaTrocarNome(perfil, Date.now())) return true;
+      nomeRascunho = perfil.nome;
+      render();
+      const el = app().querySelector<HTMLInputElement>('#cfg-nome'); el?.focus(); el?.select();
+      return true;
+    }
+    case 'cfg-nome-cancelar': nomeRascunho = null; render(); return true;
+    case 'cfg-nome-salvar': {
+      if (nomeRascunho === null) return true;
+      const novo = trocarNome(perfil, nomeRascunho, Date.now());
+      nomeRascunho = null;
+      if (novo !== perfil) { perfil = novo; salvarPerfil(perfil); tocar('carta'); }
+      render();
+      return true;
+    }
     case 'cfg-restaurar':
       // só depois da confirmação (o progresso de agora vira cópia antes de trocar)
       if (telaCfg.confirma !== `restaurar-${Number(t.dataset.i)}`) return true;
@@ -1027,7 +1044,7 @@ function menuClick(a: string | undefined, t: HTMLElement): boolean {
     case 'torneio': case 'evento': emBreve(); return true;
     case 'ranqueada': case 'rk-recarregar': abrirRanking(); return true;
     case 'loja': case 'personalizar':
-      telaVisual = { modo: a === 'loja' ? 'loja' : 'meus', aba: telaVisual.aba, sel: null, confirmar: false, msg: '' };
+      telaVisual = { modo: a === 'loja' ? 'loja' : 'meus', aba: telaVisual.aba, sel: null, confirmar: false, msg: '' }; nomeRascunho = null;
       dialogo = 'visual'; render(); return true;
     case 'vis-aba': telaVisual = { ...telaVisual, aba: t.dataset.a as TelaVisual['aba'], sel: null, confirmar: false, msg: '' }; render(); return true;
     case 'vis-item': telaVisual = { ...telaVisual, sel: t.dataset.id!, confirmar: false, msg: '' }; tocar('selecionar'); render(); return true;
@@ -1804,7 +1821,7 @@ export function startApp(): void {
   app().addEventListener('input', e => {
     const t = e.target as HTMLInputElement;
     if (t.id === 'm-nome' && montagem) montagem.nome = t.value;
-    if (t.id === 'cfg-nome') { perfil = { nome: t.value }; salvarPerfil(perfil); }
+    if (t.id === 'cfg-nome' && nomeRascunho !== null) nomeRascunho = t.value;
     // busca da coleção: filtra enquanto digita, sem fechar o teclado
     if (t.id === 'c-busca' && tela === 'colecao') {
       telaColecao = { ...telaColecao, busca: t.value, sel: null, msg: '', menu: undefined };

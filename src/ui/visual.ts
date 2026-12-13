@@ -13,11 +13,12 @@ import type { Progresso } from '../meta/progresso';
 import { moedasHtml } from './colecao';
 import { pacoteDisponivel, PACOTES, precoDe, situacaoPagamento } from '../services/pagamento';
 import { ic, sg as sgImg } from './icones';
+import { campoNomeHtml } from './nome';
+import type { Perfil } from '../services/perfil';
 import lajeClassica from './img/laje.webp';
 
 export interface TelaVisual { modo: 'loja' | 'meus'; aba: TipoVisual | 'gemas'; sel: string | null; confirmar: boolean; msg: string; comprando?: boolean }
 
-const esc = (x: string) => x.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 
 /** Nome do item no idioma do jogo (avatar de criatura usa o nome da carta). */
 export function nomeVisual(i: ItemVisual): string {
@@ -132,7 +133,7 @@ function saldoHtml(p: Progresso, i: ItemVisual): string {
  * Personalizar (modo 'meus'): só o que é seu (inclusive os grátis), para trocar o visual, e o nome de invocador.
  * `signo` = signo do jogador (o avatar padrão é o medalhão dele); `nome` = nome de invocador.
  */
-export function visualHtml(p: Progresso, t: TelaVisual, signo: Signo, nome = ''): string {
+export function visualHtml(p: Progresso, t: TelaVisual, signo: Signo, perfil: Perfil = { nome: '' }, rascunho: string | null = null): string {
   const loja = t.modo === 'loja';
   if (t.aba === 'gemas' && !loja) t = { ...t, aba: 'avatar' };
   const aba = t.aba;
@@ -172,8 +173,7 @@ export function visualHtml(p: Progresso, t: TelaVisual, signo: Signo, nome = '')
       + (loja ? `<p class="vs-dica">${T.vis.dica}</p>` : '') + '</div>';
   }
   // personalizar: nome de invocador no alto (o mesmo campo das Configurações)
-  const campoNome = loja ? '' : `<div class="vs-nome-campo"><label for="cfg-nome">${T.cfgNome}</label><span class="vs-nome-in"><input id="cfg-nome" type="text" maxlength="16" autocomplete="off" spellcheck="false" value="${esc(nome)}" placeholder="${T.invocador}">`
-    + `<button class="cfg-lapis" data-act="cfg-editar-nome" aria-label="${T.cfgEditarNome}" title="${T.cfgEditarNome}">✏️</button></span></div>`;
+  const campoNome = loja ? '' : `<div class="vs-nome-campo"><label for="cfg-nome">${T.cfgNome}</label><span class="vs-nome-in">${campoNomeHtml(perfil, rascunho)}</span></div>`;
   const vazio = `<p class="vs-vazio">${loja ? T.vis.tudoComprado : T.vis.nadaAinda}</p>`;
   return molduraHtml(p, t, campoNome + `<div class="vs-corpo">${det || '<div class="vs-det"></div>'}<div class="vs-grade">${itens || vazio}</div></div>`, loja);
 }

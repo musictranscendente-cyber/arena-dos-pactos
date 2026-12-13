@@ -3735,3 +3735,17 @@ body.tabe-skin.tabe-arte .cell.theirs{background:var(--tabe-casa) center/100% 10
 .pv-arte.grande img{border-radius:4px}
 @media (max-height:430px){body:not(.rot) .pv-arte{width:min(84px,100%)}body:not(.rot) .pv-arte.grande{width:min(150px,100%)}}
 @media (max-width:430px){body.rot .pv-arte{width:min(84px,100%)}body.rot .pv-arte.grande{width:min(150px,100%)}}
+
+/* campo do nome de invocador (travado até tocar no lápis; Salvar/Cancelar ao editar) */
+.nome-linha{display:flex;gap:6px;align-items:stretch;width:100%}
+.nome-linha input{flex:1;min-width:0;font:inherit;font-weight:800;font-size:17px;color:#fff;background:#0009;border:2px solid #e9c77a;border-radius:10px;padding:6px 10px}
+.nome-linha input[readonly]{cursor:default;border-color:#e9c77a88;background:#0006}
+.nome-linha.editando input{border-color:#fff3c4;box-shadow:0 0 12px #ffcf6a88}
+.nome-linha .cfg-lapis{flex:none;width:42px;font-size:18px;border-radius:10px;border:2px solid #e9c77a;background:linear-gradient(180deg,#ffe9a8,#e8b04a);cursor:pointer}
+.nome-linha .cfg-lapis:disabled{cursor:not-allowed;filter:grayscale(.8) brightness(.7)}
+.nome-linha .nome-bt{flex:none;width:auto;min-height:38px;margin:0;padding:4px 14px;font-size:14px}
+.ov.visual .vs-nome-in{flex-direction:column;gap:2px;max-width:520px}
+.ov.visual .vs-nome-in .cfg-dica{font-size:11px;color:#c8b8e8}
+.nome-linha.editando{flex-wrap:wrap}
+.nome-linha.editando input{flex:1 1 100%}
+.nome-linha.editando .nome-bt{flex:1 1 0;min-width:fit-content}
