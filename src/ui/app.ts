@@ -40,7 +40,7 @@ import { desafioHtml, TEMPO_DESAFIO } from './desafio';
 import { deckDaFase, fase as dadosFase, FASES, estrelas, faseLiberada, mundoAtual, mundoLiberado, MUNDOS, nivelMedioDeck, vencerFase } from '../meta/campanha';
 import { abrirBau, BAU_POEIRA, coletar, coletarLogin, garantirDia, loginDisponivel, registrar, trocar, type Contagem } from '../meta/missoes';
 import { missoesHtml, temColeta } from './missoes';
-import { colecaoHtml, inicialHtml, moedasHtml, pacotesHtml, proximoFiltro, cartasGanhasHtml, revelarHtml, type TelaColecao, type TelaPacotes } from './colecao';
+import { colecaoHtml, escolherOpcao, inicialHtml, limparFiltros, moedasHtml, pacotesHtml, proximoFiltro, cartasGanhasHtml, revelarHtml, type MenuColecao, type TelaColecao, type TelaPacotes } from './colecao';
 import { classificacaoAtual, carregarRanking, comecarRanqueada, situacaoRanking, terminarRanqueada } from '../services/ranking';
 import { sortearRival, type Rival } from '../meta/ranking';
 import { buscaHtml, ligaNome, premioTemporadaHtml, rankingHtml, vsRankHtml, type AcessoRanking } from './ranking';
@@ -131,6 +131,10 @@ function emDia(): void {
 function mudarProgresso(p: Progresso): void { prog = p; salvarProgresso(p); }
 let telaPacotes: TelaPacotes = { aberto: null, qtd: 1, confirmar: false };
 let telaColecao: TelaColecao = { filtro: 'todas', sel: null, msg: '' };
+/** A coleção já foi aberta nesta sessão (ao voltar, mantém filtros e rolagem). */
+let colecaoAberta = false;
+let rolagemColecao = 0;
+let buscaTimer = 0;
 /** Trava para não fazer duas fusões ao mesmo tempo com as mesmas cópias. */
 let fundindo = false;
 /** Cartas recebidas mostradas por cima de tudo (pacote, prêmio). */
@@ -965,6 +969,7 @@ function menuClick(a: string | undefined, t: HTMLElement): boolean {
   switch (a) {
     case 'hub': {
       // Meus Decks aberto pelo "Trocar" da Campanha ou da Partida Rápida: ao fechar, volta para lá
+      if (tela === 'colecao') rolagemColecao = document.querySelector('.m-corpo .ggrid')?.scrollTop ?? 0;
       const volta = tela === 'montar' ? voltarDaMontagem : null;
       voltarDaMontagem = null;
       gal = null; dialogo = null;
@@ -1119,7 +1124,19 @@ function menuClick(a: string | undefined, t: HTMLElement): boolean {
       mostrarDesafio({ modo: 'campanha', deck: d, signo: telaCamp.signo, fase: telaCamp.fase });
       return true;
     }
-    case 'colecao': tela = 'colecao'; telaColecao = { filtro: deckAtivo(meus)?.cartas.length ? 'deck' : prog.inicial ?? 'todas', sel: null, msg: '' }; render(); return true;
+    case 'colecao': {
+      // volta com os mesmos filtros e no mesmo ponto da lista (na primeira vez: o deck em uso)
+      const primeira = !colecaoAberta;
+      colecaoAberta = true;
+      tela = 'colecao';
+      telaColecao = primeira ? { filtro: deckAtivo(meus)?.cartas.length ? 'deck' : prog.inicial ?? 'todas', sel: null, msg: '' }
+        : { ...telaColecao, sel: null, msg: '', menu: undefined, confirmar: false, fundiu: undefined, ajuda: false };
+      if (telaColecao.filtro === 'deck' && !deckAtivo(meus)?.cartas.length) telaColecao = { ...telaColecao, filtro: 'todas' };
+      render();
+      const g = document.querySelector('.m-corpo .ggrid');
+      if (g && !primeira) g.scrollTop = rolagemColecao;
+      return true;
+    }
     case 'pacotes': tela = 'pacotes'; telaPacotes = { aberto: null, qtd: 1, confirmar: false }; render(); return true;
     case 'inicial': {
       const s = t.dataset.r as Signo;
@@ -1145,7 +1162,11 @@ function menuClick(a: string | undefined, t: HTMLElement): boolean {
       aviso(prog.teste ? T.modoTesteLigado : T.modoTesteDesligado);
       return true;
     case 'teste-poeira': if (prog.teste) { mudarProgresso({ ...prog, poeira: prog.poeira + 1000 }); render(); } return true;
-    case 'cfiltro': telaColecao = { ...telaColecao, filtro: t.dataset.r as TelaColecao['filtro'], sel: null, msg: '' }; render(); return true;
+    case 'cfiltro': telaColecao = { ...telaColecao, filtro: t.dataset.r as TelaColecao['filtro'], sel: null, msg: '', menu: undefined }; render(); return true;
+    case 'cmenu': { const m = t.dataset.m as MenuColecao; telaColecao = { ...telaColecao, menu: telaColecao.menu === m ? undefined : m }; keepScroll(); return true; }
+    case 'cmenu-fecha': telaColecao = { ...telaColecao, menu: undefined }; keepScroll(); return true;
+    case 'cop': telaColecao = { ...escolherOpcao(telaColecao, t.dataset.m as MenuColecao, t.dataset.v ?? ''), sel: null, msg: '' }; render(); return true;
+    case 'climpar': telaColecao = limparFiltros(telaColecao); render(); return true;
     case 'cnivel': telaColecao = proximoFiltro(telaColecao, 'nivel'); render(); return true;
     case 'crar': telaColecao = proximoFiltro(telaColecao, 'rar'); render(); return true;
     case 'ctipo': telaColecao = proximoFiltro(telaColecao, 'tipo'); render(); return true;
@@ -1732,6 +1753,18 @@ export function startApp(): void {
     const t = e.target as HTMLInputElement;
     if (t.id === 'm-nome' && montagem) montagem.nome = t.value;
     if (t.id === 'cfg-nome') { perfil = { nome: t.value }; salvarPerfil(perfil); }
+    // busca da coleção: filtra enquanto digita, sem fechar o teclado
+    if (t.id === 'c-busca' && tela === 'colecao') {
+      telaColecao = { ...telaColecao, busca: t.value, sel: null, msg: '', menu: undefined };
+      window.clearTimeout(buscaTimer);
+      buscaTimer = window.setTimeout(() => {
+        if (tela !== 'colecao') return;
+        const ini = t.selectionStart ?? t.value.length;
+        render();
+        const novo = app().querySelector<HTMLInputElement>('#c-busca');
+        if (novo) { novo.focus(); try { novo.setSelectionRange(ini, ini); } catch { /* tipo search */ } }
+      }, 180);
+    }
   });
   // atalhos de teclado (computador): Espaço = Batalha!, 1-8 = carta da mão, Q = queimar, Z = desfazer, Esc = fechar
   window.addEventListener('keydown', e => {

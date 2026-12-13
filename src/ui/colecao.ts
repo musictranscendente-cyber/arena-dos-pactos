@@ -32,6 +32,9 @@ export function inicialHtml(): string {
     + `<div class="signs">${signs}</div></div></div>`;
 }
 
+export type OrdemColecao = 'padrao' | 'custo' | 'nome' | 'nivel' | 'rar' | 'atk' | 'hp';
+export type MenuColecao = 'nivel' | 'rar' | 'tipo' | 'ordem';
+
 export interface TelaColecao {
   /** 'deck': só as cartas do deck em uso. */
   filtro: Signo | 'todas' | 'deck';
@@ -41,6 +44,12 @@ export interface TelaColecao {
   nivel?: number;
   rar?: Raridade | 'todas';
   tipo?: 'todos' | 'unit' | 'spell';
+  /** Busca pelo nome da carta. */
+  busca?: string;
+  /** Ordenação (padrão: as que dá para fundir primeiro). */
+  ordem?: OrdemColecao;
+  /** Menu suspenso aberto (Nível, Raridade, Tipo ou Ordenar). */
+  menu?: MenuColecao;
   /** Explicação da fusão aberta (botão ⓘ). */
   ajuda?: boolean;
   /** Janela de confirmação da fusão aberta. */
@@ -51,6 +60,7 @@ export interface TelaColecao {
 
 export const ORDEM_RAR: (Raridade | 'todas')[] = ['todas', 'c', 'r', 'e', 'l'];
 const ORDEM_TIPO: ('todos' | 'unit' | 'spell')[] = ['todos', 'unit', 'spell'];
+const ORDENS: OrdemColecao[] = ['padrao', 'custo', 'nome', 'nivel', 'rar', 'atk', 'hp'];
 /** Próximo valor de cada filtro (cada toque no botão passa para o seguinte). */
 export function proximoFiltro(t: TelaColecao, qual: 'nivel' | 'rar' | 'tipo'): TelaColecao {
   if (qual === 'nivel') return { ...t, nivel: ((t.nivel ?? 0) + 1) % (NIVEL_MAX + 1) };
@@ -58,13 +68,37 @@ export function proximoFiltro(t: TelaColecao, qual: 'nivel' | 'rar' | 'tipo'): T
   return { ...t, tipo: ORDEM_TIPO[(ORDEM_TIPO.indexOf(t.tipo ?? 'todos') + 1) % ORDEM_TIPO.length] };
 }
 
-/** `deck`: cartas do deck em uso (com o nível de cada cópia), para o filtro "No deck". */
-export function colecaoHtml(p: Progresso, t: TelaColecao, deck: readonly string[] = []): string {
-  const nvF = t.nivel ?? 0, rarF = t.rar ?? 'todas', tipoF = t.tipo ?? 'todos';
+/** Escolhe um valor num menu suspenso (o valor vem do HTML como texto). */
+export function escolherOpcao(t: TelaColecao, menu: MenuColecao, v: string): TelaColecao {
+  const fecha = { ...t, menu: undefined };
+  if (menu === 'nivel') { const n = Number(v); return n >= 0 && n <= NIVEL_MAX ? { ...fecha, nivel: n } : fecha; }
+  if (menu === 'rar') return (ORDEM_RAR as string[]).includes(v) ? { ...fecha, rar: v as Raridade | 'todas' } : fecha;
+  if (menu === 'tipo') return (ORDEM_TIPO as string[]).includes(v) ? { ...fecha, tipo: v as 'todos' | 'unit' | 'spell' } : fecha;
+  return (ORDENS as string[]).includes(v) ? { ...fecha, ordem: v as OrdemColecao } : fecha;
+}
+
+/** Algum filtro além do signo está ligado (mostra o "Limpar filtros"). */
+export function temFiltro(t: TelaColecao): boolean {
+  return !!(t.nivel || (t.rar && t.rar !== 'todas') || (t.tipo && t.tipo !== 'todos') || t.busca?.trim() || (t.ordem && t.ordem !== 'padrao') || t.filtro !== 'todas');
+}
+
+export function limparFiltros(t: TelaColecao): TelaColecao {
+  return { ...t, filtro: 'todas', nivel: 0, rar: 'todas', tipo: 'todos', busca: '', ordem: 'padrao', menu: undefined, sel: null, msg: '' };
+}
+
+/** Sem acento e em minúsculas (a busca acha "aries" em "Áries"). */
+export const semAcento = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+const PESO_RAR: Record<Raridade, number> = { l: 0, e: 1, r: 2, c: 3 };
+
+/** Cartas que aparecem na coleção com os filtros, a busca e a ordem escolhidos (cada nível que o jogador tem é uma entrada). */
+export function entradasColecao(p: Progresso, t: TelaColecao, deck: readonly string[] = []): { id: string; n: number }[] {
+  const nvF = t.nivel ?? 0, rarF = t.rar ?? 'todas', tipoF = t.tipo ?? 'todos', busca = semAcento(t.busca?.trim() ?? '');
   const doDeck = new Set(deck);
   const lista = t.filtro === 'todas' ? Object.keys(CARDS).filter(k => k !== ECO_ID)
     : t.filtro === 'deck' ? [...new Set(deck.map(baseCid))] : cardsOfSign(t.filtro);
-  const bases = lista.filter(k => (rarF === 'todas' || CARDS[k].r === rarF) && (tipoF === 'todos' || CARDS[k].type === tipoF));
+  const bases = lista.filter(k => (rarF === 'todas' || CARDS[k].r === rarF) && (tipoF === 'todos' || CARDS[k].type === tipoF)
+    && (!busca || semAcento(CARDS[k].name).includes(busca)));
   // cada nível que o jogador tem é uma carta separada (Basilisco Nv1 ×3 e Basilisco Nv2 ×1 são duas)
   const entradas: { id: string; n: number }[] = [];
   const mostra = (id: string) => (!nvF || nivelDe(id) === nvF) && (t.filtro !== 'deck' || doDeck.has(id));
@@ -73,33 +107,72 @@ export function colecaoHtml(p: Progresso, t: TelaColecao, deck: readonly string[
     if (ids.length) { for (const id of ids) if (mostra(id)) entradas.push({ id, n: copiasNoNivel(p, id) }); }
     else if (mostra(k)) entradas.push({ id: k, n: 0 });
   }
-  // as que dá para fundir agora primeiro, depois as que têm par, as que tem e as que faltam
+  // padrão: as que dá para fundir agora primeiro, depois as que têm par, as que tem e as que faltam
   const peso = (e: { id: string; n: number }) => (!e.n ? 3 : !podeFundir(p, e.id, nivelDe(e.id)) ? 0 : e.n >= 2 && nivelDe(e.id) < NIVEL_MAX ? 1 : 2);
-  entradas.sort((x, y) => peso(x) - peso(y) || ORDER.indexOf(card(x.id).race) - ORDER.indexOf(card(y.id).race)
-    || card(x.id).cost - card(y.id).cost || baseCid(x.id).localeCompare(baseCid(y.id)) || nivelDe(y.id) - nivelDe(x.id));
-  const tem = Object.keys(p.cartas).length;
+  const padrao = (x: { id: string; n: number }, y: { id: string; n: number }) => ORDER.indexOf(card(x.id).race) - ORDER.indexOf(card(y.id).race)
+    || card(x.id).cost - card(y.id).cost || baseCid(x.id).localeCompare(baseCid(y.id)) || nivelDe(y.id) - nivelDe(x.id);
+  const atk = (id: string) => { const c = card(id); return c.type === 'unit' ? c.atk : -1; };
+  const hp = (id: string) => { const c = card(id); return c.type === 'unit' ? c.hp : -1; };
+  const ordem = t.ordem ?? 'padrao';
+  const cmp: Record<OrdemColecao, (x: { id: string; n: number }, y: { id: string; n: number }) => number> = {
+    padrao: (x, y) => peso(x) - peso(y) || padrao(x, y),
+    custo: (x, y) => card(x.id).cost - card(y.id).cost || padrao(x, y),
+    nome: (x, y) => card(x.id).name.localeCompare(card(y.id).name, 'pt-BR') || nivelDe(y.id) - nivelDe(x.id),
+    nivel: (x, y) => nivelDe(y.id) - nivelDe(x.id) || padrao(x, y),
+    rar: (x, y) => PESO_RAR[card(x.id).r] - PESO_RAR[card(y.id).r] || padrao(x, y),
+    atk: (x, y) => atk(y.id) - atk(x.id) || padrao(x, y),
+    hp: (x, y) => hp(y.id) - hp(x.id) || padrao(x, y),
+  };
+  return entradas.sort(cmp[ordem]);
+}
+
+/** Cartas diferentes que o jogador tem (cópias repetidas e níveis da mesma carta contam uma vez). */
+export function cartasDiferentes(p: Progresso): number {
+  return Object.keys(p.cartas).filter(k => k !== ECO_ID && niveisQueTem(p, k).length > 0).length;
+}
+
+function menuHtml(t: TelaColecao, m: MenuColecao, rotulo: string, valor: string, ops: [string, string][], atual: string, ligado: boolean): string {
+  const aberto = t.menu === m;
+  return `<div class="c-sel${aberto ? ' aberto' : ''}"><button class="c-aba c-ciclo${ligado ? ' on' : ''}" data-act="cmenu" data-m="${m}" aria-haspopup="listbox" aria-expanded="${aberto}">`
+    + `${rotulo}: <b>${valor}</b><i class="c-seta" aria-hidden="true">▾</i></button>`
+    + (aberto ? `<div class="c-menu" role="listbox">${ops.map(([v, n]) => `<button class="c-op${v === atual ? ' on' : ''}" role="option" aria-selected="${v === atual}" data-act="cop" data-m="${m}" data-v="${v}">${n}</button>`).join('')}</div>` : '')
+    + '</div>';
+}
+
+/** `deck`: cartas do deck em uso (com o nível de cada cópia), para o filtro "No deck". */
+export function colecaoHtml(p: Progresso, t: TelaColecao, deck: readonly string[] = []): string {
+  const nvF = t.nivel ?? 0, rarF = t.rar ?? 'todas', tipoF = t.tipo ?? 'todos', ordem = t.ordem ?? 'padrao';
+  const entradas = entradasColecao(p, t, deck);
+  const tem = cartasDiferentes(p);
   const abas = (deck.length ? [`<button class="c-aba c-aba-deck${t.filtro === 'deck' ? ' on' : ''}" data-act="cfiltro" data-r="deck" title="${T.noDeck}">${ic('carta')} Deck</button>`] : [])
-    .concat(`<button class="c-aba${t.filtro === 'todas' ? ' on' : ''}" data-act="cfiltro" data-r="todas">${T.todas}</button>`)
-    .concat(ORDER.map(k => `<button class="c-aba${t.filtro === k ? ' on' : ''}" data-act="cfiltro" data-r="${k}" style="--rc:${RACES[k].c}" title="${RACES[k].n}">${sgImg(k)}</button>`)).join('');
-  const filtros = `<button class="c-aba c-ciclo${nvF ? ' on' : ''}" data-act="cnivel">${T.filtroNivel}: <b>${nvF ? `${T.nv}${nvF}` : T.todos}</b></button>`
-    + `<button class="c-aba c-ciclo${rarF !== 'todas' ? ' on' : ''}" data-act="crar">${T.filtroRaridade}: <b>${rarF === 'todas' ? T.todas : NOMES_R[rarF]}</b></button>`
-    + `<button class="c-aba c-ciclo${tipoF !== 'todos' ? ' on' : ''}" data-act="ctipo">${T.filtroTipo}: <b>${tipoF === 'todos' ? T.todos : tipoF === 'unit' ? T.criaturas : T.magiasTipo}</b></button>`
-    + `<button class="c-aba c-info${t.ajuda ? ' on' : ''}" data-act="cajuda" aria-label="${T.comoFundir}" title="${T.comoFundir}">ⓘ</button>`;
+    .concat(`<button class="c-aba c-aba-todas${t.filtro === 'todas' ? ' on' : ''}" data-act="cfiltro" data-r="todas">${T.todas}</button>`)
+    .concat(ORDER.map(k => `<button class="c-aba c-aba-sg${t.filtro === k ? ' on' : ''}" data-act="cfiltro" data-r="${k}" style="--rc:${RACES[k].c}" title="${RACES[k].n}" aria-label="${RACES[k].n}">${sgImg(k)}</button>`)).join('');
+  const nomeTipo = (v: string) => (v === 'todos' ? T.todos : v === 'unit' ? T.criaturas : T.magiasTipo);
+  const filtros = menuHtml(t, 'nivel', T.filtroNivel, nvF ? `${T.nv}${nvF}` : T.todos,
+    [['0', T.todos], ...Array.from({ length: NIVEL_MAX }, (_, i) => [String(i + 1), `${T.nv}${i + 1} ${'★'.repeat(i + 1)}`] as [string, string])], String(nvF), !!nvF)
+    + menuHtml(t, 'rar', T.filtroRaridade, rarF === 'todas' ? T.todas : NOMES_R[rarF], ORDEM_RAR.map(r => [r, r === 'todas' ? T.todas : NOMES_R[r]]), rarF, rarF !== 'todas')
+    + menuHtml(t, 'tipo', T.filtroTipo, nomeTipo(tipoF), ORDEM_TIPO.map(v => [v, nomeTipo(v)]), tipoF, tipoF !== 'todos')
+    + menuHtml(t, 'ordem', T.ordenar, T.ordens[ordem], ORDENS.map(o => [o, T.ordens[o]]), ordem, ordem !== 'padrao')
+    + `<label class="c-busca"><span aria-hidden="true">🔍</span><input id="c-busca" type="search" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="${T.buscarCarta}" aria-label="${T.buscarCarta}" value="${(t.busca ?? '').replace(/"/g, '&quot;')}"></label>`
+    + (temFiltro(t) ? `<button class="c-aba c-limpar" data-act="climpar">✕ ${T.limparFiltros}</button>` : '')
+    + `<button class="c-aba c-info${t.ajuda ? ' on' : ''}" data-act="cajuda" aria-label="${T.comoFundir}" title="${T.comoFundir}">i</button>`;
   const cards = entradas.map(({ id, n }) => {
     const pode = n > 0 && !podeFundir(p, id, nivelDe(id));
     const cls = [n ? 'tenho' : 'bloq', t.sel === id ? 'sel' : '', pode ? 'fundivel' : ''].join(' ');
     // além do brilho verde, as que dá para fundir levam a etiqueta "⚡ Fundir"
-    const html = cardHtml(card(id), card(id).cost, `data-act="ccarta" data-k="${id}" data-n="${n}" tabindex="0" role="button"${pode ? ` aria-label="${card(id).name}: ${T.fundivelTag}"` : ''}`, cls, id);
+    const html = cardHtml(card(id), card(id).cost, `data-act="ccarta" data-k="${id}" data-n="${n}" tabindex="0" role="button"${pode ? ` aria-label="${card(id).name}: ${T.fundivelTag}"` : ''}`, cls, id)
+      .replace(/<img /g, '<img loading="lazy" decoding="async" ');
     const nova = n > 0 && p.novas.includes(baseCid(id)) ? `<span class="tag-nova">${T.novaTag}</span>` : '';
     return pode || nova ? html.replace(/<\/div>$/, `${pode ? `<span class="c-tag-fundir">⚡ ${T.fundivelTag}</span>` : ''}${nova}</div>`) : html;
-  }).join('') || `<p class="m-dica">${T.nenhumaCarta}</p>`;
+  }).join('') || `<p class="m-dica c-vazio">${T.nenhumaCarta}${temFiltro(t) ? ` <button class="c-aba c-limpar" data-act="climpar">✕ ${T.limparFiltros}</button>` : ''}</p>`;
   const sel = t.sel;
   const det = sel ? detalheHtml(p, sel, t) : '';
   const ajuda = t.ajuda ? `<div class="c-ajuda" data-act="cajuda"><p><b>${T.comoFundir}</b></p><p>${T.fusaoAjuda}</p><p>${T.bonusNivel}</p><p>${T.precisaCopias}</p></div>` : '';
-  return `<div class="ov montar gal colecao${sel ? ' com-sel' : ''}"><div class="panel wide"><div class="c-esq"><div class="m-fixo">`
-    + `<div class="gtop"><h2>${T.colecao} <small>${tem}/360</small></h2><span class="m-topo-bts">${moedasHtml(p)}${sel ? '' : fecha()}</span></div>`
-    + `<div class="c-abas">${abas}</div><div class="c-abas c-filtros">${filtros}</div>`
-    + (sel ? '' : `<p class="m-dica c-dica">${t.msg || T.toqueColecao}</p>`) + '</div>'
+  const fundoMenu = t.menu ? '<div class="c-menu-fundo" data-act="cmenu-fecha"></div>' : '';
+  return `<div class="ov montar gal colecao colecao2 cosmo-fundo${sel ? ' com-sel' : ''}"><div class="panel wide painel-cosmico"><div class="c-esq"><div class="m-fixo">`
+    + `<div class="gtop c-topo"><h2 class="titulo-faixa"><span class="c-ic" aria-hidden="true">${ic('carta')}</span>${T.colecao} <small>${tem}/360</small></h2><span class="m-topo-bts">${moedasHtml(p)}${sel ? '' : fecha()}</span></div>`
+    + `<div class="c-abas c-signos">${abas}</div>${fundoMenu}<div class="c-abas c-filtros">${filtros}</div>`
+    + (sel ? '' : `<p class="m-dica c-dica"><i aria-hidden="true">✦</i> ${t.msg || T.toqueColecao} <small class="c-qtd">${T.colecaoContagem(entradas.length)}</small></p>`) + '</div>'
     + `<div class="m-corpo"><div class="ggrid">${cards}</div></div></div>${det}${ajuda}</div></div>`;
 }
 
