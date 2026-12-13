@@ -228,13 +228,23 @@ function entrarDesafio(): void {
   tocar('batalha');
   // o desafio sai do jogo e fica por cima, sumindo uma vez só; a arena é montada embaixo dele
   // (antes ele era redesenhado junto com a arena e a animação recomeçava, dando um pisca-pisca)
+  // ao mudar de lugar o navegador recomeçaria as animações de entrada (os jogadores sumiam e sobrava uma faixa preta):
+  // congela tudo no estado final, guarda o zoom do tablet e só depois move
   const el = app().querySelector<HTMLElement>('.desafio');
-  if (el) { document.body.appendChild(el); el.classList.add('sai'); }
+  if (el) {
+    el.style.zoom = getComputedStyle(el).zoom;
+    el.classList.add('congelado');
+    document.body.appendChild(el);
+  }
   startMatch(d.cfg);
-  window.setTimeout(() => {
-    el?.remove();
-    if (desafio === d) desafio = null;
-  }, 500);
+  // a arena é desenhada por baixo; o desafio só começa a sumir quando ela já está na tela (sem travadinha)
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    el?.classList.add('sai');
+    window.setTimeout(() => {
+      el?.remove();
+      if (desafio === d) desafio = null;
+    }, 450);
+  }));
 }
 
 const who = (side: Side) => (side === 'p' ? T.voce : T.oRival);

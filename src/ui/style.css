@@ -3998,3 +3998,29 @@ body.land .missoes2 .ms-dia.final{grid-column:3/5}
 body.land .regras2>.panel{display:flex;flex-direction:column;height:100%;overflow:hidden}
 body.land .regras2 .rg-corpo{flex:1;min-height:0}
 body.land .regras2 .rg-lista{max-height:100%;overflow-y:auto;overscroll-behavior:contain;padding-right:2px}
+
+/* ===== Transições mais leves: só opacidade e movimento (blur/brilho em tela cheia travam no celular) ===== */
+.desafio.congelado *,.desafio.congelado *::before,.desafio.congelado *::after{animation:none !important;transition:none !important}
+.desafio.congelado .df-barra i{transform:scaleX(1)}
+@keyframes df-entra{from{opacity:0}to{opacity:1}}
+@keyframes df-sai{from{opacity:1;transform:scale(1)}to{opacity:0;transform:scale(1.04)}}
+.desafio.sai{animation:df-sai .4s ease-in forwards !important;pointer-events:none;will-change:opacity,transform}
+body.rot>.desafio.sai{animation-name:df-sai-rot !important}
+@keyframes df-sai-rot{from{opacity:1}to{opacity:0}}
+@keyframes arena-entra{from{opacity:0}to{opacity:1}}
+.desafio{will-change:opacity}
+.ov.inicial,.ov.tela-pacotes,.ov.rapida{backdrop-filter:none}
+.ov.rk-busca2{animation:rk-busca-entra .25s ease-out both}
+@keyframes rk-busca-entra{from{opacity:0}to{opacity:1}}
+
+/* derrota: a rachadura fica POR CIMA da casa (a casa mantém o tabuleiro escolhido, em vez de voltar para o mármore) */
+.board.desaba-p .cell.mine,.board.desaba-e .cell.theirs{background:var(--laje) center/100% 100% no-repeat}
+body.tab-skin .board.desaba-p .cell.mine,body.tabe-skin .board.desaba-e .cell.theirs{background:linear-gradient(var(--k-tinta),var(--k-tinta)) center/100% 100% no-repeat,var(--laje) center/100% 100% no-repeat;background-blend-mode:var(--k-modo),normal}
+body.tab-skin.tab-arte .board.desaba-p .cell.mine{background:var(--tab-casa) center/100% 100% no-repeat}
+body.tabe-skin.tabe-arte .board.desaba-e .cell.theirs{background:var(--tabe-casa) center/100% 100% no-repeat}
+.board.desaba-p .cell.mine::after,.board.desaba-e .cell.theirs::after{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:inherit;
+  background:url('./img/racha.svg') center/100% 100% no-repeat;opacity:0;animation:laje-racha2 1.9s ease-out forwards}
+.board.desaba-p .cell.mine:nth-child(4n)::after,.board.desaba-e .cell.theirs:nth-child(4n+1)::after{background-image:url('./img/racha2.svg')}
+.board.desaba-p .cell.mine,.board.desaba-e .cell.theirs{animation-name:desaba}
+.board.desabado.desaba-p .cell.mine::after,.board.desabado.desaba-e .cell.theirs::after{animation:none;opacity:1}
+@keyframes laje-racha2{0%,25%{opacity:0;transform:scale(.3)}55%,100%{opacity:1;transform:none}}
