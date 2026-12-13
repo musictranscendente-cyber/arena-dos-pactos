@@ -21,7 +21,7 @@ import { launch, shotsOf } from './projetil';
 import { alternarSom, desbloquear, iconeSom, pausarSom, prefsSom, tocar, trilha, type Efeito } from './som';
 import { reverTutorial, tutorialEntendi, tutorialFimDePartida, tutorialHtml, tutorialNovaPartida, tutorialPendente, tutorialPular } from './tutorial';
 import { ic } from './icones';
-import { configHtml } from './config';
+import { configHtml, type TelaConfig } from './config';
 import { entrarEmail, entrarGoogle, iniciarNuvem, logado, nuvemAtiva, restaurarBackup, sair } from '../services/nuvem';
 import { entrarHtml } from './entrar';
 import { anotar } from '../services/estatisticas';
@@ -141,6 +141,8 @@ let dialogo: 'nivel' | 'regras' | 'missoes' | 'config' | 'ranking' | 'visual' | 
 let telaVisual: TelaVisual = { modo: 'loja', aba: 'avatar', sel: null, confirmar: false, msg: '' };
 /** Nome de invocador e mensagem curta da janela de Configurações. */
 let perfil = lerPerfil(), avisoCfg = '';
+/** Configurações: aba aberta e ação esperando confirmação (sair, restaurar cópia). */
+let telaCfg: TelaConfig = { aba: 'geral', confirma: null };
 /** Tela de entrada: mostrando o campo de e-mail? */
 let entrarComEmail = false;
 /** Escolheu jogar sem conta (dá para entrar depois pelas Configurações). */
@@ -776,7 +778,7 @@ function desenhar(): void {
     if (temAtualizacao) mostrarAtualizacao();
     emDia();
     const dlg = dialogo === 'nivel' ? dificuldadeHtml(deckAtivo(meus), nivel) : dialogo === 'regras' ? regrasHtml(prog.teste, dev)
-      : dialogo === 'missoes' ? missoesHtml(prog, hoje()) : dialogo === 'config' ? configHtml(perfil, avisoCfg)
+      : dialogo === 'missoes' ? missoesHtml(prog, hoje()) : dialogo === 'config' ? configHtml(perfil, avisoCfg, telaCfg)
       : dialogo === 'visual' ? visualHtml(prog, telaVisual, signoDoJogador(), perfil.nome)
       : dialogo === 'ranking' ? rankingHtml(situacaoRanking(), situacaoRanking().estado !== 'carregando' && acessoRanking() !== 'indisponivel' ? classificacaoAtual() : null, acessoRanking()) + (busca ? buscaHtml(busca.rival) : '') + (premioRank ?? '') : '';
     root.innerHTML = gal ? galleryHtml(gal, galSel)
@@ -963,10 +965,21 @@ function menuClick(a: string | undefined, t: HTMLElement): boolean {
     case 'fechar': dialogo = null; busca = null; render(); return true;
     case 'conhecer': tela = 'conhecer'; render(); return true;
     case 'regras': dialogo = 'regras'; render(); return true;
-    case 'config': avisoCfg = ''; dialogo = 'config'; tocar('clique'); render(); return true;
+    case 'config': avisoCfg = ''; telaCfg = { aba: 'geral', confirma: null }; dialogo = 'config'; tocar('clique'); render(); return true;
     case 'cfg-giro': toggleRot(); render(); return true;
     case 'cfg-idioma': if (t.dataset.l !== IDIOMA) trocarIdioma(t.dataset.l === 'en' ? 'en' : 'pt'); return true;
-    case 'cfg-restaurar': if (restaurarBackup(Number(t.dataset.i))) avisoCfg = T.cfgRestaurado; render(); return true;
+    case 'cfg-aba': telaCfg = { aba: t.dataset.a as TelaConfig['aba'], confirma: null }; avisoCfg = ''; tocar('clique'); render(); app().querySelector('.cfg-conteudo')?.scrollTo(0, 0); return true;
+    case 'cfg-cancelar': telaCfg = { ...telaCfg, confirma: null }; render(); return true;
+    case 'cfg-sair-pede': telaCfg = { ...telaCfg, confirma: 'sair' }; render(); return true;
+    case 'cfg-restaurar-pede': telaCfg = { ...telaCfg, confirma: `restaurar-${Number(t.dataset.i)}` }; render(); return true;
+    case 'cfg-editar-nome': { const el = app().querySelector<HTMLInputElement>('#cfg-nome'); el?.focus(); el?.select(); return true; }
+    case 'cfg-restaurar':
+      // só depois da confirmação (o progresso de agora vira cópia antes de trocar)
+      if (telaCfg.confirma !== `restaurar-${Number(t.dataset.i)}`) return true;
+      telaCfg = { ...telaCfg, confirma: null };
+      if (restaurarBackup(Number(t.dataset.i))) avisoCfg = T.cfgRestaurado;
+      render();
+      return true;
     case 'cfg-versao':
       if (++toquesVersao >= 7) {
         toquesVersao = 0; dev = !dev; salvarDev(dev);
@@ -982,7 +995,7 @@ function menuClick(a: string | undefined, t: HTMLElement): boolean {
       void entrarEmail(email).then(ok => { avisoCfg = ok ? T.cfgEmailEnviado : ''; render(); });
       return true;
     }
-    case 'cfg-sair': void sair().then(() => { avisoCfg = ''; dialogo = null; tela = 'hub'; render(); }); return true;
+    case 'cfg-sair': if (telaCfg.confirma !== 'sair') return true; telaCfg = { ...telaCfg, confirma: null }; void sair().then(() => { avisoCfg = ''; dialogo = null; tela = 'hub'; render(); }); return true;
     case 'en-convidado': convidado = true; salvarConvidado(true); avisoCfg = ''; render(); return true;
     case 'en-email': entrarComEmail = true; render(); app().querySelector<HTMLInputElement>('#cfg-email')?.focus(); return true;
     case 'torneio': case 'evento': emBreve(); return true;

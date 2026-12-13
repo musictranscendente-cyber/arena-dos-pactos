@@ -2753,3 +2753,70 @@ body.tab-skin.batalha .plat.mine::after,body.tabe-skin.batalha .plat.theirs::aft
 @media (prefers-reduced-motion:reduce){.hub-v2 .hub-portal i,.hub-v2 .hub-ev3 .ev-fig .ilha-fig.mini{animation:none}}
 .hub-v2 .hub-evento.hub-ev3{overflow:hidden}
 .hub-v2 .hub-evento.hub-ev3 .ev-fig img.ilha-fig{height:min(19cqh,86px) !important;width:auto !important;max-width:100%;object-fit:contain;position:static;translate:none;scale:1}
+
+/* ================= Configurações v2: categorias na lateral, conteúdo com rolagem ================= */
+.ov.config.cfg-v2{padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
+.cfg-v2>.panel{max-width:980px;width:100%;height:100%;max-height:100%;display:flex;flex-direction:column;overflow:hidden;padding:8px 12px 10px;
+  border:2px solid #f6d27a;box-shadow:inset 0 0 0 1px #fff3,inset 0 0 30px #0009,0 0 0 1px #4a2c0a,0 0 26px #b96aff55,0 10px 30px #000c}
+.cfg-v2 .cfg-topo{flex:none;position:relative;justify-content:center;margin:0 0 6px}
+.cfg-v2 .cfg-topo h2{display:flex;align-items:center;gap:8px;margin:0;font-size:clamp(22px,5.4vmin,34px);color:#ffe7a3;text-shadow:0 2px 0 #4a2200,0 0 14px #f6c95a66}
+.cfg-v2 .cfg-topo .m-fecha{position:absolute;right:0;top:50%;translate:0 -50%;z-index:3}
+.cfg-v2 .cfg-corpo{flex:1;min-height:0;display:flex;gap:10px}
+/* lateral de categorias */
+.cfg-v2 .cfg-nav{flex:none;width:clamp(120px,19vw,180px);display:flex;flex-direction:column;gap:5px;overflow-y:auto;padding:6px;border-radius:14px;
+  background:linear-gradient(180deg,#1d1048,#0f0826);border:1.5px solid #e9c77a88;box-shadow:inset 0 0 14px #0008;overscroll-behavior:contain}
+.cfg-v2 .cfg-aba{flex:none;font:inherit;color:#efe4ff;display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:10px;cursor:pointer;text-align:left;
+  background:#ffffff0d;border:1px solid #ffffff22;min-height:38px}
+.cfg-v2 .cfg-aba span{font-size:17px;line-height:1;width:22px;text-align:center}
+.cfg-v2 .cfg-aba b{font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cfg-v2 .cfg-aba.on{background:linear-gradient(180deg,#ffd76a,#e0a43a);color:#3a1d00;border-color:#fff2b0;box-shadow:0 0 12px #ffd76a77}
+/* conteúdo: rola na vertical, nada fica cortado */
+.cfg-v2 .cfg-conteudo{flex:1;min-width:0;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:2px 4px 10px 2px}
+.cfg-v2 .cfg-grade{overflow:visible;flex:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px;align-content:start}
+.cfg-v2 .cfg-grade.uma{grid-template-columns:1fr;max-width:620px}
+.cfg-v2 .cfg-bloco,.cfg-v2 .cfg-bloco:last-child{flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:8px;padding:10px 12px 12px;border-radius:14px;
+  background:radial-gradient(120% 90% at 0% 0%,#3a1f7a55,transparent 60%),linear-gradient(180deg,#22124fdd,#120a30ee);
+  border:1.5px solid #e9c77a99;box-shadow:inset 0 0 0 1px #ffffff14,0 4px 10px #0008}
+.cfg-v2 .cfg-bloco h4{display:flex;align-items:center;gap:8px;font-size:16px;padding-bottom:6px;border-bottom:1px solid #e9c77a44}
+.cfg-v2 .cfg-ic{font-size:1.1em;line-height:1;filter:drop-shadow(0 1px 2px #000a)}
+.cfg-v2 .cfg-bloco p,.cfg-v2 .cfg-bloco h4,.cfg-v2 .cfg-bloco .btn{flex-basis:auto}
+.cfg-v2 .cfg-bloco .btn{width:100%;min-height:40px}
+.cfg-v2 .cfg-largo{width:100%}
+.cfg-v2 .cfg-conectado{font-size:14px;word-break:break-word}
+.cfg-v2 .cfg-sit{font-size:13px;font-weight:700}
+.cfg-v2 .cfg-sit.s-salvo{color:#7dff9a}.cfg-v2 .cfg-sit.s-erro{color:#ff9a8a}.cfg-v2 .cfg-sit.s-salvando,.cfg-v2 .cfg-sit.s-entrando{color:#ffe7a3}
+.cfg-v2 .cfg-conf{font-size:14px;color:#ffe7a3;font-weight:700}
+.cfg-v2 .cfg-bts{display:flex;gap:8px;flex-wrap:wrap}.cfg-v2 .cfg-bts .btn{flex:1 1 140px;width:auto;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.cfg-v2 .cfg-confirma{display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:10px;background:#ffd76a14;border:1px solid #ffd76a66}
+/* nome */
+.cfg-v2 .cfg-nome-linha{display:flex;gap:6px;align-items:stretch}
+.cfg-v2 .cfg-nome-linha input{flex:1;min-width:0;font:inherit;font-weight:800;font-size:17px;color:#fff;background:#0009;border:2px solid #e9c77a;border-radius:10px;padding:6px 10px}
+.cfg-v2 .cfg-lapis{flex:none;width:42px;font-size:18px;border-radius:10px;border:2px solid #e9c77a;background:linear-gradient(180deg,#ffe9a8,#e8b04a);cursor:pointer}
+/* interruptor */
+.cfg-v2 .cfg-op{min-height:44px;font-size:14px;padding:6px 8px 6px 12px}
+.cfg-v2 .cfg-chave{display:inline-flex;align-items:center;gap:6px;padding:3px 4px 3px 10px;font-size:12px;font-weight:900;border-radius:999px;background:#3a2a5a;color:#cfc4ee;box-shadow:inset 0 1px 3px #000a}
+.cfg-v2 .cfg-chave i{width:18px;height:18px;border-radius:50%;background:#bdb3d9;box-shadow:0 1px 2px #000a}
+.cfg-v2 .cfg-chave.on{background:linear-gradient(180deg,#4fd36a,#2a9a44);color:#fff}
+.cfg-v2 .cfg-chave.on i{background:#fff}
+.cfg-v2 .cfg-chave.sem{padding:3px 10px;background:#ffffff1a;color:#ffe7a3}
+.cfg-v2 .cfg-idiomas{display:flex;flex-direction:column;gap:6px}
+.cfg-v2 .cfg-idiomas .cfg-op{justify-content:space-between}
+.cfg-v2 .cfg-marca{color:#7dff9a;font-weight:900}
+.cfg-v2 .cfg-email{display:flex;gap:6px}.cfg-v2 .cfg-email input{flex:1;min-width:0}.cfg-v2 .cfg-email .btn{width:auto;flex:none}
+.cfg-v2 .cfg-versao{opacity:.7;font-size:12px}
+.cfg-v2 .cfg-aviso{margin:0 0 8px}
+/* telas baixas (celular deitado): lateral só com ícones */
+@media (max-height:430px){
+  .cfg-v2 .cfg-nav{width:auto;padding:4px;gap:4px}
+  .cfg-v2 .cfg-aba{padding:5px 8px;min-height:34px}
+  .cfg-v2 .cfg-aba b{font-size:12.5px}
+  .cfg-v2 .cfg-topo h2{font-size:22px}
+  .cfg-v2 .cfg-bloco h4{font-size:14px;padding-bottom:4px}
+}
+@media (max-height:380px){.cfg-v2 .cfg-aba b{display:none}.cfg-v2 .cfg-aba{justify-content:center;width:40px;padding:4px}}
+/* celular em pé sem girar o jogo: categorias viram uma faixa no alto, com rolagem para o lado */
+@media (max-width:620px) and (orientation:portrait){
+  body:not(.rot) .cfg-v2 .cfg-corpo{flex-direction:column}
+  body:not(.rot) .cfg-v2 .cfg-nav{width:auto;flex-direction:row;overflow-x:auto;overflow-y:hidden}
+  body:not(.rot) .cfg-v2 .cfg-aba b{display:inline}
+}
