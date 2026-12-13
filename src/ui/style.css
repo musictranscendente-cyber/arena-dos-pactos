@@ -3080,3 +3080,39 @@ body.tab-skin.batalha .plat.mine::after,body.tabe-skin.batalha .plat.theirs::aft
 .md-sgs i{width:clamp(38px,8vmin,56px);height:clamp(38px,8vmin,56px)}
 .md-bts .btn{flex:1 1 auto;min-width:fit-content}
 .md-bts .btn.md-lixo{flex:0 0 46px;min-width:46px}
+
+/* ================= Campanha v2: brilho cósmico ================= */
+.ov.campanha>.panel.wide{border:2px solid #f6d27a;box-shadow:inset 0 0 0 1px #fff4,inset 0 0 40px color-mix(in srgb,var(--rc) 30%,transparent),0 0 24px #b96aff88,0 0 60px color-mix(in srgb,var(--rc) 35%,transparent),0 12px 30px #000c}
+.ov.campanha .gtop h2{color:#ffe7a3;text-shadow:0 2px 0 #4a2200,0 0 12px #ffcf6a,0 0 26px #ff9a3c88}
+.ov.campanha .gtop h2 small{display:inline-flex;align-items:center;gap:6px;padding:3px 14px 3px 6px;border-radius:999px;border:1.5px solid #f6d27a;background:linear-gradient(180deg,color-mix(in srgb,var(--rc) 45%,#2a1660),#150a36);box-shadow:0 0 12px color-mix(in srgb,var(--rc) 60%,transparent);text-shadow:0 1px 2px #000}
+.ov.campanha .cp-feito{font-style:normal;color:#9dffb0;text-shadow:0 0 8px #4fd36a}
+/* 12 mundos: medalhão com brilho na cor do signo, ✓ verde quando concluído */
+.ov.campanha .cp-mundo{position:relative;background:radial-gradient(80% 70% at 50% 35%,color-mix(in srgb,var(--rc) 55%,#2a1660),#150a36 85%);border:1.5px solid color-mix(in srgb,var(--rc) 60%,#e9c46a);
+  box-shadow:inset 0 0 12px color-mix(in srgb,var(--rc) 45%,transparent),0 0 8px color-mix(in srgb,var(--rc) 45%,transparent)}
+.ov.campanha .cp-mundo .sg-ico{filter:drop-shadow(0 0 6px color-mix(in srgb,var(--rc) 90%,#fff))}
+.ov.campanha .cp-mundo.on{border:2px solid #ffe28a;box-shadow:inset 0 0 16px color-mix(in srgb,var(--rc) 70%,transparent),0 0 14px #ffcf6a,0 0 28px color-mix(in srgb,var(--rc) 70%,transparent);transform:translateY(-2px)}
+.ov.campanha .cp-mundo .cp-ok{position:absolute;top:-6px;right:-5px;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:900;color:#fff;
+  background:linear-gradient(180deg,#4fd36a,#2a9a44);border:1.5px solid #fff;box-shadow:0 0 8px #4fd36a}
+.ov.campanha .cp-mundo.bloq{filter:grayscale(.6) brightness(.75)}
+/* mapa: estrelas por cima do cenário, trilha luminosa */
+.ov.campanha .cp-mapa{box-shadow:0 0 0 1px #4a2c0a,inset 0 0 50px #000a,inset 0 0 30px color-mix(in srgb,var(--rc) 40%,transparent),0 0 18px color-mix(in srgb,var(--rc) 50%,transparent)}
+.ov.campanha .cp-mapa::after{content:'';position:absolute;inset:0;pointer-events:none;border-radius:inherit;z-index:0;
+  background-image:radial-gradient(1.6px 1.6px at 12% 18%,#fff,transparent),radial-gradient(1.2px 1.2px at 34% 58%,#ffe7a3,transparent),radial-gradient(1.8px 1.8px at 56% 12%,#fff,transparent),radial-gradient(1.3px 1.3px at 72% 66%,#fff,transparent),radial-gradient(1.6px 1.6px at 90% 28%,#ffe7a3,transparent);
+  animation:cosmo-pisca 3.4s ease-in-out infinite alternate}
+.ov.campanha .cp-trilha{z-index:1;filter:drop-shadow(0 0 4px #ffcf6a88)}
+.ov.campanha .cp-trilha line{stroke-width:4}
+.ov.campanha .cp-trilha line.feito{stroke:#ffe28a;stroke-width:5;filter:drop-shadow(0 0 6px #ffcf4d) drop-shadow(0 0 12px #ff9a3c)}
+/* nós das fases */
+.ov.campanha .cp-fase{z-index:2}
+.ov.campanha .cp-fase.feita,.ov.campanha .cp-fase.livre{background:radial-gradient(circle at 50% 32%,color-mix(in srgb,var(--rc) 70%,#fff),color-mix(in srgb,var(--rc) 75%,#3a0a10) 55%,color-mix(in srgb,var(--rc) 40%,#12051c));border-color:#f6d27a;
+  box-shadow:inset 0 -4px 8px #0008,inset 0 2px 4px #fff6,0 0 0 2px #4a2c0a,0 0 14px color-mix(in srgb,var(--rc) 80%,transparent),0 0 30px color-mix(in srgb,var(--rc) 40%,transparent)}
+.ov.campanha .cp-fase.bloq{filter:grayscale(.5) brightness(.7)}
+.ov.campanha .cp-fase.sel{scale:1.14;border-color:#fff2b0;box-shadow:inset 0 -4px 8px #0008,inset 0 2px 4px #fff8,0 0 0 2px #4a2c0a,0 0 18px #ffcf6a,0 0 40px #ff9a3caa;animation:cp-sel 1.8s ease-in-out infinite}
+.ov.campanha .cp-est .ic.on{filter:drop-shadow(0 0 4px #ffcf4d) sepia(1) saturate(6) hue-rotate(-12deg) brightness(1.6)}
+@keyframes cp-sel{50%{box-shadow:inset 0 -4px 8px #0008,inset 0 2px 4px #fff8,0 0 0 2px #4a2c0a,0 0 26px #ffcf6a,0 0 60px #ff9a3ccc}}
+/* painel da fase */
+.ov.campanha .cp-det{background:radial-gradient(100% 60% at 0% 0%,color-mix(in srgb,var(--rc) 45%,transparent),transparent 65%),radial-gradient(80% 60% at 100% 100%,#2a7aff44,transparent 70%),linear-gradient(180deg,#24125a,#0f0826);
+  border:2px solid #f6d27a;box-shadow:inset 0 0 0 1px #fff3,inset 0 0 26px #b96aff44,0 0 18px color-mix(in srgb,var(--rc) 55%,transparent)}
+.ov.campanha .cp-det h3{color:#ffe7a3;text-shadow:0 2px 0 #000,0 0 10px #ffcf6a88}
+.ov.campanha .cp-lutar{box-shadow:0 0 18px #ffb84d,0 0 40px #ff7a2a88,0 4px 0 #7a3a00}
+@media (prefers-reduced-motion:reduce){.ov.campanha .cp-fase.sel,.ov.campanha .cp-mapa::after{animation:none}}

@@ -136,6 +136,8 @@ let fundindo = false;
 /** Cartas recebidas mostradas por cima de tudo (pacote, prêmio). */
 let revela: string | null = null;
 let montagem: Montagem | null = null;
+/** De onde Meus Decks foi aberto pelo botão Trocar (para voltar para lá ao fechar). */
+let voltarDaMontagem: 'campanha' | 'rapida' | null = null;
 let dialogo: 'nivel' | 'regras' | 'missoes' | 'config' | 'ranking' | 'visual' | null = null;
 /** Loja de visuais: aba aberta, item escolhido e confirmação de compra. */
 let telaVisual: TelaVisual = { modo: 'loja', aba: 'avatar', sel: null, confirmar: false, msg: '' };
@@ -961,7 +963,16 @@ function premioDaPartida(m: Match): string | undefined {
 /** Toques do menu de ilhas e da montagem de deck. Devolve true se tratou o toque. */
 function menuClick(a: string | undefined, t: HTMLElement): boolean {
   switch (a) {
-    case 'hub': tela = 'hub'; gal = null; dialogo = null; render(); return true;
+    case 'hub': {
+      // Meus Decks aberto pelo "Trocar" da Campanha ou da Partida Rápida: ao fechar, volta para lá
+      const volta = tela === 'montar' ? voltarDaMontagem : null;
+      voltarDaMontagem = null;
+      gal = null; dialogo = null;
+      tela = volta === 'campanha' ? 'campanha' : 'hub';
+      if (volta === 'rapida') dialogo = 'nivel';
+      render();
+      return true;
+    }
     case 'fechar': dialogo = null; busca = null; render(); return true;
     case 'conhecer': tela = 'conhecer'; render(); return true;
     case 'regras': dialogo = 'regras'; render(); return true;
@@ -1087,12 +1098,13 @@ function menuClick(a: string | undefined, t: HTMLElement): boolean {
       startMatch({ modo: 'rapida', deck: d, nivel });
       return true;
     }
-    case 'montar': abrirMontagem(); return true;
+    case 'montar': voltarDaMontagem = tela === 'campanha' ? 'campanha' : dialogo === 'nivel' ? 'rapida' : null; dialogo = null; abrirMontagem(); return true;
     case 'campanha': abrirCampanha(); return true;
     case 'cmundo': telaCamp = { signo: t.dataset.r as Signo, fase: 1 }; ultimaFaseLivre(); render(); return true;
     case 'cfase': telaCamp = { ...telaCamp, fase: Number(t.dataset.n), ajuda: false }; render(); return true;
     case 'cpajuda': telaCamp = { ...telaCamp, ajuda: !telaCamp.ajuda }; render(); return true;
     case 'clutar': {
+      if (desafio) return true; // já está entrando na fase (toques repetidos)
       if (!faseLiberada(prog, telaCamp.signo, telaCamp.fase)) return true;
       const d = deckPronto();
       if (!d) return true;
