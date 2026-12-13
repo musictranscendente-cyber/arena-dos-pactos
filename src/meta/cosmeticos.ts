@@ -87,7 +87,7 @@ export function reembolsoAntigo(raw: unknown): { poeira: number; gemas: number }
  */
 export const PRECO_MEDALHAO = 300;
 /** Retratos Celestiais (avatar com arte própria, não a da carta): os signos que já têm arte em ui/img/avatares/av-ret-<signo>.webp. */
-export const RETRATOS_PRONTOS: readonly Signo[] = ['aries', 'gemeos'];
+export const RETRATOS_PRONTOS: readonly Signo[] = ['aries', 'touro', 'gemeos'];
 export const PRECO_RETRATO = 40;
 export const AVATARES: readonly ItemVisual[] = [
   ...RETRATOS_PRONTOS.map((s): ItemVisual => ({ id: `av-ret-${s}`, tipo: 'avatar', n: ['Retrato Celestial', 'Celestial Portrait'], r: 'l', preco: g(PRECO_RETRATO), signo: s })),
