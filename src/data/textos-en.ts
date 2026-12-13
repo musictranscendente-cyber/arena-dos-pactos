@@ -448,6 +448,9 @@ export const T_EN: TextosPT = {
   cfgPrivacidade: 'Privacy',
   cfgRecuperarBt: 'Restore',
   deckEscolhido: (s: string) => `${s} deck · 30 cards`,
+  excluirDeck: (d: string, n: string) => `Delete ${d} (${n})? The cards stay in your collection.`,
+  excluir: 'Delete',
+  deckEmUso: (d: string) => `${d} is now used in Quick Match`,
   vis: {
     titulo: 'Shop',
     abas: { tabuleiro: 'Boards', avatar: 'Avatars', duelo: 'Champion' } as Record<string, string>,

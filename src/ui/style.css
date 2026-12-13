@@ -3016,3 +3016,67 @@ body.tab-skin.batalha .plat.mine::after,body.tabe-skin.batalha .plat.theirs::aft
 .ov.visual .vs-det{background:radial-gradient(90% 60% at 50% 30%,color-mix(in srgb,var(--vb,var(--rr)) 60%,#3a1a7a),#140a30 78%);
   box-shadow:inset 0 0 0 1px #fff3,inset 0 0 34px color-mix(in srgb,var(--vb,var(--rr)) 55%,transparent),0 0 20px color-mix(in srgb,var(--vb,var(--rr)) 60%,transparent)}
 .ov.visual .vs-palco::before{background:radial-gradient(closest-side,color-mix(in srgb,var(--vb,var(--rr)) 90%,#fff),transparent 75%)}
+
+/* ================= Meus Decks v2 ================= */
+.ov.meus-decks{padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));display:grid;place-items:center;overflow:hidden}
+.meus-decks>.panel{max-width:1100px;width:100%;height:100%;max-height:100%;display:flex;flex-direction:column;overflow:hidden;padding:8px 14px 10px}
+.meus-decks .md-topo{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.meus-decks .titulo-faixa{display:inline-flex;align-items:center;gap:10px;margin:0;padding:4px 22px 4px 12px;border-radius:14px;font-size:clamp(20px,5.4vmin,38px);
+  border:2px solid #f6d27a;background:linear-gradient(180deg,#3a1d80,#150a36);box-shadow:inset 0 0 0 1px #fff4,0 0 16px #ffcf6a66,0 4px 10px #000a}
+.meus-decks .cn-ic .ic{width:1.15em;height:1.15em;vertical-align:-.2em;filter:drop-shadow(0 0 8px #ffcf6a)}
+.meus-decks .cn-instr{flex:none;display:flex;align-items:center;justify-content:center;gap:10px;margin:6px 0 4px;text-align:center;font-size:clamp(11.5px,2.4vmin,16px);color:#f3eaff}
+.meus-decks .cn-instr i{font-style:normal;color:#ffd76a;text-shadow:0 0 8px #ffcf6a}
+.meus-decks .md-rolar{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:14px 4px 8px}
+.md-slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,2vw,22px);align-items:stretch}
+/* cartão do deck */
+.md-slot{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 12px 12px;border-radius:18px;text-align:center;
+  border:2px solid #e9c77acc;
+  background:radial-gradient(80% 50% at 30% 25%,color-mix(in srgb,var(--rc,#7a5ad6) 45%,transparent),transparent 70%),radial-gradient(80% 50% at 70% 25%,color-mix(in srgb,var(--rc2,#4a6fd6) 40%,transparent),transparent 70%),
+    radial-gradient(1.4px 1.4px at 15% 70%,#fff,transparent),radial-gradient(1.2px 1.2px at 80% 60%,#ffe7a3,transparent),radial-gradient(1.6px 1.6px at 60% 90%,#fff,transparent),linear-gradient(180deg,#2a1660,#110828);
+  box-shadow:inset 0 0 0 1px #fff3,inset 0 0 30px #b96aff44,0 0 16px #b96aff66,0 6px 14px #000a;animation:s2-entra .5s calc(var(--i) * 80ms) both}
+.md-slot.ativo{border-color:#ffe28a;box-shadow:inset 0 0 0 1px #fff8,inset 0 0 36px #ffcf6a55,0 0 18px #ffcf6a,0 0 46px #ff9a3caa,0 6px 14px #000a}
+.md-slot.ativo::before{content:'';position:absolute;inset:-2px;border-radius:18px;pointer-events:none;border:2px solid #ffe28a;animation:s2-pulsa 2.4s ease-in-out infinite}
+.md-titulo{display:inline-flex;align-items:center;gap:8px;padding:3px 18px;border-radius:12px;font-family:var(--fonte-titulo);font-size:clamp(16px,3.6vmin,24px);color:#ffe7a3;
+  border:1.5px solid #e9c77a;background:linear-gradient(180deg,#3a1d80,#150a36);text-shadow:0 2px 0 #000,0 0 10px #ffcf6a88;box-shadow:0 0 10px #ffcf6a44}
+.md-titulo em{font-style:normal;font-family:var(--fonte-txt,inherit);font-size:.6em;font-weight:900;color:#3a1d00;padding:1px 10px;border-radius:999px;background:linear-gradient(180deg,#ffe9a8,#e8b04a);text-shadow:none}
+.md-sgs{display:flex;align-items:center;gap:6px}
+.md-sgs i{width:clamp(40px,10vmin,62px);height:clamp(40px,10vmin,62px);filter:drop-shadow(0 0 10px #fff6) drop-shadow(0 2px 3px #000a)}
+.md-sgs i:first-child{filter:drop-shadow(0 0 12px var(--rc)) drop-shadow(0 2px 3px #000a)}.md-sgs i:last-child{filter:drop-shadow(0 0 12px var(--rc2)) drop-shadow(0 2px 3px #000a)}
+.md-sgs .sgm{width:100%;height:100%}
+.md-sgs b{font-size:22px;color:#ffe7a3;text-shadow:0 0 8px #ffcf6a}
+.md-nome{font-family:var(--fonte-titulo);font-size:clamp(16px,3.6vmin,24px);color:#fff;text-shadow:0 2px 0 #000,0 0 12px #b96aff;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.md-nome .sgm{height:1em;vertical-align:-.1em}
+.md-sub{font-size:12.5px;color:#e6dbff}
+/* leque com as artes das cartas mais fortes */
+.md-leque{position:relative;display:block;width:100%;height:clamp(70px,17vmin,120px);margin:4px 0 2px}
+.md-leque::after{content:'';position:absolute;left:10%;right:10%;bottom:-4px;height:30%;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--rc,#b96aff) 80%,transparent),transparent);filter:blur(2px);pointer-events:none}
+.md-slot.ativo .md-leque::after{background:radial-gradient(closest-side,#ffcf6acc,transparent)}
+.md-carta{position:absolute;left:50%;bottom:6%;z-index:1;width:clamp(40px,10vmin,66px);aspect-ratio:.72;border-radius:7px;overflow:hidden;
+  translate:calc(-50% + var(--k) * 58%) calc(abs(var(--k)) * 9%);rotate:calc(var(--k) * 9deg);transform-origin:50% 110%;
+  background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--rc) 70%,#fff),color-mix(in srgb,var(--rc) 60%,#1a0d3a) 70%);border:2px solid #f6d27a;box-shadow:0 3px 6px #000a,0 0 8px color-mix(in srgb,var(--rc) 70%,transparent)}
+.md-carta img{position:absolute;inset:6% 4% 0;width:92%;height:94%;object-fit:contain;object-position:50% 100%}
+.md-bts{display:flex;gap:8px;width:100%;margin-top:auto}
+.md-bts .btn{flex:1;width:auto;min-height:42px;font-size:clamp(13px,2.6vmin,17px)}
+.md-emuso{background:linear-gradient(180deg,#2a2a3a,#141420);color:#9dffb0;border-color:#7dff9a88;opacity:1}
+.md-lixo{width:56px;min-height:36px;padding:2px;align-self:center;background:linear-gradient(180deg,#d6453a,#8a1a14);border:2px solid #ffb4a8}
+.md-confirma{display:flex;flex-direction:column;gap:6px;width:100%;margin-top:auto;padding:8px;border-radius:12px;background:#ff5a4a1f;border:1px solid #ff9a8a88}
+.md-confirma p{margin:0;font-size:13px;font-weight:700;color:#ffd6cf}
+.md-slot.vazio{justify-content:center;border-style:dashed;background:linear-gradient(180deg,#1d1048cc,#0f0826e6)}
+.md-vazio-ic{font-size:44px;line-height:1;color:#ffe7a3;text-shadow:0 0 14px #ffcf6a}
+.md-vazio-txt{font-size:14px;color:#cfc4ee}
+.md-slot.vazio .btn{width:100%;margin-top:6px}
+/* celular em pé sem girar: uma coluna com rolagem */
+@media (max-width:760px) and (orientation:portrait){body:not(.rot) .md-slots{grid-template-columns:1fr}}
+@media (max-height:420px){.meus-decks .titulo-faixa{font-size:22px;padding:2px 16px 2px 8px}.md-slot{padding:12px 8px 8px;gap:4px}.md-leque{height:62px}.md-carta{width:40px}}
+@media (prefers-reduced-motion:reduce){.md-slot,.md-slot::before{animation:none !important}}
+.md-bts .btn{white-space:nowrap;padding-left:8px;padding-right:8px}
+.md-bts .btn.md-lixo{flex:none;width:46px;min-height:42px;align-self:auto}
+/* leque proporcional ao cartão do deck (não depende do tamanho da tela) */
+.md-leque{height:auto;aspect-ratio:2.6/1;max-height:130px}
+.md-carta{width:20%;max-width:70px;translate:calc(-50% + var(--k) * 58%) calc(var(--a) * 9%)}
+.md-titulo{white-space:nowrap}
+.md-bts{flex-wrap:wrap;justify-content:center}
+.md-bts .btn{min-width:0;flex:1 1 0;font-size:clamp(12px,2.2vmin,16px)}
+.md-sgs i{width:clamp(38px,8vmin,56px);height:clamp(38px,8vmin,56px)}
+.md-bts .btn{flex:1 1 auto;min-width:fit-content}
+.md-bts .btn.md-lixo{flex:0 0 46px;min-width:46px}

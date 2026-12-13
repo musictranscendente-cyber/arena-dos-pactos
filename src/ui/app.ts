@@ -1202,7 +1202,8 @@ function menuClick(a: string | undefined, t: HTMLElement): boolean {
       else { mg.signos = []; mg.cartas = []; mg.nome = ''; mg.passo = 1; }
       break;
     }
-    case 'musar': meus.ativo = Number(t.dataset.i); salvarDecks(meus); break;
+    case 'musar': meus.ativo = Number(t.dataset.i); salvarDecks(meus); tocar('carta'); aviso(T.deckEmUso(T.deckN(meus.ativo + 1))); break;
+    case 'mcancelar': mg.apagar = null; break;
     case 'mapagar': {
       const i = Number(t.dataset.i);
       if (mg.apagar !== i) { mg.apagar = i; break; }

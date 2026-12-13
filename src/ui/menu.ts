@@ -191,28 +191,44 @@ function fechaHtml(): string {
 }
 
 /** Lista dos 3 espaços de deck: editar, usar (o deck da Partida Rápida) ou apagar. */
+/** Leque com as artes das criaturas mais fortes do deck (cartas reais do jogador; até 5). */
+function lequeDeck(d: DeckMontado): string {
+  const ids = [...new Set(d.cartas.map(baseCid))].filter(k => CARDS[k]?.type === 'unit' && ARTE[k]);
+  ids.sort((x, y) => CARDS[y].cost - CARDS[x].cost);
+  const cinco = ids.slice(0, 5);
+  return `<span class="md-leque" aria-hidden="true">${cinco.map((k, i) => `<span class="md-carta" style="--k:${i - (cinco.length - 1) / 2};--a:${Math.abs(i - (cinco.length - 1) / 2)};--rc:${RACES[CARDS[k].race].c}"><img src="${artUrl(k, CARDS[k].race, 'parado')}" alt="" draggable="false" loading="lazy"></span>`).join('')}</span>`;
+}
+
 function meusDecksHtml(m: Montagem, decks: (DeckMontado | null)[], ativo: number): string {
   const slots = decks.map((d, i) => {
     if (!d) {
-      return `<div class="m-slot vazio"><b class="m-slot-n">${T.deckN(i + 1)}</b><span class="m-slot-vazio">${T.espacoVazio}</span>`
+      return `<div class="md-slot vazio" style="--i:${i}"><b class="md-titulo">${T.deckN(i + 1)}</b>`
+        + `<span class="md-vazio-ic" aria-hidden="true">＋</span><span class="md-vazio-txt">${T.espacoVazio}</span>`
         + `<button class="btn go" data-act="mespaco" data-i="${i}">＋ ${T.novoDeck}</button></div>`;
     }
     const [a, b] = d.signos;
     const em = i === ativo;
-    return `<div class="m-slot${em ? ' ativo' : ''}" style="--rc:${RACES[a].c};--rc2:${RACES[b].c}">`
-      + `<b class="m-slot-n">${T.deckN(i + 1)}${em ? ` <em>${T.emUso}</em>` : ''}</b>`
-      + `<span class="m-slot-sg"><i>${sgImg(a)}</i>${a === b ? '' : `<i class="b">${sgImg(b)}</i>`}</span>`
-      + `<span class="m-slot-nome">${nomeDeckMontado(d)}</span>`
-      + (d.nome?.trim() ? `<span class="m-slot-sub">${a === b ? RACES[a].n : `${RACES[a].n} + ${RACES[b].n}`}</span>` : '')
-      + `<span class="m-slot-bts">`
-      + (em ? `<button class="btn rc" disabled>✓ ${T.emUso}</button>` : `<button class="btn go" data-act="musar" data-i="${i}">${T.usarDeck}</button>`)
-      + `<button class="btn rc" data-act="mespaco" data-i="${i}">${T.editar}</button>`
-      + `<button class="btn rc apaga" data-act="mapagar" data-i="${i}">${m.apagar === i ? T.confirmarApagar : '🗑️'}</button>`
-      + '</span></div>';
+    const nomeTxt = d.nome?.trim() ? esc(d.nome.trim()) : (a === b ? RACES[a].n : `${RACES[a].n} + ${RACES[b].n}`);
+    const confirma = m.apagar === i
+      ? `<div class="md-confirma" role="alertdialog"><p>${T.excluirDeck(T.deckN(i + 1), nomeTxt)}</p>`
+        + `<span class="md-bts"><button class="btn rc apaga" data-act="mapagar" data-i="${i}">🗑️ ${T.excluir}</button><button class="btn rc" data-act="mcancelar">${T.vis.nao}</button></span></div>`
+      : '';
+    return `<div class="md-slot${em ? ' ativo' : ''}" style="--rc:${RACES[a].c};--rc2:${RACES[b].c};--i:${i}">`
+      + `<b class="md-titulo">${T.deckN(i + 1)}${em ? ` <em>${T.emUso}</em>` : ''}</b>`
+      + `<span class="md-sgs"><i>${sgImg(a)}</i>${a === b ? '' : `<b>+</b><i>${sgImg(b)}</i>`}</span>`
+      + `<span class="md-nome">${nomeTxt}</span>`
+      + `<small class="md-sub">${a === b ? RACES[a].n : `${RACES[a].n} + ${RACES[b].n}`} · ${T.nCartas(d.cartas.length)}</small>`
+      + lequeDeck(d)
+      + (confirma || `<span class="md-bts">`
+        + (em ? `<button class="btn rc md-emuso" disabled>✓ ${T.emUso}</button>` : `<button class="btn go" data-act="musar" data-i="${i}">▶ ${T.usarDeck}</button>`)
+        + `<button class="btn rc" data-act="mespaco" data-i="${i}">✏️ ${T.editar}</button>`
+        + `<button class="btn rc apaga md-lixo" data-act="mapagar" data-i="${i}" aria-label="${T.excluir} ${T.deckN(i + 1)}" title="${T.excluir}">🗑️</button></span>`)
+      + '</div>';
   }).join('');
-  return `<div class="ov montar"><div class="panel wide">`
-    + `<div class="gtop"><h2>${T.meusDecks}</h2>${fechaHtml()}</div>`
-    + `<p>${T.meusDecksAjuda}</p><div class="m-slots">${slots}</div></div></div>`;
+  return `<div class="ov montar meus-decks cosmo-fundo"><div class="panel wide painel-cosmico">`
+    + `<div class="md-topo"><h2 class="titulo-faixa"><span class="cn-ic" aria-hidden="true">${ic('carta')}</span>${T.meusDecks}</h2>${fechaHtml()}</div>`
+    + `<p class="cn-instr"><i aria-hidden="true">✦</i>${T.meusDecksAjuda}<i aria-hidden="true">✦</i></p>`
+    + `<div class="md-rolar"><div class="md-slots">${slots}</div></div></div></div>`;
 }
 
 export function montarHtml(m: Montagem, decks: (DeckMontado | null)[], ativo: number, prog: Progresso): string {

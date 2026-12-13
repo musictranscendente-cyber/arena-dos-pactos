@@ -449,6 +449,9 @@ const T_PT = {
   cfgPrivacidade: 'Privacidade',
   cfgRecuperarBt: 'Recuperar',
   deckEscolhido: (s: string) => `Deck de ${s} · 30 cartas`,
+  excluirDeck: (d: string, n: string) => `Excluir o ${d} (${n})? As cartas continuam na sua coleção.`,
+  excluir: 'Excluir',
+  deckEmUso: (d: string) => `${d} em uso na Partida Rápida`,
   vis: {
     titulo: 'Loja',
     abas: { tabuleiro: 'Tabuleiros', avatar: 'Avatares', duelo: 'Campeão' } as Record<string, string>,
