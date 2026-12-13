@@ -3895,3 +3895,106 @@ body.tabe-skin.tabe-arte .cell.theirs{background:var(--tabe-casa) center/100% 10
 .gm-tela .gm-aviso{margin:0;padding:4px 10px;font-size:12px}
 @media (max-height:500px){.gm-tela .gm-dica{display:none}.gm-tela{gap:4px}.ov.visual .gm-grade{padding-top:12px}}
 @media (max-width:500px) and (orientation:landscape){.gm-tela .gm-dica{display:none}}
+
+/* ===== Como Jogar compacto: tutorial no topo, tabuleiro + dica à esquerda, 6 regras em 2 colunas ===== */
+.regras2 .rg-topo{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.rg-topo-bts{display:flex;gap:8px;flex:none}
+.regras2 .rg-topo-bts .btn{width:auto;margin:0;min-height:38px;padding:5px 14px;font-size:clamp(12px,2.4vmin,16px);white-space:nowrap}
+.regras2 .regras-bts:empty{display:none}
+.regras2 .rg-corpo{grid-template-columns:minmax(0,.8fr) minmax(0,1.7fr);gap:10px}
+.regras2 .rg-lista{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.regras2 .rg-regra{align-items:flex-start;padding:8px 10px;gap:8px}
+.regras2 .rg-ic{width:34px;height:34px;font-size:18px}
+.regras2 .rg-regra p{font-size:clamp(11.5px,2.3vmin,14px);line-height:1.32}
+.regras2 .rg-campo{padding:6px 8px 6px}
+.regras2 .rg-esq{gap:8px}
+.regras2 .rg-dica{padding:8px 10px}
+.regras2 .rg-dica p{font-size:clamp(11.5px,2.3vmin,13.5px)}
+.regras2 .rg-lampada{font-size:22px}
+@media (max-height:430px){
+  body:not(.rot) .regras2 .rg-grade{display:none}
+  body:not(.rot) .regras2 .rg-rotulos{font-size:11px}
+}
+@media (max-width:430px){
+  body.rot .regras2 .rg-grade{display:none}
+  body.rot .regras2 .rg-rotulos{font-size:11px}
+}
+@media (max-width:760px) and (orientation:portrait){body:not(.rot) .regras2 .rg-lista{grid-template-columns:1fr}body:not(.rot) .regras2 .rg-topo{flex-wrap:wrap}}
+
+/* ===== Missões compacta: trilha mais baixa, missões em linhas finas ===== */
+.missoes2 .ms-dia{padding:4px 3px 6px;gap:2px}
+.missoes2 .ms-dia .ms-arte{width:min(46px,7cqw);min-width:30px}
+.missoes2 .ms-dia.final .ms-arte{width:min(52px,8cqw)}
+.missoes2 .ms-dia small{font-size:10.5px}
+.missoes2 .ms-dia b{font-size:10.5px}
+.ms-check{font-size:16px}
+.missoes2 .ms-dias{padding-bottom:18px}
+.ms-no{bottom:-18px;font-size:13px}
+.ms-linha{bottom:5px;height:4px}
+.ms-prog{padding:4px;gap:2px}
+.ms-prog small{font-size:11px}
+.ms-prog b{font-size:16px}
+.ms-cab{margin:6px 0 4px}
+.missoes2 .ms-h{font-size:clamp(15px,3.6vmin,22px)}
+.ms-tempo{padding:2px 12px;font-size:12px}
+.ms-info{width:26px;height:26px;font-size:15px}
+.missoes2 .ms-lista{gap:6px}
+.missoes2 .ms-m{padding:5px 10px;gap:4px 10px}
+.ms-ic{width:36px;height:36px;font-size:20px}
+.missoes2 .ms-txt{gap:3px}
+.missoes2 .ms-txt b{font-size:13.5px}
+.missoes2 .ms-barra{height:12px}
+.missoes2 .ms-premio{font-size:14px}
+.missoes2 .ms-acao .btn{min-height:32px;padding:3px 12px;font-size:13px}
+@media (max-height:500px){
+  body:not(.rot) .regras2 .rg-regra{padding:5px 8px;gap:6px}
+  body:not(.rot) .regras2 .rg-ic{width:26px;height:26px;font-size:14px}
+  body:not(.rot) .regras2 .rg-regra p{font-size:11px;line-height:1.25}
+  body:not(.rot) .regras2 .rg-lista{gap:6px}
+  body:not(.rot) .regras2 .rg-dica p{font-size:11px}
+  body:not(.rot) .regras2 .rg-rotulos small{display:none}
+}
+@media (max-width:500px){
+  body.rot .regras2 .rg-regra{padding:5px 8px;gap:6px}
+  body.rot .regras2 .rg-ic{width:26px;height:26px;font-size:14px}
+  body.rot .regras2 .rg-regra p{font-size:11px;line-height:1.25}
+  body.rot .regras2 .rg-lista{gap:6px}
+  body.rot .regras2 .rg-dica p{font-size:11px}
+  body.rot .regras2 .rg-rotulos small{display:none}
+}
+
+/* Missões em duas colunas (deitado): trilha dos 7 dias à esquerda, missões do dia à direita */
+@media (orientation:landscape),(min-width:0px){
+  body.land .missoes2>.panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);grid-template-rows:auto auto auto minmax(0,1fr);column-gap:12px;height:100%;overflow:hidden}
+  body.land .missoes2 .ms-topo{grid-column:1/-1;position:static;margin:-8px -14px 4px}
+  body.land .missoes2 .ms-trilha-caixa{grid-column:1;grid-row:2/5;flex-direction:column;gap:6px;min-height:0}
+  body.land .missoes2 .ms-prog{width:auto;flex-direction:row;justify-content:space-between;padding:4px 12px}
+  body.land .missoes2 .ms-prog small br{display:none}
+  body.land .missoes2 .ms-rolar-dias{flex:1;min-height:0;overflow:visible;padding:0}
+  body.land .missoes2 .ms-dias{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));height:100%;padding:0;gap:6px}
+  body.land .missoes2 .ms-dia{min-height:0}
+  body.land .missoes2 .ms-dia .ms-arte{width:auto;height:min(46px,32%);min-width:0}
+  body.land .missoes2 .ms-dia.final{grid-column:4}
+  body.land .missoes2 .ms-linha,body.land .missoes2 .ms-no{display:none}
+  body.land .missoes2 .ms-cab{grid-column:2;grid-row:2;margin:0 0 4px}
+  body.land .missoes2 .ms-ajuda{grid-column:2;grid-row:3}
+  body.land .missoes2 .ms-lista{grid-column:2;grid-row:4;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-right:2px}
+  body.land .missoes2 .ms-m{grid-template-columns:auto minmax(0,1fr) auto}
+  body.land .missoes2 .ms-acao{grid-column:3;grid-row:2;min-width:0}
+  body.land .missoes2 .ms-premio{grid-column:3;grid-row:1}
+  body.land .missoes2 .ms-ic{grid-row:1/3}
+  body.land .missoes2 .ms-txt{grid-row:1/3}
+}
+body.land .regras2 .rg-corpo{grid-template-columns:minmax(0,.8fr) minmax(0,1.7fr)}
+body.land .regras2 .rg-campo{max-width:100%}
+body.land .missoes2 .ms-dias{grid-template-columns:repeat(4,minmax(0,1fr))}
+body.land .missoes2 .ms-dia:nth-child(5){grid-column:1}
+body.land .missoes2 .ms-dia.final{grid-column:3/5}
+@media (max-height:380px){body.land .regras2 .rg-dica b{font-size:13px}body.land .regras2 .rg-lampada{font-size:18px}}
+.regras2>.panel{container-type:inline-size}
+.regras2 .rg-regra p{font-size:clamp(10.5px,1.55cqw,14px)}
+.regras2 .rg-dica p{font-size:clamp(10.5px,1.5cqw,13.5px)}
+.regras2 .rg-ic{width:clamp(24px,3.6cqw,34px);height:clamp(24px,3.6cqw,34px);font-size:clamp(13px,2cqw,18px)}
+body.land .regras2>.panel{display:flex;flex-direction:column;height:100%;overflow:hidden}
+body.land .regras2 .rg-corpo{flex:1;min-height:0}
+body.land .regras2 .rg-lista{max-height:100%;overflow-y:auto;overscroll-behavior:contain;padding-right:2px}

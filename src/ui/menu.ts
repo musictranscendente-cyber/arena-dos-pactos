@@ -168,12 +168,12 @@ export function regrasHtml(teste: boolean, dev = false): string {
   const ICONES = ['⚔️', '🃏', '↕️', '💥', '💧', '❤️'];
   const regras = T.regras.slice(1).map((x, i) => `<li class="rg-regra"><span class="rg-ic" aria-hidden="true">${ICONES[i] ?? '✦'}</span><p><b>${T.regrasTitulos[i] ?? ''}:</b> ${x}</p></li>`).join('');
   return `<div class="ov regras regras2 cosmo-fundo"><div class="panel wide painel-cosmico"><div class="gtop rg-topo"><h2 class="titulo-faixa"><span class="rg-tit-ic" aria-hidden="true">📖</span>${T.comoJogar}</h2>`
-    + `<button class="btn rc rg-voltar" data-act="fechar">⬅ ${T.voltar}</button></div>`
+    + `<span class="rg-topo-bts"><button class="btn rc rg-tut" data-act="rever-tut">${T.reverTutorial}</button><button class="btn rc rg-voltar" data-act="fechar">⬅ ${T.voltar}</button></span></div>`
     + `<div class="acts2 regras-bts">`
     // Modo teste só para o desenvolvedor (jogadores não veem)
     + (dev ? `<button class="btn rc teste${teste ? ' on' : ''}" data-act="teste" aria-pressed="${teste}">${T.modoTeste}: ${teste ? T.ligado : T.desligado}</button>` : '')
     + (dev && teste ? `<button class="btn rc" data-act="teste-poeira">${T.maisPoeira}</button>` : '')
-    + `<button class="btn rc rg-tut" data-act="rever-tut">${T.reverTutorial}</button></div>`
+    + '</div>'
     + `<div class="rg-corpo"><div class="rg-esq">${tabuleiroExplicado()}`
     + `<div class="rg-dica"><span class="rg-lampada" aria-hidden="true">💡</span><div><b>${T.dicaRapida}</b><p>${T.regras[0]}</p></div></div></div>`
     + `<ul class="rg-lista">${regras}</ul></div></div></div>`;
