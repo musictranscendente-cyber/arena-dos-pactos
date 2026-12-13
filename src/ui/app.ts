@@ -135,6 +135,9 @@ let telaColecao: TelaColecao = { filtro: 'todas', sel: null, msg: '' };
 let colecaoAberta = false;
 let rolagemColecao = 0;
 let buscaTimer = 0;
+let ultimaCompra = 0;
+/** Tira a animação de abertura do pacote (já vista ou pulada). */
+const semAbertura = (h: string) => h.replace(/<div class="rv-abre"[\s\S]*?<span class="rv-abre-flash"><\/span><\/div>/, '').replace(' com-abertura', ' pulou');
 /** Trava para não fazer duas fusões ao mesmo tempo com as mesmas cópias. */
 let fundindo = false;
 /** Cartas recebidas mostradas por cima de tudo (pacote, prêmio). */
@@ -1218,13 +1221,18 @@ function menuClick(a: string | undefined, t: HTMLElement): boolean {
     case 'pcancela': telaPacotes = { ...telaPacotes, confirmar: false }; render(); return true;
     case 'pconfirma': {
       const id = telaPacotes.aberto;
-      if (!id) return true;
+      // toques repetidos: só a primeira confirmação compra
+      if (!id || !telaPacotes.confirmar || Date.now() - ultimaCompra < 1200) return true;
+      ultimaCompra = Date.now();
       const sg = id === 'estelar' ? undefined : id;
       const r = abrirPacotes(prog, new Rng(randomSeed()), telaPacotes.qtd, sg);
       telaPacotes = { aberto: null, qtd: 1, confirmar: false };
       if (!r) { render(); return true; }
       mudarProgresso(r.p);
-      revela = revelarHtml(sg ? T.pacoteDe(RACES[sg].n) : T.pacoteEstelar, r.cartas, r.novas);
+      revela = revelarHtml(sg ? T.pacoteDe(RACES[sg].n) : T.pacoteEstelar, r.cartas, r.novas, '', id);
+      // depois da animação, um redesenho não repete a abertura
+      const esta = revela;
+      window.setTimeout(() => { if (revela === esta) revela = semAbertura(revela); }, 3200);
       tocar('magia');
       render();
       return true;
@@ -1514,6 +1522,7 @@ function onClick(ev: Event): void {
   if (a === 'som') { somAberto = !somAberto; tocar('clique'); render(); return; }
   if (a === 'som-musica' || a === 'som-efeitos') { alternarSom(a === 'som-musica' ? 'musica' : 'efeitos'); tocar('clique'); render(); return; }
   if (a === 'rv-ok') { revela = null; render(); return; }
+  if (a === 'rv-pular') { t.closest('.revela')?.classList.add('pulou'); t.remove(); if (revela) revela = semAbertura(revela); return; }
   // carta ganha: toque abre ela inteira por cima; outro toque fecha
   if (a === 'rv-zoom' && t.dataset.k) {
     app().querySelector('.rv-zoom-ov')?.remove();

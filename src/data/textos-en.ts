@@ -257,6 +257,7 @@ export const T_EN: TextosPT = {
   quantidade: 'Quantity',
   custoUnitario: 'Unit cost',
   custoTotal: 'Total cost',
+  saldoDepois: 'After purchase',
   seuSaldo: 'Your balance',
   chancePorCarta: 'Chance of each card in the pack coming in this rarity.',
   maximo: 'Max',

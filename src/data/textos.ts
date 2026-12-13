@@ -257,6 +257,7 @@ const T_PT = {
   quantidade: 'Quantidade',
   custoUnitario: 'Custo unitário',
   custoTotal: 'Custo total',
+  saldoDepois: 'Depois da compra',
   seuSaldo: 'Seu saldo',
   chancePorCarta: 'Chance de cada carta do pacote sair nessa raridade.',
   maximo: 'Máximo',

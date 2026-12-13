@@ -264,8 +264,8 @@ export function pacotesHtml(p: Progresso, tp: TelaPacotes): string {
     + `<span class="pk-quad-nome">${sgImg(id, 'pk-sg')}${RACES[id].n}</span><span class="pk-img">${arteDoPacote(id)}</span>`
     + `<span class="pk-quad-preco">✨ ${PRECO_PACOTE_SIGNO}</span></button>`).join('');
   const detalhe = tp.aberto ? pacoteDetalheHtml(p, tp) : '';
-  return `<div class="ov tela-pacotes loja"><div class="panel wide pacotes"><div class="gtop"><h2>${T.pacotes}</h2><span class="m-topo-bts">${moedasHtml(p)}${fecha()}</span></div>`
-    + estelar + `<p class="pk-sub pk-sub-signo">${T.pacotesSigno}: ${T.pacotesSignoDesc(CARTAS_PACOTE)}</p>`
+  return `<div class="ov tela-pacotes loja pacotes2 cosmo-fundo"><div class="panel wide pacotes painel-cosmico"><div class="gtop"><h2 class="titulo-faixa"><span class="pk-tit-ic" aria-hidden="true"><i></i><i></i><i></i></span>${T.pacotes}</h2><span class="m-topo-bts">${moedasHtml(p)}${fecha()}</span></div>`
+    + estelar + `<p class="pk-sub pk-sub-signo"><i aria-hidden="true">◆</i>${T.pacotesSigno}: ${T.pacotesSignoDesc(CARTAS_PACOTE)}<i aria-hidden="true">◆</i></p>`
     + `<div class="pk-grade">${quadros}</div></div>${detalhe}</div>`;
 }
 
@@ -283,8 +283,12 @@ function pacoteDetalheHtml(p: Progresso, tp: TelaPacotes): string {
   }).join('');
   const sobre = (sg ? T.sobreSigno(CARTAS_PACOTE, RACES[sg].n) : T.sobreEstelar(CARTAS_PACOTE)).map(x => `<li>${x}</li>`).join('');
   const conf = tp.confirmar
-    ? `<div class="ov pk-conf"><div class="panel"><h3>${T.notificacao}</h3><p class="pk-custa">${T.custa} <b>✨ ${total}</b> ${T.continuarPergunta}</p>`
-      + `<p class="pk-sub">${qtd}× ${nomePacote(id)} = ${T.nCartas(qtd * CARTAS_PACOTE)}</p>`
+    ? `<div class="ov pk-conf"><div class="panel painel-cosmico" style="--rc:${cor}"><h3>${T.notificacao}</h3>`
+      + `<div class="pk-conf-arte"><span class="pkj-glifo" aria-hidden="true">${glifo}</span>${arteDoPacote(id)}</div>`
+      + `<p class="pk-conf-nome">${sg ? sgImg(sg) : ''}<b>${qtd}× ${nomePacote(id)}</b></p>`
+      + `<p class="pk-sub">${T.nCartas(qtd * CARTAS_PACOTE)}</p>`
+      + `<p class="pk-custa">${T.custa} <b>✨ ${total}</b> ${T.continuarPergunta}</p>`
+      + `<p class="pk-conf-saldo"><span>${T.seuSaldo}: <b>✨ ${p.poeira}</b></span><span>${T.saldoDepois}: <b>✨ ${p.poeira - total}</b></span></p>`
       + `<div class="acts2 pk-conf-bts"><button class="btn rc" data-act="pcancela">${T.cancelar}</button><button class="btn go" data-act="pconfirma">${T.confirmar}</button></div></div></div>`
     : '';
   return `<div class="ov pk-det"><div class="panel wide pk-janela" style="--rc:${cor}">`
@@ -311,12 +315,19 @@ const PESO_R: Record<Raridade, number> = { l: 0, e: 1, r: 2, c: 3 };
 /** As cartas ganhas, da mais rara para a mais comum, com "NOVA!" na primeira vez que cada uma aparece. */
 export function cartasGanhasHtml(cartas0: readonly string[], novas: readonly string[]): string {
   const cartas = [...cartas0].sort((a, b) => PESO_R[card(a).r] - PESO_R[card(b).r] || card(b).cost - card(a).cost);
-  return cartas.map((k, i) => `<div class="rv-c" style="--i:${Math.min(i, 14)}" data-act="rv-zoom" data-k="${k}" role="button" tabindex="0" aria-label="${card(k).name}">${novas.includes(k) && cartas.indexOf(k) === i ? `<span class="rv-nova">${T.novaCarta}</span>` : ''}`
+  return cartas.map((k, i) => `<div class="rv-c rv-${card(k).r}" style="--i:${Math.min(i, 14)}" data-act="rv-zoom" data-k="${k}" role="button" tabindex="0" aria-label="${card(k).name}">${novas.includes(k) && cartas.indexOf(k) === i ? `<span class="rv-nova">${T.novaCarta}</span>` : ''}`
     + cardHtml(card(k), card(k).cost, '', '', k) + '</div>').join('');
 }
 
-export function revelarHtml(titulo: string, cartas: readonly string[], novas: readonly string[], extra = ''): string {
-  return `<div class="ov revela"><div class="panel wide"><h2>${titulo}</h2>${extra ? `<p class="rv-extra">${extra}</p>` : ''}<div class="rv-cartas">${cartasGanhasHtml(cartas, novas)}</div>`
+/** Abertura do pacote antes de mostrar as cartas (só depois da compra confirmada). */
+export function aberturaPacote(id: Signo | 'estelar'): string {
+  const sg = signoDe(id), cor = sg ? RACES[sg].c : '#8a6ad8', glifo = sg ? RACES[sg].g : '✦';
+  return `<div class="rv-abre" data-act="rv-pular" style="--rc:${cor}" aria-hidden="true"><span class="rv-abre-raios"></span>`
+    + `<span class="rv-abre-pk"><span class="pkj-glifo">${glifo}</span>${arteDoPacote(id)}</span><span class="rv-abre-flash"></span></div>`;
+}
+
+export function revelarHtml(titulo: string, cartas: readonly string[], novas: readonly string[], extra = '', pacote?: Signo | 'estelar'): string {
+  return `<div class="ov revela cosmo-fundo${pacote ? ' com-abertura' : ''}">${pacote ? aberturaPacote(pacote) : ''}<div class="panel wide painel-cosmico"><h2 class="titulo-faixa">${titulo}</h2>${extra ? `<p class="rv-extra">${extra}</p>` : ''}<div class="rv-cartas">${cartasGanhasHtml(cartas, novas)}</div>`
     + `<p class="rv-dica">${T.verCartaToque}</p>`
     + `<button class="btn go" data-act="rv-ok">${T.continuar}</button></div></div>`;
 }
