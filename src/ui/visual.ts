@@ -16,6 +16,8 @@ import { ic, sg as sgImg } from './icones';
 import { campoNomeHtml } from './nome';
 import type { Perfil } from '../services/perfil';
 import lajeClassica from './img/laje.webp';
+const IMG_GEMAS = Object.fromEntries(Object.entries(import.meta.glob('./img/gemas/*.webp', { eager: true, import: 'default' }) as Record<string, string>)
+  .map(([k, v]) => [k.replace(/^.*\/|\.webp$/g, ''), v]));
 
 export interface TelaVisual { modo: 'loja' | 'meus'; aba: TipoVisual | 'gemas'; sel: string | null; confirmar: boolean; msg: string; comprando?: boolean }
 
@@ -199,11 +201,17 @@ function gemasHtml(t: TelaVisual): string {
     : sit === 'indisponivel' ? `<p class="gm-aviso">${T.vis.lojaIndisponivel}</p>` : '';
   const cards = PACOTES.map((pac, i) => {
     const pode = pacoteDisponivel(pac) && !t.comprando;
-    return `<button class="gm-pac p${i}" data-act="gema-comprar" data-id="${pac.id}" ${pode ? '' : 'disabled'}>`
+    // bônus real do pacote: a parte base e as gemas extras
+    const base = Math.round(pac.gemas / (1 + pac.bonus / 100)), extra = pac.gemas - base;
+    const melhor = i === PACOTES.length - 1;
+    return `<button class="gm-pac p${i}${melhor ? ' melhor' : ''}" data-act="gema-comprar" data-id="${pac.id}" ${pode ? '' : 'disabled'}>`
+      + (melhor ? `<span class="gm-fita">★ ${T.vis.melhorValor}</span>` : '')
       + (pac.bonus ? `<span class="gm-bonus">+${pac.bonus}%</span>` : '')
-      + `<span class="gm-pilha" aria-hidden="true">${'💎'.repeat(i + 1)}</span>`
-      + `<b class="gm-qtd">${pac.gemas.toLocaleString(LOCALE)}</b><small>${T.vis.gemas}</small>`
+      + `<span class="gm-luz" aria-hidden="true"></span><img class="gm-img" src="${IMG_GEMAS[pac.id] ?? ''}" alt="" draggable="false">`
+      + `<b class="gm-qtd">${pac.gemas.toLocaleString(LOCALE)}</b><small class="gm-nome">💎 ${T.vis.gemas}</small>`
+      + `<small class="gm-extra">${extra > 0 ? T.vis.bonusGemas(base.toLocaleString(LOCALE), extra.toLocaleString(LOCALE)) : '&nbsp;'}</small>`
       + `<span class="gm-preco">${precoDe(pac)}</span></button>`;
   }).join('');
-  return `${aviso}<div class="gm-grade">${cards}</div>${t.msg ? `<p class="vs-msg gm-msg">${t.msg}</p>` : ''}<p class="vs-dica gm-dica">${T.vis.gemasDica}</p>`;
+  return `<div class="gm-tela">${aviso}<p class="gm-topo">✨ ${T.vis.gemasTopo} ✨</p><div class="gm-grade">${cards}</div>`
+    + `${t.msg ? `<p class="vs-msg gm-msg">${t.msg}</p>` : ''}<p class="vs-dica gm-dica">🔒 ${T.vis.gemasDica}</p></div>`;
 }

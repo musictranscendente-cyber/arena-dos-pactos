@@ -3860,3 +3860,38 @@ body.tabe-skin.tabe-arte .cell.theirs{background:var(--tabe-casa) center/100% 10
 }
 @media (max-width:560px){body:not(.rot) .ov.rapida .niveis{grid-template-rows:none}body:not(.rot) .ov.rapida .nivel{grid-row:auto;grid-template-rows:120px auto auto auto}}
 .ov.rapida .nv-escolha{display:none}
+
+/* ================= Loja › Gemas v2: cartões altos com a arte do pacote, bônus real e Melhor valor ================= */
+.gm-tela{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;container-type:size}
+.gm-topo{margin:2px 0 0;text-align:center;font-family:var(--fonte-titulo);font-size:clamp(14px,4.5cqh,22px);color:#ffe7a3;text-shadow:0 2px 0 #4a2200,0 0 10px #ffcf6a88}
+.ov.visual .gm-grade{flex:1;min-height:0;gap:clamp(8px,1.6cqw,18px);padding:14px 4px 4px;align-items:stretch}
+.ov.visual .gm-pac{height:100%;min-height:0;justify-content:flex-end;gap:2px;padding:10px 8px 12px;border-radius:18px;overflow:visible;
+  border:2px solid #9ad0ff;background:radial-gradient(90% 60% at 50% 30%,#3a8aff66,transparent 70%),linear-gradient(180deg,#1f3a8a,#0e1a4a 80%);
+  box-shadow:inset 0 0 0 1px #fff4,inset 0 0 24px #3a8aff55,0 0 14px #3a8aff66,0 6px 12px #000a;transition:transform .15s,box-shadow .15s}
+.ov.visual .gm-pac.p1{border-color:#8ae0ff}
+.ov.visual .gm-pac.p2{border-color:#c88aff;background:radial-gradient(90% 60% at 50% 30%,#a05ae066,transparent 70%),linear-gradient(180deg,#3a2290,#170c4a 80%);box-shadow:inset 0 0 0 1px #fff4,inset 0 0 24px #a05ae055,0 0 16px #a05ae088,0 6px 12px #000a}
+.ov.visual .gm-pac.melhor{border-color:#ffe08a;background:radial-gradient(90% 60% at 50% 30%,#ffcf6a66,transparent 70%),linear-gradient(180deg,#6a2ab0,#2a0e5a 80%);
+  box-shadow:inset 0 0 0 1px #fff6,inset 0 0 30px #ffcf6a55,0 0 22px #ffcf6aaa,0 0 50px #ff9a3c55,0 6px 12px #000a;animation:s2-pulsa 2.6s ease-in-out infinite}
+.ov.visual .gm-pac:not(:disabled):hover{transform:translateY(-4px) scale(1.02)}
+.gm-luz{position:absolute;left:50%;top:38%;width:80%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;pointer-events:none;background:radial-gradient(closest-side,#bfe6ff88,transparent 70%);animation:s2-pulsa 3s ease-in-out infinite}
+.gm-pac.melhor .gm-luz{background:radial-gradient(closest-side,#ffe7a3aa,transparent 70%)}
+.gm-img{position:relative;flex:1 1 0;min-height:30px;width:100%;object-fit:contain;filter:drop-shadow(0 0 12px #8ad8ff) drop-shadow(0 4px 6px #000a)}
+.gm-pac.melhor .gm-img{filter:drop-shadow(0 0 14px #ffd76a) drop-shadow(0 4px 6px #000a)}
+.ov.visual .gm-qtd{position:relative;font-size:clamp(20px,8cqh,40px);color:#fff;text-shadow:0 2px 0 #0008,0 0 12px #8ad8ff}
+.gm-pac.melhor .gm-qtd{color:#ffe7a3;text-shadow:0 2px 0 #4a2200,0 0 14px #ffcf6a}
+.ov.visual .gm-nome{font-size:clamp(11px,3.2cqh,14px);color:#cfe6ff;font-weight:700}
+.gm-extra{font-size:clamp(10px,3cqh,13px);color:#7dff9a;font-weight:800;text-shadow:0 1px 2px #000}
+.ov.visual .gm-preco{margin-top:6px;width:90%;padding:6px 8px;font-size:clamp(14px,4.6cqh,20px);border-radius:12px;border:2px solid #fff3c4;box-shadow:0 3px 0 #8a5a10,0 0 12px #ffcf6a88}
+.ov.visual .gm-bonus{top:-10px;right:-8px;z-index:3;font-size:clamp(12px,3.6cqh,16px);padding:1px 8px}
+.gm-fita{position:absolute;top:-12px;left:50%;translate:-50% 0;z-index:3;white-space:nowrap;padding:2px 12px;border-radius:999px;font-family:var(--fonte-titulo);font-size:clamp(10px,3.2cqh,14px);
+  color:#3a1d00;background:linear-gradient(180deg,#fff3c4,#f3b53a);border:2px solid #fff;box-shadow:0 0 12px #ffcf6a}
+.gm-pac.melhor .gm-bonus{top:16px}
+.ov.visual .gm-dica{margin:0;font-size:12px}
+@media (prefers-reduced-motion:reduce){.ov.visual .gm-pac.melhor,.gm-luz{animation:none}}
+.gm-img{border-radius:16px;aspect-ratio:1;width:auto;max-width:90%;margin:0 auto;box-shadow:0 0 0 2px #ffffff22,0 0 18px #3a8aff88}
+.gm-pac.melhor .gm-img{box-shadow:0 0 0 2px #ffe08a88,0 0 22px #ffcf6aaa}
+.ov.visual .gm-pac:disabled{filter:saturate(.75) brightness(.85)}
+.ov.visual.modo-loja .vs-painel:has(.gm-tela){overflow:hidden}
+.gm-tela .gm-aviso{margin:0;padding:4px 10px;font-size:12px}
+@media (max-height:500px){.gm-tela .gm-dica{display:none}.gm-tela{gap:4px}.ov.visual .gm-grade{padding-top:12px}}
+@media (max-width:500px) and (orientation:landscape){.gm-tela .gm-dica{display:none}}
