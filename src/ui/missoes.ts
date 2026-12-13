@@ -22,32 +22,59 @@ export function temColeta(p: Progresso, dia: string): boolean {
   return loginDisponivel(p, dia) || p.missoes.lista.some(pronta) || bauPronto(p);
 }
 
-export function missoesHtml(p: Progresso, dia: string): string {
+/** Estado da janela: explicação aberta e missão esperando confirmar a troca. */
+export interface TelaMissoes { ajuda: boolean; trocar: string | null }
+
+/** Tempo até a meia-noite do aparelho (quando as missões trocam). */
+export function tempoAteMeiaNoite(agora: Date): string {
+  const meia = new Date(agora); meia.setHours(24, 0, 0, 0);
+  const min = Math.max(1, Math.ceil((meia.getTime() - agora.getTime()) / 60000));
+  return T.tempoHM(Math.floor(min / 60), min % 60);
+}
+
+const ICONE_MISSAO: Record<string, string> = {
+  vitoria: '🏆', partida: '🎮', invocar: '⚔️', magia: '📖', queimar: '🔥', danoHeroi: '💥', abater: '💀', fase: '🗺️', compartilhar: '📤',
+};
+
+export function missoesHtml(p: Progresso, dia: string, tm: TelaMissoes = { ajuda: false, trocar: null }, agora = new Date()): string {
   const hoje = loginDisponivel(p, dia);
+  // dias já resgatados neste ciclo de 7 (depois do 7º, o ciclo recomeça no dia seguinte)
+  const feitos = !hoje && p.login.passo === 0 ? CALENDARIO.length : p.login.passo;
   const dias = CALENDARIO.map((pr, i) => {
-    const feito = i < p.login.passo || (!hoje && p.login.passo === 0);
+    const feito = i < feitos && !(hoje && i >= p.login.passo);
     const atual = i === p.login.passo && hoje;
-    return `<div class="ms-dia${atual ? ' atual' : ''}${feito && !atual ? ' feito' : ''}"><small>${T.diaN(i + 1)}</small><img class="ms-arte" src="${DIAS_LOGIN[i]}" alt="" draggable="false"><b>${premioTexto(pr)}</b>`
-      + (atual ? `<button class="btn go mini" data-act="login">${T.coletar}</button>` : feito ? `<i>${T.coletado}</i>` : '') + '</div>';
+    const estado = atual ? `<button class="btn go mini" data-act="login">${T.resgatar}</button>`
+      : feito ? `<i class="ms-check" aria-label="${T.resgatada}">✓</i>` : `<i class="ms-cadeado" title="${T.bloqueadoAte(i + 1)}" aria-label="${T.bloqueadoAte(i + 1)}">🔒</i>`;
+    return `<div class="ms-dia${atual ? ' atual' : ''}${feito ? ' feito' : ''}${!atual && !feito ? ' bloq' : ''}${i === CALENDARIO.length - 1 ? ' final' : ''}">`
+      + `<small>${T.diaN(i + 1)}</small><img class="ms-arte" src="${DIAS_LOGIN[i]}" alt="" draggable="false"><b>${premioTexto(pr)}</b>${estado}<span class="ms-no" aria-hidden="true">★</span></div>`;
   }).join('');
+  const pctTrilha = Math.round((Math.max(0, feitos - 0.5) / (CALENDARIO.length - 1)) * 100);
   const lista = p.missoes.lista.map(md => {
     const m = missao(md.id);
     // nos sites de jogos não há link para fora: a missão de compartilhar não aparece
     if (!m || (m.id === COMPARTILHAR.id && emPortal())) return '';
-    const pct = Math.round((Math.min(md.prog, m.alvo) / m.alvo) * 100);
-    const comp = m.id === COMPARTILHAR.id;
-    const acao = md.coletada ? `<i class="ms-ok">${T.coletado}</i>`
-      : pronta(md) ? `<button class="btn go mini" data-act="mcoletar" data-id="${m.id}">${T.coletar}</button>`
+    const feita = Math.min(md.prog, m.alvo), pct = Math.round((feita / m.alvo) * 100);
+    const comp = m.id === COMPARTILHAR.id, ok = pronta(md);
+    const acao = md.coletada ? `<span class="ms-estado ok">✓ ${T.resgatada}</span>`
+      : ok ? `<button class="btn go mini ms-resgatar" data-act="mcoletar" data-id="${m.id}">${T.resgatar}</button>`
       : comp ? `<button class="btn go mini" data-act="compartilhar">${T.compartilharBt}</button>`
-      : !p.missoes.trocou ? `<button class="btn rc mini" data-act="mtrocar" data-id="${m.id}">${T.trocarMissao}</button>` : '';
-    return `<div class="ms-m${md.coletada ? ' ok' : ''}${comp ? ' comp' : ''}"><div class="ms-txt"><b>${T.missaoTexto[m.id]?.(m.alvo) ?? m.id}</b>`
-      + `<span class="ms-barra"><i style="width:${pct}%"></i><em>${Math.min(md.prog, m.alvo)}/${m.alvo}</em></span></div>`
-      + `<span class="ms-premio">+${m.poeira} ✨</span>${acao}</div>`;
+      : !p.missoes.trocou ? `<button class="btn rc mini ms-trocar" data-act="mtrocar" data-id="${m.id}">⇄ ${T.trocarMissao.replace(/^\S+\s/, '')}</button>`
+      : `<span class="ms-estado bloq" title="${T.trocaUsada}">🔒 ${T.trocaUsada}</span>`;
+    const conf = tm.trocar === m.id && !md.coletada && !p.missoes.trocou
+      ? `<div class="ms-conf" role="alertdialog"><p>${T.trocarPergunta}</p><span><button class="btn rc mini" data-act="mtrocar-nao">${T.cancelar}</button><button class="btn go mini" data-act="mtrocar-ok" data-id="${m.id}">${T.confirmar}</button></span></div>` : '';
+    return `<div class="ms-m${md.coletada ? ' ok resgatada' : ok ? ' ok pronta' : ''}${comp ? ' comp' : ''}"><span class="ms-ic" aria-hidden="true">${ICONE_MISSAO[m.tipo] ?? '⭐'}</span>`
+      + `<div class="ms-txt"><b>${T.missaoTexto[m.id]?.(m.alvo) ?? m.id}</b>`
+      + `<span class="ms-barra" role="progressbar" aria-valuemin="0" aria-valuemax="${m.alvo}" aria-valuenow="${feita}"><i style="width:${pct}%"></i><em>${feita}/${m.alvo}</em></span></div>`
+      + `<span class="ms-premio">+${m.poeira} ${ic('poeira')}</span><span class="ms-acao">${acao}</span>${conf}</div>`;
   }).join('');
-  const bau = `<div class="ms-bau${bauPronto(p) ? ' pronto' : p.missoes.bau ? ' ok' : ''}"><span class="ms-bau-ic">🎁</span><div><b>${T.bauDiario}</b><small>${T.bauDesc(BAU_CARTAS, BAU_POEIRA)}</small></div>`
-    + (bauPronto(p) ? `<button class="btn go mini" data-act="bau">${T.abrirBau}</button>` : p.missoes.bau ? `<i class="ms-ok">${T.coletado}</i>` : '') + '</div>';
-  return `<div class="ov missoes"><div class="panel wide"><div class="gtop"><h2>${T.missoes}</h2><span class="m-topo-bts">${moedasHtml(p)}`
+  const bau = `<div class="ms-m ms-bau${bauPronto(p) ? ' pronto ok' : p.missoes.bau ? ' ok resgatada' : ''}"><span class="ms-ic ms-bau-ic" aria-hidden="true">🎁</span><div class="ms-txt"><b>${T.bauDiario}</b><small>${T.bauDesc(BAU_CARTAS, BAU_POEIRA)}</small></div>`
+    + `<span class="ms-acao">${bauPronto(p) ? `<button class="btn go mini" data-act="bau">${T.abrirBau}</button>` : p.missoes.bau ? `<span class="ms-estado ok">✓ ${T.resgatada}</span>` : '<span class="ms-estado bloq">🔒</span>'}</span></div>`;
+  return `<div class="ov missoes missoes2 cosmo-fundo"><div class="panel wide painel-cosmico"><div class="gtop ms-topo"><h2 class="titulo-faixa"><span class="ms-tit-ic" aria-hidden="true">📜</span>${T.missoes}</h2><span class="m-topo-bts">${moedasHtml(p)}`
     + `<button class="m-fecha" data-act="fechar" aria-label="${T.sair}">✕</button></span></div>`
-    + `<h3 class="ms-h">${T.calendario}</h3><div class="ms-dias">${dias}</div>`
-    + `<h3 class="ms-h">${T.missoesDiarias}</h3><div class="ms-lista">${lista}</div>${bau}<p class="ms-rodape">${T.novasAmanha}</p></div></div>`;
+    + `<div class="ms-trilha-caixa"><div class="ms-prog"><small>${T.progressoDiario}</small><b>★ ${feitos}/${CALENDARIO.length}</b></div>`
+    + `<div class="ms-rolar-dias"><div class="ms-dias" style="--pct:${pctTrilha}%">${dias}<span class="ms-linha" aria-hidden="true"><i></i></span></div></div></div>`
+    + `<div class="ms-cab"><h3 class="ms-h"><span aria-hidden="true">🎯</span>${T.missoesDiarias}</h3><span class="ms-tempo">⏳ ${T.atualizamEm}: <b>${tempoAteMeiaNoite(agora)}</b></span>`
+    + `<button class="ms-info${tm.ajuda ? ' on' : ''}" data-act="majuda" aria-label="${T.comoFunciona}" aria-expanded="${tm.ajuda}">i</button></div>`
+    + (tm.ajuda ? `<p class="ms-ajuda">${T.ajudaMissoes}</p>` : '')
+    + `<div class="ms-lista">${lista}${bau}</div></div></div>`;
 }

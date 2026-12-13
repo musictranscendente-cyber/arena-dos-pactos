@@ -39,7 +39,7 @@ import { campanhaHtml, type TelaCampanha } from './campanha';
 import { desafioHtml, TEMPO_DESAFIO } from './desafio';
 import { deckDaFase, fase as dadosFase, FASES, estrelas, faseLiberada, mundoAtual, mundoLiberado, MUNDOS, nivelMedioDeck, vencerFase } from '../meta/campanha';
 import { abrirBau, BAU_POEIRA, coletar, coletarLogin, garantirDia, loginDisponivel, registrar, trocar, type Contagem } from '../meta/missoes';
-import { missoesHtml, temColeta } from './missoes';
+import { missoesHtml, temColeta, tempoAteMeiaNoite, type TelaMissoes } from './missoes';
 import { colecaoHtml, escolherOpcao, inicialHtml, limparFiltros, moedasHtml, pacotesHtml, proximoFiltro, cartasGanhasHtml, revelarHtml, type MenuColecao, type TelaColecao, type TelaPacotes } from './colecao';
 import { classificacaoAtual, carregarRanking, comecarRanqueada, situacaoRanking, terminarRanqueada } from '../services/ranking';
 import { sortearRival, type Rival } from '../meta/ranking';
@@ -136,6 +136,7 @@ let colecaoAberta = false;
 let rolagemColecao = 0;
 let buscaTimer = 0;
 let ultimaCompra = 0;
+let telaMissoes: TelaMissoes = { ajuda: false, trocar: null };
 /** Tira a animação de abertura do pacote (já vista ou pulada). */
 const semAbertura = (h: string) => h.replace(/<div class="rv-abre"[\s\S]*?<span class="rv-abre-flash"><\/span><\/div>/, '').replace(' com-abertura', ' pulou');
 /** Trava para não fazer duas fusões ao mesmo tempo com as mesmas cópias. */
@@ -787,7 +788,7 @@ function desenhar(): void {
     if (temAtualizacao) mostrarAtualizacao();
     emDia();
     const dlg = dialogo === 'nivel' ? dificuldadeHtml(deckAtivo(meus), nivel) : dialogo === 'regras' ? regrasHtml(prog.teste, dev)
-      : dialogo === 'missoes' ? missoesHtml(prog, hoje()) : dialogo === 'config' ? configHtml(perfil, avisoCfg, telaCfg)
+      : dialogo === 'missoes' ? missoesHtml(prog, hoje(), telaMissoes) : dialogo === 'config' ? configHtml(perfil, avisoCfg, telaCfg)
       : dialogo === 'visual' ? visualHtml(prog, telaVisual, signoDoJogador(), perfil.nome)
       : dialogo === 'ranking' ? rankingHtml(situacaoRanking(), situacaoRanking().estado !== 'carregando' && acessoRanking() !== 'indisponivel' ? classificacaoAtual() : null, acessoRanking(), moedasHtml(prog)) + (busca ? buscaHtml(busca.rival) : '') + (premioRank ?? '') : '';
     root.innerHTML = gal ? galleryHtml(gal, galSel)
@@ -1071,7 +1072,17 @@ function menuClick(a: string | undefined, t: HTMLElement): boolean {
       return true;
     }
     case 'rk-premio-ok': premioRank = null; render(); return true;
-    case 'missoes': emDia(); dialogo = 'missoes'; render(); return true;
+    case 'missoes': emDia(); dialogo = 'missoes'; telaMissoes = { ajuda: false, trocar: null }; render(); return true;
+    case 'majuda': telaMissoes = { ...telaMissoes, ajuda: !telaMissoes.ajuda }; render(); return true;
+    case 'mtrocar-nao': telaMissoes = { ...telaMissoes, trocar: null }; render(); return true;
+    case 'mtrocar-ok': {
+      if (telaMissoes.trocar !== t.dataset.id) return true;
+      telaMissoes = { ...telaMissoes, trocar: null };
+      mudarProgresso(trocar(prog, t.dataset.id!, new Rng(randomSeed())));
+      tocar('carta');
+      render();
+      return true;
+    }
     case 'login': {
       const r = coletarLogin(prog, hoje(), new Rng(randomSeed()), prog.inicial ?? undefined);
       if (!r) return true;
@@ -1091,7 +1102,7 @@ function menuClick(a: string | undefined, t: HTMLElement): boolean {
       aviso(`+${r.poeira} ✨`);
       return true;
     }
-    case 'mtrocar': mudarProgresso(trocar(prog, t.dataset.id!, new Rng(randomSeed()))); render(); return true;
+    case 'mtrocar': telaMissoes = { ...telaMissoes, trocar: t.dataset.id ?? null }; render(); return true;
     case 'bau': {
       const r = abrirBau(prog, new Rng(randomSeed()));
       if (!r) return true;
@@ -1758,6 +1769,14 @@ export function startApp(): void {
     prog = lerProgresso(); meus = lerDecks(); perfil = lerPerfil(); avisoCfg = T.cfgEntrou;
     if (!M) render();
   });
+  // relógio das missões: atualiza o "Atualizam em" e, se virar o dia com a janela aberta, mostra as missões novas
+  let diaVisto = hoje();
+  window.setInterval(() => {
+    if (M || dialogo !== 'missoes') { diaVisto = hoje(); return; }
+    if (hoje() !== diaVisto) { diaVisto = hoje(); render(); return; }
+    const el = app().querySelector('.ms-tempo b');
+    if (el) el.textContent = tempoAteMeiaNoite(new Date());
+  }, 20_000);
   // nome do deck: guarda enquanto digita, sem redesenhar (o teclado não fecha)
   app().addEventListener('input', e => {
     const t = e.target as HTMLInputElement;
