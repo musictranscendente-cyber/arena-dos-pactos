@@ -308,6 +308,8 @@ export const T_EN: TextosPT = {
   dono: { seu: 'yours', sua: 'yours', rival: "rival's" },
   habilidades: 'Abilities',
   envenenada: 'Poisoned',
+  escolhaIdioma: 'Choose your language',
+  escolhaIdiomaDica: 'You can change it later in Settings.',
   cfgIdioma: 'Language',
   aberturaSom: 'Turn the intro sound on or off',
   cfgBackups: 'Recover previous progress',

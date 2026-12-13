@@ -1,12 +1,20 @@
 import raw from './cartas.json';
 import nomesEn from './nomes-en.json';
-import { EN } from './idioma';
+import nomesEs from './nomes-es.json';
+import nomesFr from './nomes-fr.json';
+import nomesDe from './nomes-de.json';
+import nomesIt from './nomes-it.json';
+import nomesRu from './nomes-ru.json';
+import nomesTr from './nomes-tr.json';
+import { IDIOMA } from './idioma';
 import { CardDbSchema, type Card, type Signo } from './schema';
 
 /** Todas as cartas do jogo, validadas pelo schema ao carregar. Um erro aqui = cartas.json quebrado. */
 export const CARDS: Readonly<Record<string, Card>> = CardDbSchema.parse(raw);
-// em inglês, troca só o nome (o id, que vai no progresso salvo, continua o mesmo)
-if (EN) for (const [id, c] of Object.entries(CARDS)) { const n = (nomesEn as Record<string, string>)[id]; if (n) (c as { name: string }).name = n; }
+// nos outros idiomas, troca só o nome (o id, que vai no progresso salvo, continua o mesmo)
+const NOMES: Partial<Record<typeof IDIOMA, Record<string, string>>> = { en: nomesEn, es: nomesEs, fr: nomesFr, de: nomesDe, it: nomesIt, ru: nomesRu, tr: nomesTr };
+const nomesDoIdioma = NOMES[IDIOMA];
+if (nomesDoIdioma) for (const [id, c] of Object.entries(CARDS)) { const n = nomesDoIdioma[id]; if (n) (c as { name: string }).name = n; }
 
 export const ECO_ID = 'eco';
 

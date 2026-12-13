@@ -1,6 +1,6 @@
 // Tela do ranking (Top 100 da temporada), a busca de adversário e o VS antes da partida ranqueada.
 import { ARTE } from '../data/arte';
-import { IDIOMA } from '../data/idioma';
+import { LOCALE } from '../data/idioma';
 import { ORDER, RACES } from '../data/signos';
 import { T } from '../data/textos';
 import type { DeckMontado } from '../engine';
@@ -11,7 +11,7 @@ import { sg as sgImg } from './icones';
 import { criatura, nomeDeckMontado } from './menu';
 import { avatarHtml, campeaoCid } from './visual';
 
-const num = (n: number) => n.toLocaleString(IDIOMA === 'en' ? 'en-US' : 'pt-BR');
+const num = (n: number) => n.toLocaleString(LOCALE);
 const esc = (s: string) => s.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 
 export const nomeLiga = (i: number) => T.rank.ligas[LIGAS[i].id];

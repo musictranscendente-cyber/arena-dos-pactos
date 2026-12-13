@@ -24,11 +24,15 @@
 <script>
 /* mesmo critério de src/data/idioma.ts: escolha salva, ?lang=, ou idioma do navegador */
 (function () {
+  var TXT = { pt: ['pt-BR', 'CARREGANDO…', 'Carregando'], en: ['en-US', 'LOADING…', 'Loading'], es: ['es-ES', 'CARGANDO…', 'Cargando'], fr: ['fr-FR', 'CHARGEMENT…', 'Chargement de'],
+    de: ['de-DE', 'WIRD GELADEN…', 'Lade'], it: ['it-IT', 'CARICAMENTO…', 'Caricamento di'], ru: ['ru-RU', 'ЗАГРУЗКА…', 'Загрузка'], tr: ['tr-TR', 'YÜKLENİYOR…', 'Yükleniyor:'] };
   var l = null;
   try { l = localStorage.getItem('arena-dos-pactos:idioma'); } catch (e) { /* sem armazenamento */ }
-  if (l !== 'pt' && l !== 'en') { var q = /[?&]lang=(pt|en)\b/.exec(location.search); l = q ? q[1] : null; }
-  if (l !== 'pt' && l !== 'en') { var ls = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || '']; l = ls.some(function (x) { return /^pt\b/i.test(x || ''); }) ? 'pt' : 'en'; }
-  if (l === 'en') { document.documentElement.lang = 'en'; document.getElementById('cg-txt').textContent = 'LOADING…'; document.getElementById('carregando').setAttribute('aria-label', 'Loading Cosmic Citadel'); }
+  if (!TXT[l]) { var q = /[?&]lang=([a-z]{2})\b/.exec(location.search); l = q && TXT[q[1]] ? q[1] : null; }
+  if (!TXT[l]) { var ls = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ''];
+    l = 'en'; for (var i = 0; i < ls.length; i++) { var k = (ls[i] || '').toLowerCase().slice(0, 2); if (TXT[k]) { l = k; break; } } }
+  var t = TXT[l];
+  document.documentElement.lang = t[0]; document.getElementById('cg-txt').textContent = t[1]; document.getElementById('carregando').setAttribute('aria-label', t[2] + ' Cosmic Citadel');
 })();
 </script>
 <style>

@@ -1,8 +1,14 @@
 // Todos os textos de regras/cartas que aparecem no jogo ficam aqui. A versão em inglês fica em textos-en.ts;
 // as exportações do fim deste arquivo (T, KW, ON, cardText...) já entregam o idioma escolhido (idioma.ts).
 import type { Card, Chegada, Keyword, SpellCard } from './schema';
-import { EN } from './idioma';
+import { IDIOMA, type Idioma } from './idioma';
 import { KW_EN, ON_EN, spellTextEn, T_EN } from './textos-en';
+import { KW_ES, ON_ES, spellTextEs, T_ES } from './textos-es';
+import { KW_FR, ON_FR, spellTextFr, T_FR } from './textos-fr';
+import { KW_DE, ON_DE, spellTextDe, T_DE } from './textos-de';
+import { KW_IT, ON_IT, spellTextIt, T_IT } from './textos-it';
+import { KW_RU, ON_RU, spellTextRu, T_RU } from './textos-ru';
+import { KW_TR, ON_TR, spellTextTr, T_TR } from './textos-tr';
 
 const KW_PT: Record<Keyword, { i: string; n: string; d: string }> = {
   escudo: { i: '🛡️', n: 'Escudo', d: 'ignora o primeiro dano que receber.' },
@@ -309,6 +315,8 @@ const T_PT = {
   dono: { seu: 'seu', sua: 'sua', rival: 'do rival' },
   habilidades: 'Habilidades',
   envenenada: 'Envenenada',
+  escolhaIdioma: 'Escolha o idioma',
+  escolhaIdiomaDica: 'Você pode trocar depois em Configurações.',
   cfgIdioma: 'Idioma',
   aberturaSom: 'Ligar ou desligar o som da abertura',
   cfgBackups: 'Recuperar progresso anterior',
@@ -570,10 +578,23 @@ const T_PT = {
 export type TextosPT = typeof T_PT;
 export type KeywordsPT = typeof KW_PT;
 
-export const T: TextosPT = EN ? T_EN : T_PT;
-export const KW: Record<Keyword, { i: string; n: string; d: string }> = EN ? KW_EN : KW_PT;
-export const ON: Record<Chegada, string> = EN ? ON_EN : ON_PT;
-export const spellText: (c: SpellCard) => string = EN ? spellTextEn : spellTextPt;
+interface Pacote { T: TextosPT; KW: KeywordsPT; ON: Record<Chegada, string>; spell: (c: SpellCard) => string }
+const PACOTES: Record<Idioma, () => Pacote> = {
+  pt: () => ({ T: T_PT, KW: KW_PT, ON: ON_PT, spell: spellTextPt }),
+  en: () => ({ T: T_EN, KW: KW_EN, ON: ON_EN, spell: spellTextEn }),
+  es: () => ({ T: T_ES, KW: KW_ES, ON: ON_ES, spell: spellTextEs }),
+  fr: () => ({ T: T_FR, KW: KW_FR, ON: ON_FR, spell: spellTextFr }),
+  de: () => ({ T: T_DE, KW: KW_DE, ON: ON_DE, spell: spellTextDe }),
+  it: () => ({ T: T_IT, KW: KW_IT, ON: ON_IT, spell: spellTextIt }),
+  ru: () => ({ T: T_RU, KW: KW_RU, ON: ON_RU, spell: spellTextRu }),
+  tr: () => ({ T: T_TR, KW: KW_TR, ON: ON_TR, spell: spellTextTr }),
+};
+const P = PACOTES[IDIOMA]();
+
+export const T: TextosPT = P.T;
+export const KW: Record<Keyword, { i: string; n: string; d: string }> = P.KW;
+export const ON: Record<Chegada, string> = P.ON;
+export const spellText: (c: SpellCard) => string = P.spell;
 
 export function cardText(c: Card): string {
   if (c.type === 'spell') return spellText(c);

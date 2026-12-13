@@ -2,7 +2,8 @@
 // as cores do tabuleiro escolhido e a criatura que representa o jogador na tela de VS.
 import { CARDS } from '../data/cards';
 import { ARTE, artUrl } from '../data/arte';
-import { EN } from '../data/idioma';
+import { IDIOMA, LOCALE } from '../data/idioma';
+import { TABULEIROS_I18N } from '../data/extras';
 import { RARITY } from '../data/raridades';
 import { RACES } from '../data/signos';
 import type { Signo } from '../data/schema';
@@ -21,7 +22,8 @@ const esc = (x: string) => x.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 export function nomeVisual(i: ItemVisual): string {
   if (i.cid) return CARDS[i.cid]?.name ?? i.cid;
   if (i.tipo === 'avatar' && i.signo) return `${T.vis.medalhao} · ${RACES[i.signo].n}`;
-  return i.n[EN ? 1 : 0];
+  if (IDIOMA === 'pt' || IDIOMA === 'en') return i.n[IDIOMA === 'en' ? 1 : 0];
+  return TABULEIROS_I18N[IDIOMA][i.id] ?? i.n[1];
 }
 
 /**
@@ -193,7 +195,7 @@ function gemasHtml(t: TelaVisual): string {
     return `<button class="gm-pac p${i}" data-act="gema-comprar" data-id="${pac.id}" ${pode ? '' : 'disabled'}>`
       + (pac.bonus ? `<span class="gm-bonus">+${pac.bonus}%</span>` : '')
       + `<span class="gm-pilha" aria-hidden="true">${'💎'.repeat(i + 1)}</span>`
-      + `<b class="gm-qtd">${pac.gemas.toLocaleString(EN ? 'en-US' : 'pt-BR')}</b><small>${T.vis.gemas}</small>`
+      + `<b class="gm-qtd">${pac.gemas.toLocaleString(LOCALE)}</b><small>${T.vis.gemas}</small>`
       + `<span class="gm-preco">${precoDe(pac)}</span></button>`;
   }).join('');
   return `${aviso}<div class="gm-grade">${cards}</div>${t.msg ? `<p class="vs-msg gm-msg">${t.msg}</p>` : ''}<p class="vs-dica gm-dica">${T.vis.gemasDica}</p>`;

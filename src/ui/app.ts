@@ -1,6 +1,6 @@
 // Controla as telas e a partida contra a IA. Toda regra vem do motor; aqui só desenha e anima.
 import { baixarAtualizacao, temVersaoNova } from '../services/atualizacao';
-import { IDIOMA, trocarIdioma } from '../data/idioma';
+import { ehIdioma, IDIOMA, idiomaEscolhido, trocarIdioma } from '../data/idioma';
 import { baseCid, card, cardsOfSign, comNivel, nivelDe } from '../data/cards';
 import type { Signo } from '../data/schema';
 import { ORDER, RACES } from '../data/signos';
@@ -23,6 +23,7 @@ import { reverTutorial, tutorialEntendi, tutorialFimDePartida, tutorialHtml, tut
 import { ic } from './icones';
 import { configHtml, type TelaConfig } from './config';
 import { entrarEmail, entrarGoogle, iniciarNuvem, logado, nuvemAtiva, restaurarBackup, sair } from '../services/nuvem';
+import { idiomaInicialHtml } from './idiomaInicial';
 import { entrarHtml } from './entrar';
 import { anotar } from '../services/estatisticas';
 import { emPortal, anuncioIntervalo, anuncioRecompensa, avisarCarregou, avisarJogando, iniciarAnuncios, temAnuncios } from '../services/anuncios';
@@ -771,6 +772,11 @@ function render(): void {
 }
 
 function desenhar(): void {
+  // primeiro acesso: antes de tudo, a escolha do idioma
+  if (!idiomaEscolhido() && !M) {
+    app().innerHTML = idiomaInicialHtml();
+    return;
+  }
   // login obrigatório: sem conta, só aparece a tela de entrada
   if (nuvemAtiva() && !logado() && !convidado && !M) {
     app().innerHTML = entrarHtml(entrarComEmail, avisoCfg);
@@ -987,7 +993,7 @@ function menuClick(a: string | undefined, t: HTMLElement): boolean {
     case 'regras': dialogo = 'regras'; render(); return true;
     case 'config': avisoCfg = ''; telaCfg = { aba: 'geral', confirma: null }; dialogo = 'config'; tocar('clique'); render(); return true;
     case 'cfg-giro': toggleRot(); render(); return true;
-    case 'cfg-idioma': if (t.dataset.l !== IDIOMA) trocarIdioma(t.dataset.l === 'en' ? 'en' : 'pt'); return true;
+    case 'cfg-idioma': if (ehIdioma(t.dataset.l) && t.dataset.l !== IDIOMA) trocarIdioma(t.dataset.l); return true;
     case 'cfg-aba': telaCfg = { aba: t.dataset.a as TelaConfig['aba'], confirma: null }; avisoCfg = ''; tocar('clique'); render(); app().querySelector('.cfg-conteudo')?.scrollTo(0, 0); return true;
     case 'cfg-cancelar': telaCfg = { ...telaCfg, confirma: null }; render(); return true;
     case 'cfg-sair-pede': telaCfg = { ...telaCfg, confirma: 'sair' }; render(); return true;
@@ -1549,6 +1555,7 @@ function onClick(ev: Event): void {
   desbloquear();
   if (a === 'som') { somAberto = !somAberto; tocar('clique'); render(); return; }
   if (a === 'som-musica' || a === 'som-efeitos') { alternarSom(a === 'som-musica' ? 'musica' : 'efeitos'); tocar('clique'); render(); return; }
+  if (a === 'idioma-inicial' && ehIdioma(t.dataset.l)) { trocarIdioma(t.dataset.l); render(); return; }
   if (a === 'rv-ok') { revela = null; render(); return; }
   if (a === 'rv-pular') { t.closest('.revela')?.classList.add('pulou'); t.remove(); if (revela) revela = semAbertura(revela); return; }
   // carta ganha: toque abre ela inteira por cima; outro toque fecha

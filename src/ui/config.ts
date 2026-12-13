@@ -1,5 +1,5 @@
 // Janela de Configurações (abre tocando no medalhão do perfil): conta/nuvem, nome, som, tela e ajuda.
-import { EN, IDIOMA } from '../data/idioma';
+import { IDIOMA, IDIOMAS, LOCALE } from '../data/idioma';
 import { T } from '../data/textos';
 import { emailConta, listarBackups, logado, nuvemAtiva, situacaoNuvem } from '../services/nuvem';
 import type { Perfil } from '../services/perfil';
@@ -66,9 +66,8 @@ function telaHtml(): string {
 }
 
 function idiomaHtml(): string {
-  return '<div class="cfg-idiomas">'
-    + `<button class="cfg-op${IDIOMA === 'pt' ? ' on' : ''}" data-act="cfg-idioma" data-l="pt" aria-pressed="${IDIOMA === 'pt'}"><span>🇧🇷 Português (Brasil)</span>${IDIOMA === 'pt' ? '<b class="cfg-marca">✓</b>' : ''}</button>`
-    + `<button class="cfg-op${IDIOMA === 'en' ? ' on' : ''}" data-act="cfg-idioma" data-l="en" aria-pressed="${IDIOMA === 'en'}"><span>🇺🇸 English</span>${IDIOMA === 'en' ? '<b class="cfg-marca">✓</b>' : ''}</button></div>`;
+  return '<div class="cfg-idiomas">' + IDIOMAS.map(l => `<button class="cfg-op${IDIOMA === l.id ? ' on' : ''}" data-act="cfg-idioma" data-l="${l.id}" aria-pressed="${IDIOMA === l.id}" lang="${l.locale}">`
+    + `<span>${l.bandeira} ${l.nome}</span>${IDIOMA === l.id ? '<b class="cfg-marca">✓</b>' : ''}</button>`).join('') + '</div>';
 }
 
 function recuperarHtml(t: TelaConfig): string {
@@ -77,7 +76,7 @@ function recuperarHtml(t: TelaConfig): string {
     ? `<p class="cfg-dica">${logado() ? T.cfgRecNuvemLogado : T.cfgRecNuvemFora}</p>` : '';
   if (!copias.length) return nuvem + `<p class="cfg-dica">${T.cfgSemBackups}</p>`;
   return nuvem + `<p class="cfg-dica">${T.cfgBackupsDica}</p>` + copias.map((b, i) => {
-    const quando = new Date(b.quando).toLocaleString(EN ? 'en-US' : 'pt-BR', { dateStyle: 'short', timeStyle: 'short' });
+    const quando = new Date(b.quando).toLocaleString(LOCALE, { dateStyle: 'short', timeStyle: 'short' });
     if (t.confirma === `restaurar-${i}`) {
       return `<div class="cfg-confirma"><p class="cfg-conf">${T.cfgRestaurarConfirma(quando)}</p><div class="cfg-bts">`
         + `<button class="btn go" data-act="cfg-restaurar" data-i="${i}">↺ ${T.cfgRecuperarBt}</button><button class="btn rc" data-act="cfg-cancelar">${T.vis.nao}</button></div></div>`;
