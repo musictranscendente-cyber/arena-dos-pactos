@@ -874,7 +874,7 @@ function desenhar(): void {
 /** Botões da tela final na campanha: próxima fase (se venceu) ou tentar de novo, e voltar ao mapa. */
 function botoesFim(m: Match): string | undefined {
   if (ultimo?.modo === 'ranqueada') {
-    return `<button class="btn go" data-act="rk-de-novo">⚔️ ${T.rank.proximaPartida}</button><button class="btn rc fim2-roxo" data-act="rk-ver">🏆 ${T.rank.verRanking}</button>`;
+    return `<button class="btn go" data-act="rk-de-novo">⚔️ ${T.rank.proximaPartida}</button><span class="fim2-linha"><button class="btn rc fim2-roxo" data-act="rk-ver">🏆 ${T.rank.verRanking}</button><button class="btn rc fim2-menu" data-act="menu">🏠 ${T.menuPrincipal}</button></span>`;
   }
   if (ultimo?.modo !== 'campanha') return undefined;
   const prox = m.g.result === 'p' && ultimo.fase < FASES;
@@ -884,7 +884,7 @@ function botoesFim(m: Match): string | undefined {
   return concluido + (prox ? `<button class="btn go" data-act="proxfase">${T.proximaFaseN(ultimo.fase + 1)}</button>`
     : m.concluiu && seguinte ? `<button class="btn go" data-act="proxmundo" data-r="${seguinte}">${T.proximoMundo(RACES[seguinte].n)}</button>`
     : `<button class="btn go" data-act="again">${m.g.result === 'p' ? T.revanche : T.tentarDeNovo}</button>`)
-    + `<button class="btn rc" data-act="mapa">${T.mapa}</button>`;
+    + `<span class="fim2-linha"><button class="btn rc" data-act="mapa">${T.mapa}</button><button class="btn rc fim2-menu" data-act="menu">🏠 ${T.menuPrincipal}</button></span>`;
 }
 
 /** Magias sem alvo já preparadas nesta rodada (aparecem paradas ao lado do campo até a Batalha). */
@@ -1660,7 +1660,7 @@ function onClick(ev: Event): void {
     return;
   }
   if (a === 'desafio-ir') { entrarDesafio(); return; }
-  if (a === 'menu') { M = null; tela = 'hub'; render(); return; }
+  if (a === 'menu') { revela = M?.revelaDepois ?? revela; M = null; tela = 'hub'; dialogo = null; render(); return; }
   if (!M && menuClick(a, t)) return;
   // dá para desistir também durante a animação da Batalha
   if (a === 'desistir' && M && M.g.phase === 'plan' && M.fim === undefined) { M.confirma = true; M.sel = null; M.inspect = null; render(); return; }
