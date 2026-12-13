@@ -2713,3 +2713,43 @@ body.tab-skin.batalha .plat.mine::after,body.tabe-skin.batalha .plat.theirs::aft
 .gm-preco{margin-top:6px;background:linear-gradient(180deg,#ffe9a8,#e8b04a);color:#3a1d00;font-weight:900;font-size:15px;border-radius:10px;padding:3px 12px;box-shadow:0 2px 0 #7a4a00}
 .gm-msg{text-align:center;margin-top:10px}.gm-dica{text-align:center;margin-top:8px}
 @media (max-width:620px){body:not(.rot) .gm-grade{grid-template-columns:repeat(2,1fr)}}
+
+/* ================= Menu principal: redesign (Ranqueada no centro, atalhos à direita, evento à esquerda) ================= */
+/* lateral direita: os 5 acessos secundários, distribuídos por igual do topo até embaixo */
+.hub-v2 .hub-atalhos{position:absolute;z-index:6;right:var(--margem);top:var(--margem);bottom:var(--margem);
+  display:flex;flex-direction:column;justify-content:space-between;align-items:center;gap:.4cqh}
+.hub-v2 .hub-atalhos .hub-bt.hub-bt-arte{width:min(17.5cqh,10cqw,96px);flex:none;position:relative}
+.hub-v2 .hub-atalhos .hub-bt-arte b{white-space:nowrap}
+.hub-v2 .hub-atalhos .hub-alerta{position:absolute;top:-.6cqh;right:-.6cqh}
+
+/* lateral esquerda: painel do evento da temporada (moldura dourada, lendária do signo, até quando vai) */
+.hub-v2 .hub-evento.hub-ev3{position:absolute;z-index:5;left:var(--margem);top:38%;width:min(27cqh,13cqw,124px);
+  display:flex;flex-direction:column;align-items:center;gap:.5cqh;padding:1.2cqh .8cqh 1.2cqh;text-align:center;
+  border:2px solid #f6d27a;border-radius:2.2cqh;
+  background:radial-gradient(120% 70% at 50% 18%,color-mix(in srgb,var(--rc) 45%,#2a1660) 0%,#1d1048 55%,#0f0826 100%);
+  box-shadow:inset 0 0 0 1px #fff4,inset 0 0 18px #0008,0 0 0 1px #4a2c0a,0 0 18px color-mix(in srgb,var(--rc) 45%,transparent),0 6px 14px #000a;filter:none}
+.hub-v2 .hub-ev3::before{content:'';position:absolute;left:50%;top:-1.2cqh;width:2.2cqh;height:2.2cqh;translate:-50% 0;rotate:45deg;
+  background:linear-gradient(135deg,#fff3c4,#f2c75a 50%,#b9801f);border:1px solid #4a2c0a;box-shadow:0 0 8px #ffd76a}
+.hub-v2 .hub-ev3 .ev-fig{display:block;height:min(19cqh,86px);display:flex;align-items:flex-end;justify-content:center}
+.hub-v2 .hub-ev3 .ev-fig .ilha-fig.mini{height:100%;width:auto;margin:0;filter:drop-shadow(0 0 10px color-mix(in srgb,var(--rc) 70%,transparent)) drop-shadow(0 3px 3px #000a);animation:bob 2.6s ease-in-out infinite}
+.hub-v2 .hub-ev3>b{display:block;font-family:var(--fonte-titulo);font-size:min(3.5cqh,14px);line-height:1.05;color:#ffe7a3;text-shadow:0 2px 0 #4a2200;white-space:normal}
+.hub-v2 .hub-ev3 small{display:flex;align-items:center;justify-content:center;gap:.6cqh;font-size:min(2.9cqh,11.5px);color:#efe4ff;white-space:nowrap}
+.hub-v2 .hub-ev3 .ev-sg .sgm{height:min(5cqh,20px);width:auto}
+.hub-v2 .hub-ev3 .ev-quando{color:#cfc4ee;font-size:min(2.6cqh,10.5px)}
+.hub-v2 .hub-ev3 .ev-breve{display:inline-flex;align-items:center;gap:.5cqh;margin-top:.3cqh;padding:.2cqh 1.2cqh;border-radius:2cqh;font-size:min(2.7cqh,11px);font-weight:800;color:#3a1d00;
+  background:linear-gradient(180deg,#ffe9a8,#e8b04a);box-shadow:0 1px 2px #0008}
+.hub-v2 .hub-ev3 .ev-breve .ic{width:1.2em;height:1.2em}
+
+/* portal de luz no chão, no centro, atrás dos modos */
+.hub-v2 .hub-portal{position:absolute;z-index:1;left:50%;bottom:-9cqh;width:min(118cqh,62cqw);aspect-ratio:3.4/1;translate:-50% 0;pointer-events:none;border-radius:50%;
+  background:radial-gradient(closest-side,#fff3c455 0%,#ffcf6a33 30%,#b96aff22 60%,transparent 100%);
+  box-shadow:inset 0 0 0 2px #ffd76a40,inset 0 0 40px #ffd76a30}
+.hub-v2 .hub-portal i{position:absolute;inset:14%;border-radius:50%;border:2px solid #ffd76a55;box-shadow:0 0 18px #ffd76a55,inset 0 0 14px #ffd76a40;
+  background:repeating-conic-gradient(from 0deg,#ffd76a33 0 2deg,transparent 2deg 12deg);mask:radial-gradient(closest-side,transparent 70%,#000 72%);animation:roda 60s linear infinite}
+
+/* Ranqueada em destaque no centro: placa vermelha e brilho dourado */
+.hub-v2 .ilha.principal[data-act=ranqueada]>img{filter:drop-shadow(0 0 16px #ffb84d88) drop-shadow(0 6px 8px #000a)}
+.hub-v2 .ilha.principal .placa{box-shadow:0 0 0 2px #4a2c0a,0 0 26px #ff7a3c99,0 6px 14px #000a,inset 0 1px 0 #fff6}
+@media (prefers-reduced-motion:reduce){.hub-v2 .hub-portal i,.hub-v2 .hub-ev3 .ev-fig .ilha-fig.mini{animation:none}}
+.hub-v2 .hub-evento.hub-ev3{overflow:hidden}
+.hub-v2 .hub-evento.hub-ev3 .ev-fig img.ilha-fig{height:min(19cqh,86px) !important;width:auto !important;max-width:100%;object-fit:contain;position:static;translate:none;scale:1}

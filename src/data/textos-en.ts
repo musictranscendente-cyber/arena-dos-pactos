@@ -432,6 +432,7 @@ export const T_EN: TextosPT = {
   tempoEsgotado: "Time's up!",
   tempoRestante: (s: number) => `${s} seconds left`,
   paradoDesistiu: 'You were idle for 3 rounds: the match counted as a surrender.',
+  ateData: (d: string) => `Season until ${d}`,
   vis: {
     titulo: 'Shop',
     abas: { tabuleiro: 'Boards', avatar: 'Avatars', duelo: 'Champion' } as Record<string, string>,

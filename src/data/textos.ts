@@ -433,6 +433,7 @@ const T_PT = {
   tempoEsgotado: 'Tempo esgotado!',
   tempoRestante: (s: number) => `${s} segundos restantes`,
   paradoDesistiu: 'Você ficou 3 rodadas sem jogar: a partida contou como desistência.',
+  ateData: (d: string) => `Temporada até ${d}`,
   vis: {
     titulo: 'Loja',
     abas: { tabuleiro: 'Tabuleiros', avatar: 'Avatares', duelo: 'Campeão' } as Record<string, string>,

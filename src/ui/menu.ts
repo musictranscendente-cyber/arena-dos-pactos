@@ -18,6 +18,7 @@ import arteRapida from './img/hub/rapida-arte.webp';
 import arteRanqueada from './img/hub/ranqueada-arte.webp';
 import icVisual from './img/hub/visual-ic.webp';
 import { avatarHtml } from './visual';
+import { temporadaDe } from '../meta/ranking';
 
 /** Ilustrações das ilhas da tela inicial (sem texto: o nome fica na placa, traduzível). */
 const ARTES: Record<string, string> = {
@@ -81,6 +82,12 @@ export function nomeDeckMontado(d: DeckMontado): string {
   return [...new Set(d.signos)].map(s => `${sgImg(s)} ${RACES[s].n}`).join(' + ');
 }
 
+/** Último dia da temporada do signo atual (dd/mm), para o painel do evento. */
+function fimTemporada(now: Date): string {
+  const fim = new Date(temporadaDe(now.getTime()).fim - 86400_000);
+  return `${String(fim.getUTCDate()).padStart(2, '0')}/${String(fim.getUTCMonth() + 1).padStart(2, '0')}`;
+}
+
 export function hubHtml(now: Date, deck: DeckMontado | null, prog: Progresso, alerta = false, nome = ''): string {
   const tem = currentSign(now);
   const avatar = deck ? deck.signos[0] : tem;
@@ -91,17 +98,23 @@ export function hubHtml(now: Date, deck: DeckMontado | null, prog: Progresso, al
     { act: 'campanha', nome: T.campanha, sub: T.campSub, x: 50, y: 40, w: .64, figs: criatura('capricornio25') + criatura('capricornio22', 'peq', true) },
     { act: 'torneio', nome: T.torneio, sub: T.torneioSub, x: 74, y: 40, w: .58, breve: true, figs: criatura('sagitario25') },
     { act: 'montar', nome: T.montarDeck, sub: T.montarSubHub, x: 26, y: 75, w: .64, cls: 'deck', figs: '<span class="leque"><i></i><i></i><i></i></span>' + criatura(tem === 'aquario' ? 'cancer25' : 'aquario25', 'peq frente') },
-    { act: 'rapida', nome: T.partidaRapida, sub: T.rapidaSub, x: 50, y: 75, w: .86, cls: 'principal', figs: criatura('aries25') + criatura('leao25', '', true) },
-    { act: 'ranqueada', nome: T.ranqueada, sub: T.ranqueadaSub, x: 74, y: 75, w: .6, figs: criatura('touro25') + criatura('escorpiao25', '', true) },
+    // Ranqueada no centro, em destaque (o modo principal); Partida Rápida à direita
+    { act: 'ranqueada', nome: T.ranqueada, sub: T.ranqueadaSub, x: 50, y: 75, w: .86, cls: 'principal', figs: criatura('touro25') + criatura('escorpiao25', '', true) },
+    { act: 'rapida', nome: T.partidaRapida, sub: T.rapidaSub, x: 74, y: 75, w: .6, figs: criatura('aries25') + criatura('leao25', '', true) },
   ];
   const r = RACES[avatar];
   const estrelasTotais = MUNDOS.reduce((t, sg) => t + estrelasDoMundo(prog, sg), 0), cartasTem = Object.keys(prog.cartas).length;
   return `<div class="hub hub-v2" style="--rc:${r.c}">`
     + `<div class="hub-ceu" style="animation-delay:${fase(80)}"></div><div class="hub-brilho"></div>`
-    // canto de cima à esquerda: Coleção e Pacotes; no meio, a logo
-    + `<div class="hub-col esq"><button class="hub-bt hub-bt-arte" data-act="colecao"><img src="${icColecao}" alt="" draggable="false"><b>${T.colecao}</b></button>`
+    // portal de luz no chão, no centro (decoração, atrás dos modos)
+    + '<div class="hub-portal" aria-hidden="true"><i></i></div>'
+    // lateral direita: os 5 acessos secundários, um embaixo do outro (cada função tem um único acesso no menu)
+    + `<nav class="hub-atalhos" aria-label="${T.menuPrincipal}">`
+    + `<button class="hub-bt hub-bt-arte" data-act="colecao"><img src="${icColecao}" alt="" draggable="false"><b>${T.colecao}</b></button>`
     + `<button class="hub-bt hub-bt-arte" data-act="pacotes"><img src="${icPacotes}" alt="" draggable="false"><b>${T.pacotes}</b></button>`
-    + `<button class="hub-bt hub-bt-arte" data-act="loja"><img src="${icVisual}" alt="" draggable="false"><b>${T.vis.botao}</b></button></div>`
+    + `<button class="hub-bt hub-bt-arte" data-act="loja"><img src="${icVisual}" alt="" draggable="false"><b>${T.vis.botao}</b></button>`
+    + `<button class="hub-bt hub-bt-arte${alerta ? ' alerta' : ''}" data-act="missoes"><img src="${icMissoes}" alt="" draggable="false"><b>${T.missoes}</b>${alerta ? `<i class="hub-alerta" aria-label="${T.temPremio}">!</i>` : ''}</button>`
+    + `<button class="hub-bt hub-bt-arte" data-act="regras"><img src="${icRegras}" alt="" draggable="false"><b>${T.comoJogar}</b></button></nav>`
     + `<div class="hub-titulo" role="img" aria-label="${T.titulo}"></div>`
     // canto de cima à direita: perfil, evento da temporada e o som
     + `<div class="hub-col dir"><div class="hub-perfil perfil-v3"><button class="medal medal-bt" data-act="config" aria-label="${T.config}" title="${T.config}">${avatarHtml(prog.visual.avatar, avatar)}<i class="medal-eng" aria-hidden="true"><svg viewBox="0 0 24 24"><defs><linearGradient id="eng-ouro" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3c4"/><stop offset=".5" stop-color="#f2c75a"/><stop offset="1" stop-color="#b9801f"/></linearGradient></defs><path fill="url(#eng-ouro)" stroke="#4a2c0a" stroke-width=".8" d="M13.7 2.6l.5 2.3a7.5 7.5 0 0 1 1.8.8l2-1.3 2.4 2.4-1.3 2a7.5 7.5 0 0 1 .8 1.8l2.3.5v3.4l-2.3.5a7.5 7.5 0 0 1-.8 1.8l1.3 2-2.4 2.4-2-1.3a7.5 7.5 0 0 1-1.8.8l-.5 2.3h-3.4l-.5-2.3a7.5 7.5 0 0 1-1.8-.8l-2 1.3-2.4-2.4 1.3-2a7.5 7.5 0 0 1-.8-1.8l-2.3-.5v-3.4l2.3-.5a7.5 7.5 0 0 1 .8-1.8l-1.3-2 2.4-2.4 2 1.3a7.5 7.5 0 0 1 1.8-.8l.5-2.3z"/><circle cx="12" cy="12" r="3.2" fill="#2a1660" stroke="#4a2c0a" stroke-width=".8"/></svg></i></button>`
@@ -109,14 +122,12 @@ export function hubHtml(now: Date, deck: DeckMontado | null, prog: Progresso, al
     + `<span class="hub-linha"><span class="hub-stats"><span title="${T.estrelasCampanha}">${ic('trofeu')}<b>${estrelasTotais}★</b></span><span title="${T.cartasNaColecao}">${ic('carta')}<b>${cartasTem}/360</b></span></span>`
     + `${moedasHtml(prog)}</span></div></div>`
     + `<button class="hub-som" data-act="som" aria-label="${T.som}" title="${T.som}">${iconeSom()}</button></div>`
-    // lado direito, mais embaixo: evento da temporada (lendária do signo da vez)
-    + `<button class="hub-evento hub-ev2 breve" data-act="evento" style="--rc:${RACES[tem].c}" aria-label="${T.eventoTemporada} (${T.emBreve})">`
-    + `${criatura(tem + '25', 'mini')}<span><b>${T.eventoTemporada}</b><small>${sgImg(tem)} ${RACES[tem].n} · ${T.emBreve}</small></span></button>`
+    // lateral esquerda: evento da temporada (a lendária do signo da vez, até quando vai a temporada)
+    + `<button class="hub-evento hub-ev3 breve" data-act="evento" style="--rc:${RACES[tem].c}" aria-label="${T.eventoTemporada}: ${RACES[tem].n} (${T.emBreve})">`
+    + `<span class="ev-fig">${criatura(tem + '25', 'mini')}</span><b>${T.eventoTemporada}</b>`
+    + `<small class="ev-sg">${sgImg(tem)}<span>${RACES[tem].n}</span></small>`
+    + `<small class="ev-quando">${T.ateData(fimTemporada(now))}</small><span class="ev-breve">${ic('cadeado')} ${T.emBreve}</span></button>`
     + ilhas.map(ilhaHtml).join('')
-    // canto de baixo à esquerda: Missões e Como jogar
-    + `<div class="hub-base esq"><button class="hub-bt hub-bt-arte${alerta ? ' alerta' : ''}" data-act="missoes"><img src="${icMissoes}" alt="" draggable="false"><b>${T.missoes}</b>${alerta ? `<i class="hub-alerta" aria-label="${T.temPremio}">!</i>` : ''}</button>`
-    + `<button class="hub-bt hub-bt-arte" data-act="regras"><img src="${icRegras}" alt="" draggable="false"><b>${T.comoJogar}</b></button>`
-    + '</div>'
     + '</div>';
 }
 
