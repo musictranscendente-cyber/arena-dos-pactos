@@ -4024,3 +4024,25 @@ body.tabe-skin.tabe-arte .board.desaba-e .cell.theirs{background:var(--tabe-casa
 .board.desaba-p .cell.mine,.board.desaba-e .cell.theirs{animation-name:desaba}
 .board.desabado.desaba-p .cell.mine::after,.board.desabado.desaba-e .cell.theirs::after{animation:none;opacity:1}
 @keyframes laje-racha2{0%,25%{opacity:0;transform:scale(.3)}55%,100%{opacity:1;transform:none}}
+
+/* ===== Fluidez (celular): entradas leves, camadas que giram no compositor, nada animando escondido ===== */
+.desafio.direto{animation:none !important}
+@keyframes df-cai{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:none}}
+@keyframes df-esq{from{opacity:0;transform:translateX(-24px)}to{opacity:1;transform:none}}
+@keyframes df-dir{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+@keyframes df-vs{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:none}}
+.df-raios,.vs2-roda,.rk-roda,.rk-orbita,.vs2-chao{will-change:transform}
+@keyframes vs2-feixe{from{opacity:.45}to{opacity:.9}}
+@keyframes rk-dele{0%,100%{opacity:.85}50%{opacity:1}}
+/* o menu e a arena por baixo de uma janela/VS ficam parados (o celular não desenha duas telas animadas ao mesmo tempo) */
+#app:has(> .ov) .hub *,#app:has(> .ov) .hub *::before,#app:has(> .ov) .hub *::after,
+body:has(> .desafio) #app *,#app:has(> .desafio) .hub *{animation-play-state:paused !important}
+/* brilhos pulsantes sem redesenhar a sombra a cada quadro: a sombra fica fixa e só a opacidade de uma camada pulsa */
+.card.r-l{animation:none}
+.cell.ok,body.batalha .cell.ok{animation:none}
+.cell.ok::before{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:0;
+  box-shadow:0 0 0 2px #fff0b8,0 0 18px #f6c95acc,inset 0 0 22px #f6d27a77;opacity:0;animation:brilho-op 1.4s ease-in-out infinite;will-change:opacity}
+@keyframes brilho-op{50%{opacity:1}}
+.colecao2 .ggrid .card.fundivel{animation:none}
+.unit .fig,.unit .fig .art{will-change:transform}
+@media (prefers-reduced-motion:reduce){.cell.ok::before{animation:none;opacity:.6}}

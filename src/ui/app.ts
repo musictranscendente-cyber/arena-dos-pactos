@@ -199,24 +199,29 @@ const app = () => document.getElementById('app')!;
 /* ---------- tela de "próximo desafio" antes de cada fase da campanha ---------- */
 type ModoCampanha = Extract<Modo, { modo: 'campanha' }>;
 type ModoRanqueada = Extract<Modo, { modo: 'ranqueada' }>;
-let desafio: { cfg: ModoCampanha | ModoRanqueada; timer: number; saindo: boolean } | null = null;
+let desafio: { cfg: ModoCampanha | ModoRanqueada; timer: number; saindo: boolean; direto?: boolean } | null = null;
 
 /** Tela de VS antes da partida (campanha: o rival da fase; ranqueada: o adversário encontrado). */
 function htmlDesafio(): string {
   if (!desafio || desafio.saindo) return '';
   const c = desafio.cfg;
-  return c.modo === 'campanha' ? desafioHtml(c.signo, c.fase, c.deck, false, prog.visual.duelo)
+  const h = c.modo === 'campanha' ? desafioHtml(c.signo, c.fase, c.deck, false, prog.visual.duelo)
     : vsRankHtml(c.deck, c.rival, situacaoRanking().meu?.pontos ?? 0, TEMPO_DESAFIO, false, prog.visual.duelo, perfil.nome);
+  // depois da entrada (ou vindo da busca), um redesenho não repete as animações: nada pisca
+  return desafio.direto ? h.replace('class="desafio', 'class="desafio direto') : h;
 }
 
-function mostrarDesafio(cfg: ModoCampanha | ModoRanqueada): void {
+function mostrarDesafio(cfg: ModoCampanha | ModoRanqueada, direto = false): void {
   if (desafio) clearTimeout(desafio.timer);
-  desafio = { cfg, timer: window.setTimeout(entrarDesafio, TEMPO_DESAFIO), saindo: false };
+  desafio = { cfg, timer: window.setTimeout(entrarDesafio, TEMPO_DESAFIO), saindo: false, direto };
+  const este = desafio;
+  window.setTimeout(() => { if (desafio === este) este.direto = true; }, 900);
   // enquanto o desafio aparece, já carrega o fundo da arena e as cartas do deck (a entrada fica sem travadinha)
   const fundo = new Image(); fundo.src = arenaFundo; void fundo.decode().catch(() => {});
   precarregar(cfg.deck.cartas);
   tocar('rodada');
   render();
+  // vindo da busca da Ranqueada: aparece na hora, sem deixar o menu piscar por baixo
 }
 
 /** Sai da tela do desafio (sozinho ou com um toque) e entra na arena com uma transição. */
@@ -237,14 +242,16 @@ function entrarDesafio(): void {
     document.body.appendChild(el);
   }
   startMatch(d.cfg);
-  // a arena é desenhada por baixo; o desafio só começa a sumir quando ela já está na tela (sem travadinha)
-  requestAnimationFrame(() => requestAnimationFrame(() => {
+  // a arena é desenhada por baixo; o desafio só some quando as imagens dela já estão prontas (nada aparece "aos pedaços")
+  const imgs = [...app().querySelectorAll<HTMLImageElement>('img')];
+  const prontas = Promise.all(imgs.map(i => i.decode().catch(() => {})));
+  void Promise.race([prontas, new Promise(r => window.setTimeout(r, 900))]).then(() => requestAnimationFrame(() => requestAnimationFrame(() => {
     el?.classList.add('sai');
     window.setTimeout(() => {
       el?.remove();
       if (desafio === d) desafio = null;
-    }, 450);
-  }));
+    }, 400);
+  })));
 }
 
 const who = (side: Side) => (side === 'p' ? T.voce : T.oRival);
@@ -1524,7 +1531,7 @@ function buscarRival(): void {
       if (!rival || M) return;
       dialogo = null;
       void tryLandscape();
-      mostrarDesafio({ modo: 'ranqueada', deck: d, rival });
+      mostrarDesafio({ modo: 'ranqueada', deck: d, rival }, true);
     }, 1700);
   }, espera);
 }
