@@ -39,6 +39,11 @@ export function avatarHtml(id: string | undefined, signo: Signo, cls = ''): stri
 
 /* ---------- tabuleiro ---------- */
 
+/** Arte própria da casa do tabuleiro (img/tabuleiros/<id>.webp). Sem arte, a casa é o mármore com a tinta do tema. */
+const CASAS = Object.fromEntries(Object.entries(import.meta.glob('./img/tabuleiros/*.webp', { eager: true, import: 'default' }) as Record<string, string>)
+  .map(([k, v]) => [k.replace(/^.*\/|\.webp$/g, ''), v]));
+export const casaTabuleiro = (id: string): string | undefined => CASAS[id];
+
 /** Variáveis de cor do tabuleiro escolhido (vazio = o clássico). */
 export function varsTabuleiro(id: string): string {
   const t = itemVisual(id)?.tab;
@@ -59,6 +64,10 @@ export function aplicarTabuleiro(id: string, lado: 'p' | 'e' = 'p'): void {
   const st = document.body.style;
   for (const k of [...st]) if (k.startsWith(pre)) st.removeProperty(k);
   for (const par of vars.split(';')) { const [k, v] = par.split(':'); if (k && v) st.setProperty(pre + k.slice('--tab-'.length), v); }
+  // casa com arte própria: a imagem substitui o mármore pintado
+  const casa = vars ? casaTabuleiro(id) : undefined;
+  document.body.classList.toggle(lado === 'p' ? 'tab-arte' : 'tabe-arte', !!casa);
+  if (casa) st.setProperty(pre + 'casa', `url("${casa}")`);
 }
 
 /* ---------- campeão do duelo ---------- */
@@ -73,7 +82,8 @@ export function campeaoCid(id: string): string | null {
 
 function previaTabuleiro(i: ItemVisual, grande = false): string {
   const casas = Array.from({ length: 9 }, () => '<i></i>').join('');
-  return `<span class="pv-tab${grande ? ' grande' : ''}${i.tab ? ' tab-skin' : ''}" style="${varsTabuleiro(i.id)}"><span class="pv-plat">${casas}</span><span class="pv-plat">${casas}</span></span>`;
+  const casa = i.tab ? casaTabuleiro(i.id) : undefined;
+  return `<span class="pv-tab${grande ? ' grande' : ''}${i.tab ? ' tab-skin' : ''}${casa ? ' tab-arte' : ''}" style="${varsTabuleiro(i.id)}${casa ? `;--tab-casa:url('${casa}')` : ''}"><span class="pv-plat">${casas}</span><span class="pv-plat">${casas}</span></span>`;
 }
 
 function previaCampeao(i: ItemVisual, grande = false): string {
