@@ -3515,3 +3515,61 @@ body.tab-skin.batalha .plat.mine::after,body.tabe-skin.batalha .plat.theirs::aft
 }
 @media (prefers-reduced-motion:reduce){.rg-lado i.frente{animation:none}}
 .regras2 .rg-lista .rg-regra{margin:0}.regras2 .rg-lista{gap:7px;font-size:inherit}
+
+/* ================= Adversário encontrado (Ranqueada) v2 ================= */
+.desafio.vs2{background:#0b0722;padding:max(2vmin,env(safe-area-inset-top)) max(3vmin,env(safe-area-inset-right)) max(2vmin,env(safe-area-inset-bottom)) max(3vmin,env(safe-area-inset-left));row-gap:1vmin}
+.vs2-fundo{position:absolute;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(45% 40% at 22% 55%,color-mix(in srgb,var(--rj) 45%,transparent),transparent 70%),radial-gradient(45% 40% at 78% 55%,color-mix(in srgb,var(--rc) 45%,transparent),transparent 70%),
+    radial-gradient(60% 45% at 50% 0,#8a3aff55,transparent 70%),linear-gradient(#0b072299,#0b0722cc 70%,#06040f),url('./img/hub-fundo-escuro.webp') center/cover no-repeat}
+.vs2-fundo::after{content:'';position:absolute;inset:0;animation:cosmo-pisca 3.6s ease-in-out infinite alternate;
+  background-image:radial-gradient(1.6px 1.6px at 8% 18%,#fff,transparent),radial-gradient(1.2px 1.2px at 22% 64%,#fff,transparent),radial-gradient(2px 2px at 37% 12%,#ffe7a3,transparent),
+    radial-gradient(1.4px 1.4px at 48% 82%,#fff,transparent),radial-gradient(1.8px 1.8px at 63% 30%,#cfe6ff,transparent),radial-gradient(1.2px 1.2px at 74% 70%,#fff,transparent),
+    radial-gradient(2px 2px at 88% 44%,#ffe7a3,transparent),radial-gradient(1.4px 1.4px at 95% 88%,#fff,transparent),radial-gradient(1.6px 1.6px at 5% 92%,#cfe6ff,transparent)}
+.desafio.vs2 .df-raios{opacity:.14;background:repeating-conic-gradient(from 0deg,#ffe7a3 0 3deg,transparent 3deg 15deg)}
+.vs2-chao{position:absolute;left:50%;bottom:-24vmin;width:150vmin;height:56vmin;translate:-50% 0;pointer-events:none;z-index:1;border-radius:50%;
+  background:url('./img/roda.svg') center/contain no-repeat,radial-gradient(closest-side,#ffcf6a55,#8a3aff22 60%,transparent);transform:perspective(60vmin) rotateX(58deg);filter:drop-shadow(0 0 12px #ffcf6a88);opacity:.75}
+.desafio.vs2>*:not(.vs2-fundo):not(.vs2-chao):not(.df-raios){z-index:2}
+/* cabeçalho */
+.desafio.vs2 .df-topo{display:flex;flex-direction:column;align-items:center;gap:.6vmin}
+.vs2-logo{display:block;width:min(30vmin,190px);aspect-ratio:900/455;background:url('./img/logo.webp') center/contain no-repeat;filter:drop-shadow(0 0 10px #b96aff88) drop-shadow(0 3px 6px #000a)}
+.desafio.vs2 .vs2-modo{display:inline-flex;align-items:center;gap:6px;padding:.4vmin 3vmin;border-radius:999px;font-family:var(--fonte-titulo);text-transform:uppercase;letter-spacing:1px;
+  font-size:max(11px,2.8vmin);color:#fff3d0;border:2px solid #f6d27a;background:linear-gradient(180deg,#3a1d80,#150a36);box-shadow:0 0 12px #ffcf6a66}
+.desafio.vs2 .df-topo b{font-size:max(22px,7.4vmin);color:#ffe08a;background:linear-gradient(180deg,#fffbe8 10%,#ffd76a 50%,#e8a13a 90%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 2px 0 #5a2d00) drop-shadow(0 0 12px #ffcf6a88);position:relative;padding:0 4vmin}
+.desafio.vs2 .df-topo b::before,.desafio.vs2 .df-topo b::after{content:'';position:absolute;top:50%;width:14vmin;height:2px;background:linear-gradient(90deg,transparent,#ffd76a);-webkit-text-fill-color:initial}
+.desafio.vs2 .df-topo b::before{right:100%}.desafio.vs2 .df-topo b::after{left:100%;transform:scaleX(-1)}
+/* lados */
+.desafio.vs2 .df-fig{height:36vmin;filter:drop-shadow(0 0 14px color-mix(in srgb,var(--lc) 70%,transparent)) drop-shadow(0 6px 6px #000a)}
+.desafio.vs2 .df-voce{--lc:var(--rj)}.desafio.vs2 .df-rival{--lc:var(--rc)}
+.desafio.vs2 .df-sg{margin-top:-2vmin}
+.desafio.vs2 .df-sg i{width:max(30px,8vmin);height:max(30px,8vmin);filter:drop-shadow(0 0 8px var(--rc))}
+.desafio.vs2 .vs2-nome{display:block;min-width:min(36vmin,240px);max-width:100%;padding:.5vmin 5vmin;font-family:var(--fonte-titulo);font-size:max(15px,4.6vmin);color:#fff;
+  clip-path:polygon(4% 0,96% 0,100% 50%,96% 100%,4% 100%,0 50%);background:linear-gradient(180deg,#f6d27a,#b8862a);position:relative}
+.desafio.vs2 .vs2-nome{background:linear-gradient(180deg,#3a1d80,#150a36) padding-box,linear-gradient(180deg,#ffe9a0,#c8902a) border-box;border:2px solid transparent;clip-path:none;border-radius:12px;box-shadow:0 0 12px #ffcf6a55}
+.desafio.vs2 .vs2-info{flex-wrap:nowrap;gap:0;margin-top:.4vmin;border-radius:999px;border:1.5px solid #f6d27a;background:#0b0620dd;box-shadow:0 0 10px #ffcf6a44;overflow:hidden;max-width:100%}
+.desafio.vs2 .vs2-info span{background:none !important;padding:.5vmin 2.4vmin;border-radius:0;white-space:nowrap;color:#f3eaff;font-weight:700;overflow:hidden;text-overflow:ellipsis}
+.desafio.vs2 .vs2-info span+span{border-left:1px solid #f6d27a88}
+/* centro: roda do zodíaco + VS dourado + energia entre os lados */
+.desafio.vs2 .df-vs{position:relative;width:max(110px,34vmin);aspect-ratio:1;display:grid;place-items:center;padding:0;font-size:0;text-shadow:none;animation:df-vs .6s .35s cubic-bezier(.2,1.6,.4,1) both}
+.vs2-feixe{position:absolute;left:50%;top:50%;width:110vmax;height:max(3px,.9vmin);translate:-50% -50%;border-radius:4px;pointer-events:none;
+  background:linear-gradient(90deg,transparent 5%,var(--rj) 30%,#fff 50%,var(--rc) 70%,transparent 95%);box-shadow:0 0 14px #fff8,0 0 30px #b96aff;opacity:.75;animation:vs2-feixe 1.6s ease-in-out infinite alternate}
+@keyframes vs2-feixe{from{opacity:.45;filter:brightness(.8)}to{opacity:.9;filter:brightness(1.3)}}
+.vs2-roda{position:absolute;inset:0;border-radius:50%;border:2px solid #ffd76aaa;box-shadow:0 0 18px #b96aff88,inset 0 0 22px #b96aff66;
+  background:radial-gradient(circle,#2a1466 0 38%,#150a36cc 39%,#0b062099 70%);animation:roda 60s linear infinite}
+.vs2-roda::before{content:'';position:absolute;inset:16%;border-radius:50%;border:1px solid #ffd76a66}
+.vs2-roda i{position:absolute;left:50%;top:50%;font-style:normal;font-size:max(10px,3vmin);line-height:1;color:#ffd76a;text-shadow:0 0 6px #ffcf6a;
+  transform:translate(-50%,-50%) rotate(var(--a)) translateY(calc(max(110px,34vmin) * -.41)) rotate(calc(-1 * var(--a)))}
+.vs2-orbe{position:relative;width:52%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;
+  font-family:var(--fonte-titulo);font-weight:900;font-size:max(26px,11vmin);line-height:1;color:#ffd76a;
+  background:radial-gradient(circle at 50% 40%,#6a3ad0,#1a0a40 70%);border:3px solid #f6d27a;box-shadow:0 0 0 2px #4a2a0a,0 0 26px #ffcf6acc,0 0 50px #b96aff,inset 0 0 20px #b96aff;animation:s2-pulsa 2s ease-in-out infinite}
+.vs2-orbe{-webkit-text-fill-color:transparent;background-clip:padding-box,text;-webkit-background-clip:padding-box,text}
+.vs2-orbe{background:radial-gradient(circle at 50% 40%,#6a3ad0,#1a0a40 70%) padding-box;-webkit-text-fill-color:#ffd76a;text-shadow:0 3px 0 #5a2d00,0 0 14px #ffcf6a,0 0 28px #ff9a3c}
+/* rodapé */
+.desafio.vs2 .df-dica{display:flex;align-items:center;justify-content:center;gap:2vmin;font-size:max(12px,3.2vmin);color:#fff3d0;text-shadow:0 1px 2px #000}
+.desafio.vs2 .df-dica i{font-style:normal;font-size:.7em;color:#ffd76a;text-shadow:0 0 6px #ffcf6a}
+.desafio.vs2 .df-barra{height:max(10px,2.6vmin);width:min(80%,900px);justify-self:center;border-radius:999px;padding:2px;background:#0b0620;border:2px solid #f6d27a;box-shadow:0 0 14px #ffcf6a66;overflow:hidden}
+.desafio.vs2 .df-barra i{border-radius:999px;background:linear-gradient(90deg,#2a8aff,#5ae0ff 60%,#ffe08a);box-shadow:0 0 10px #5ae0ff}
+@media (max-height:420px){.vs2-logo{width:min(22vmin,120px)}.desafio.vs2 .df-fig{height:32vmin}}
+@media (prefers-reduced-motion:reduce){.vs2-roda,.vs2-feixe,.vs2-orbe,.vs2-fundo::after{animation:none}}
+.desafio.vs2 .df-topo b{background:none;-webkit-text-fill-color:#ffe28a;color:#ffe28a;filter:none;text-shadow:0 3px 0 #6a3200,0 0 12px #ffcf6a,0 0 28px #ff9a3c99}
+.desafio.vs2 .vs2-orbe{-webkit-text-fill-color:#ffe9a0;color:#ffe9a0;text-shadow:0 3px 0 #6a3200,0 0 12px #ffd76a,0 0 30px #ff9a3c}

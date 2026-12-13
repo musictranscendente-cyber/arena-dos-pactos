@@ -203,7 +203,7 @@ function htmlDesafio(): string {
   if (!desafio || desafio.saindo) return '';
   const c = desafio.cfg;
   return c.modo === 'campanha' ? desafioHtml(c.signo, c.fase, c.deck, false, prog.visual.duelo)
-    : vsRankHtml(c.deck, c.rival, situacaoRanking().meu?.pontos ?? 0, TEMPO_DESAFIO, false, prog.visual.duelo);
+    : vsRankHtml(c.deck, c.rival, situacaoRanking().meu?.pontos ?? 0, TEMPO_DESAFIO, false, prog.visual.duelo, perfil.nome);
 }
 
 function mostrarDesafio(cfg: ModoCampanha | ModoRanqueada): void {
