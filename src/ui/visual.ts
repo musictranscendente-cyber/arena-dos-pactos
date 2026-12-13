@@ -110,9 +110,13 @@ export function visualHtml(p: Progresso, t: TelaVisual, signo: Signo, nome = '')
     ?? (lista.some(i => i.id === usando) ? itemVisual(usando) : undefined) ?? lista[0];
   const itens = lista.map(i => {
     const tem = temVisual(p, i.id), uso = usando === i.id;
-    const etiqueta = uso ? `✓ ${T.vis.usando}` : tem ? (loja ? `✓ ${T.vis.comprado}` : T.vis.usar) : precoHtml(i);
-    return `<button class="vs-item r-${i.r}${sel && i.id === sel.id ? ' sel' : ''}${uso ? ' usando' : ''}${tem && loja ? ' comprado' : ''}" data-act="vis-item" data-id="${i.id}" style="--rr:${RARITY[i.r].col}">`
-      + previa(i) + `<small class="vs-nome">${nomeVisual(i)}</small><span class="vs-preco">${etiqueta}</span></button>`;
+    // botão do próprio cartão: Usar (só para o que é seu e não está em uso); senão, a situação (Usando, Comprado ou o preço)
+    const acao = uso ? `<span class="vs-tag usando">✓ ${T.vis.usando}</span>`
+      : tem ? (loja ? `<span class="vs-tag comprado">✓ ${T.vis.comprado}</span>` : `<button class="vs-tag usar" data-act="vis-usar" data-id="${i.id}">${T.vis.usar}</button>`)
+      : `<span class="vs-tag preco">${precoHtml(i)}</span>`;
+    return `<div class="vs-item r-${i.r}${sel && i.id === sel.id ? ' sel' : ''}${uso ? ' usando' : ''}${tem && loja ? ' comprado' : ''}" data-act="vis-item" data-id="${i.id}" role="button" tabindex="0" aria-pressed="${!!sel && i.id === sel.id}" style="--rr:${RARITY[i.r].col}">`
+      + (uso ? '<i class="vs-check" aria-hidden="true">✓</i>' : '')
+      + `<span class="vs-prev">${previa(i)}</span><small class="vs-nome">${nomeVisual(i)}</small>${acao}</div>`;
   }).join('');
   // detalhes do item escolhido
   let det = '';
@@ -120,17 +124,20 @@ export function visualHtml(p: Progresso, t: TelaVisual, signo: Signo, nome = '')
     const tem = temVisual(p, sel.id), uso = usando === sel.id;
     const falta = podeComprar(p, sel.id);
     let botao: string;
-    if (uso) botao = `<button class="btn rc" disabled>✓ ${T.vis.usando}</button>`;
+    if (uso) botao = `<button class="btn go vs-usando" disabled>✓ ${T.vis.usando}</button>`;
     else if (tem) botao = `<button class="btn go" data-act="vis-usar" data-id="${sel.id}">${loja ? T.vis.usarAgora : T.vis.usar}</button>`;
     else if (t.confirmar) botao = `<p class="vs-conf">${T.vis.confirmar(nomeVisual(sel))}</p><div class="vs-bts"><button class="btn go" data-act="vis-comprar-ok" data-id="${sel.id}">${T.vis.sim} · ${precoHtml(sel)}</button><button class="btn rc" data-act="vis-comprar-nao">${T.vis.nao}</button></div>`;
     else botao = `<button class="btn go${falta ? ' sem' : ''}" data-act="vis-comprar" data-id="${sel.id}">${T.vis.comprar} · ${precoHtml(sel)}</button>`;
-    det = `<div class="vs-det" style="--rr:${RARITY[sel.r].col}">${previa(sel, true)}`
-      + `<b class="vs-det-nome">${nomeVisual(sel)}</b><small class="vs-rar">${RARITY[sel.r].n} · ${T.vis.tipo[sel.tipo]}</small>`
+    // campeão: o signo da criatura (dado real da carta)
+    const info = sel.cid && CARDS[sel.cid] ? `<small class="vs-info">${sgImg(CARDS[sel.cid].race)} ${RACES[CARDS[sel.cid].race].n}</small>` : '';
+    det = `<div class="vs-det" style="--rr:${RARITY[sel.r].col}"><span class="vs-palco${uso ? ' em-uso' : ''}">${previa(sel, true)}</span>`
+      + `<b class="vs-det-nome">${nomeVisual(sel)}</b><small class="vs-rar">${RARITY[sel.r].n} · ${T.vis.tipo[sel.tipo]}</small>${info}`
       + `${botao}${t.msg ? `<p class="vs-msg">${t.msg}</p>` : ''}`
       + (loja ? `<p class="vs-dica">${T.vis.dica}</p>` : '') + '</div>';
   }
   // personalizar: nome de invocador no alto (o mesmo campo das Configurações)
-  const campoNome = loja ? '' : `<label class="vs-nome-campo">${T.cfgNome}<input id="cfg-nome" type="text" maxlength="16" autocomplete="off" spellcheck="false" value="${esc(nome)}" placeholder="${T.invocador}"></label>`;
+  const campoNome = loja ? '' : `<div class="vs-nome-campo"><label for="cfg-nome">${T.cfgNome}</label><span class="vs-nome-in"><input id="cfg-nome" type="text" maxlength="16" autocomplete="off" spellcheck="false" value="${esc(nome)}" placeholder="${T.invocador}">`
+    + `<button class="cfg-lapis" data-act="cfg-editar-nome" aria-label="${T.cfgEditarNome}" title="${T.cfgEditarNome}">✏️</button></span></div>`;
   const vazio = `<p class="vs-vazio">${loja ? T.vis.tudoComprado : T.vis.nadaAinda}</p>`;
   return molduraHtml(p, t, campoNome + `<div class="vs-corpo">${det || '<div class="vs-det"></div>'}<div class="vs-grade">${itens || vazio}</div></div>`, loja);
 }
@@ -138,7 +145,8 @@ export function visualHtml(p: Progresso, t: TelaVisual, signo: Signo, nome = '')
 /** Título, moedas, abas e atalho (Loja ⇄ Personalizar) em volta do conteúdo. */
 function molduraHtml(p: Progresso, t: TelaVisual, conteudo: string, loja: boolean): string {
   const lista: (TipoVisual | 'gemas')[] = loja ? ['gemas', 'avatar', 'duelo', 'tabuleiro'] : ['avatar', 'duelo', 'tabuleiro'];
-  const abas = lista.map(a => `<button class="vs-aba${a === t.aba ? ' on' : ''}${a === 'gemas' ? ' aba-gemas' : ''}" data-act="vis-aba" data-a="${a}" aria-pressed="${a === t.aba}">${a === 'gemas' ? `💎 ${T.vis.gemas}` : T.vis.abas[a]}</button>`).join('');
+  const ICONE: Record<string, string> = { gemas: '💎', avatar: '👤', duelo: '👑', tabuleiro: '🎴' };
+  const abas = lista.map(a => `<button class="vs-aba${a === t.aba ? ' on' : ''}${a === 'gemas' ? ' aba-gemas' : ''}" data-act="vis-aba" data-a="${a}" aria-pressed="${a === t.aba}"><span aria-hidden="true">${ICONE[a]}</span> ${a === 'gemas' ? T.vis.gemas : T.vis.abas[a]}</button>`).join('');
   const atalho = loja
     ? `<button class="btn rc vs-atalho" data-act="personalizar">✏️ ${T.vis.personalizar}</button>`
     : `<button class="btn rc vs-atalho" data-act="loja">🛒 ${T.vis.irLoja}</button>`;

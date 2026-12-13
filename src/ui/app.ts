@@ -1036,7 +1036,8 @@ function menuClick(a: string | undefined, t: HTMLElement): boolean {
     case 'vis-usar': {
       mudarProgresso(usarVisual(prog, t.dataset.id!));
       aplicarTabuleiro(prog.visual.tabuleiro);
-      telaVisual = { ...telaVisual, confirmar: false, msg: '' };
+      // a prévia passa a mostrar o que acabou de ser equipado
+      telaVisual = { ...telaVisual, sel: t.dataset.id!, confirmar: false, msg: '' };
       tocar('carta');
       render();
       return true;
