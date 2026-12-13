@@ -13,6 +13,7 @@ import type { Progresso } from '../meta/progresso';
 import { moedasHtml } from './colecao';
 import { pacoteDisponivel, PACOTES, precoDe, situacaoPagamento } from '../services/pagamento';
 import { ic, sg as sgImg } from './icones';
+import lajeClassica from './img/laje.webp';
 
 export interface TelaVisual { modo: 'loja' | 'meus'; aba: TipoVisual | 'gemas'; sel: string | null; confirmar: boolean; msg: string; comprando?: boolean }
 
@@ -83,9 +84,15 @@ export function campeaoCid(id: string): string | null {
 /* ---------- prévias ---------- */
 
 function previaTabuleiro(i: ItemVisual, grande = false): string {
+  // a arte da casa (o clássico usa o mármore): na grade, uma casa grande; na prévia, um lado inteiro 3×3 com a arte visível
+  const casa = i.tab ? casaTabuleiro(i.id) : lajeClassica;
+  if (casa) {
+    const img = `<img src="${casa}" alt="" draggable="false" loading="lazy">`;
+    return grande ? `<span class="pv-arte grande" style="--vb:${corBrilho(i)}">${img.repeat(9)}</span>`
+      : `<span class="pv-arte" style="--vb:${corBrilho(i)}">${img}</span>`;
+  }
   const casas = Array.from({ length: 9 }, () => '<i></i>').join('');
-  const casa = i.tab ? casaTabuleiro(i.id) : undefined;
-  return `<span class="pv-tab${grande ? ' grande' : ''}${i.tab ? ' tab-skin' : ''}${casa ? ' tab-arte' : ''}" style="${varsTabuleiro(i.id)}${casa ? `;--tab-casa:url('${casa}')` : ''}"><span class="pv-plat">${casas}</span><span class="pv-plat">${casas}</span></span>`;
+  return `<span class="pv-tab${grande ? ' grande' : ''}${i.tab ? ' tab-skin' : ''}" style="${varsTabuleiro(i.id)}"><span class="pv-plat">${casas}</span><span class="pv-plat">${casas}</span></span>`;
 }
 
 function previaCampeao(i: ItemVisual, grande = false): string {

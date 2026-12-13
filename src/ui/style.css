@@ -3727,3 +3727,11 @@ body.tabe-skin.tabe-arte .cell.theirs{background:var(--tabe-casa) center/100% 10
 @media (max-height:430px){body:not(.rot) .ii-logo{display:none}body:not(.rot) .ii-lista{grid-template-columns:repeat(4,minmax(0,1fr))}body:not(.rot) .ii-op{min-height:42px;padding:4px 10px}body:not(.rot) .ii-op b{font-size:14px}}
 @media (max-width:430px){body.rot .ii-logo{display:none}body.rot .ii-lista{grid-template-columns:repeat(4,minmax(0,1fr))}body.rot .ii-op{min-height:42px;padding:4px 10px}body.rot .ii-op b{font-size:14px}}
 .cfg-idiomas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.cfg-idiomas .cfg-op{margin:0}
+
+/* miniatura de tabuleiro com arte: a casa grande na grade; na prévia, um lado 3×3 com a arte legível */
+.pv-arte{display:block;width:min(118px,100%);aspect-ratio:1;margin:0 auto;border-radius:10px;overflow:hidden;box-shadow:0 0 0 2px #0008,0 0 14px color-mix(in srgb,var(--vb) 70%,transparent),0 4px 10px #000a}
+.pv-arte img{display:block;width:100%;height:100%;object-fit:cover}
+.pv-arte.grande{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;padding:4px;width:min(210px,100%);border-radius:12px;background:#0b0620cc}
+.pv-arte.grande img{border-radius:4px}
+@media (max-height:430px){body:not(.rot) .pv-arte{width:min(84px,100%)}body:not(.rot) .pv-arte.grande{width:min(150px,100%)}}
+@media (max-width:430px){body.rot .pv-arte{width:min(84px,100%)}body.rot .pv-arte.grande{width:min(150px,100%)}}
