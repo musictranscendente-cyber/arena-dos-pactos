@@ -152,7 +152,7 @@ export function visualHtml(p: Progresso, t: TelaVisual, signo: Signo, perfil: Pe
       : tem ? (loja ? `<span class="vs-tag comprado">✓ ${T.vis.comprado}</span>` : `<button class="vs-tag usar" data-act="vis-usar" data-id="${i.id}">${T.vis.usar}</button>`)
       : `<span class="vs-tag preco">${precoHtml(i)}</span>`;
     return `<div class="vs-item r-${i.r}${sel && i.id === sel.id ? ' sel' : ''}${uso ? ' usando' : ''}${tem && loja ? ' comprado' : ''}" data-act="vis-item" data-id="${i.id}" role="button" tabindex="0" aria-pressed="${!!sel && i.id === sel.id}" style="--rr:${RARITY[i.r].col};--vb:${corBrilho(i)}">`
-      + (uso ? '<i class="vs-check" aria-hidden="true">✓</i>' : '')
+
       + `<span class="vs-prev">${previa(i)}</span><small class="vs-nome">${nomeVisual(i)}</small>${acao}</div>`;
   }).join('');
   // detalhes do item escolhido
@@ -170,7 +170,8 @@ export function visualHtml(p: Progresso, t: TelaVisual, signo: Signo, perfil: Pe
     const estado = uso ? ['usando', T.vis.usando] : tem ? ['comprado', T.vis.comprado] : ['disponivel', T.vis.disponivel];
     det = `<div class="vs-det" style="--rr:${RARITY[sel.r].col};--vb:${corBrilho(sel)}"><span class="vs-palco${uso ? ' em-uso' : ''}">${previa(sel, true)}</span>`
       + `<b class="vs-det-nome">${nomeVisual(sel)}</b><small class="vs-rar">${RARITY[sel.r].n} · ${T.vis.tipo[sel.tipo]}</small>${info}`
-      + `<span class="vs-estado ${estado[0]}">${estado[0] === 'disponivel' ? '' : '✓ '}${estado[1]}</span>`
+      // só a situação que o botão não diz: "Comprado" na Loja (o botão mostra Usar agora); no Personalizar tudo já é seu
+      + (loja && estado[0] === 'comprado' ? `<span class="vs-estado comprado">✓ ${estado[1]}</span>` : '')
       + `${botao}${t.msg ? `<p class="vs-msg">${t.msg}</p>` : ''}`
       + (loja ? `<p class="vs-dica">${T.vis.dica}</p>` : '') + '</div>';
   }

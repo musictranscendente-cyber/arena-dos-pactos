@@ -232,7 +232,7 @@ function meusDecksHtml(m: Montagem, decks: (DeckMontado | null)[], ativo: number
         + `<span class="md-bts"><button class="btn rc apaga" data-act="mapagar" data-i="${i}">🗑️ ${T.excluir}</button><button class="btn rc" data-act="mcancelar">${T.vis.nao}</button></span></div>`
       : '';
     return `<div class="md-slot${em ? ' ativo' : ''}" style="--rc:${RACES[a].c};--rc2:${RACES[b].c};--i:${i}">`
-      + `<b class="md-titulo">${T.deckN(i + 1)}${em ? ` <em>${T.emUso}</em>` : ''}</b>`
+      + `<b class="md-titulo">${T.deckN(i + 1)}</b>`
       + `<span class="md-sgs"><i>${sgImg(a)}</i>${a === b ? '' : `<b>+</b><i>${sgImg(b)}</i>`}</span>`
       + `<span class="md-nome">${nomeTxt}</span>`
       + `<small class="md-sub">${a === b ? RACES[a].n : `${RACES[a].n} + ${RACES[b].n}`} · ${T.nCartas(d.cartas.length)}</small>`
