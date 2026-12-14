@@ -2679,7 +2679,8 @@ body.tab-skin.batalha .plat.mine::after,body.tabe-skin.batalha .plat.theirs::aft
 .pv-tab.grande{gap:8px;padding:10px}.pv-tab.grande .pv-plat{grid-template-columns:repeat(3,30px);gap:4px;padding:6px;border-radius:8px}.pv-tab.grande i{height:25px;border-radius:4px}
 .pv-camp{position:relative;display:block;width:96px;height:72px;border-radius:8px;overflow:hidden;
   background:radial-gradient(ellipse at 50% 65%,color-mix(in srgb,var(--avc) 55%,#1a1040),#120b2e 75%)}
-.pv-camp img{position:absolute;left:50%;bottom:2px;height:94%;translate:-50% 0;filter:drop-shadow(0 3px 4px #000a)}
+.pv-camp img,.pv-camp video{position:absolute;left:50%;bottom:2px;height:94%;translate:-50% 0;filter:drop-shadow(0 3px 4px #000a)}
+.pv-camp video{width:auto;max-width:none;object-fit:contain}
 .pv-camp .pv-auto{position:absolute;inset:0;display:grid;place-items:center;font-size:34px}
 .pv-camp.grande{width:170px;height:150px}.pv-camp.grande .pv-auto{font-size:60px}
 .pv-av{display:block;width:58px;height:58px}.pv-av .sgm{width:100%;height:100%}
@@ -4066,3 +4067,8 @@ body:has(> .desafio) #app *,#app:has(> .desafio) .hub *{animation-play-state:pau
 .ov.fim2 .fim2-menu{border:2px solid #9ad0ff !important;background:linear-gradient(180deg,#2a5ab0,#14306a) !important;box-shadow:inset 0 1px 0 #fff4,0 0 12px #3a8aff88 !important}
 /* campeão em vídeo (fundo transparente): mesma altura da figura parada, largura pela proporção do vídeo */
 .df-fig video.camp-anim{width:auto;max-width:none;object-fit:contain;background:transparent;pointer-events:none}
+/* Loja/Personalizar: avatar e campeão ocupam o espaço livre da prévia (mais detalhe; o campeão animado como no VS) */
+.ov.visual .vs-palco:has(.pv-av.grande),.ov.visual .vs-palco:has(.pv-camp.grande){flex:1 1 0;height:auto;min-height:var(--pv-g);display:grid;place-items:center}
+.ov.visual .vs-palco .pv-av.grande{height:min(100%,230px);max-height:100%}
+.ov.visual .vs-palco .pv-camp.grande{height:min(100%,260px);max-height:100%}
+.pv-camp.grande video{left:0;bottom:0;width:100%;height:100%;translate:none;object-fit:contain;object-position:50% 100%}

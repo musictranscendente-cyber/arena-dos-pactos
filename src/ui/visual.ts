@@ -14,6 +14,7 @@ import { moedasHtml } from './colecao';
 import { pacoteDisponivel, PACOTES, precoDe, situacaoPagamento } from '../services/pagamento';
 import { ic, sg as sgImg } from './icones';
 import { campoNomeHtml } from './nome';
+import { campeaoFig } from './menu';
 import type { Perfil } from '../services/perfil';
 import lajeClassica from './img/laje.webp';
 const IMG_GEMAS = Object.fromEntries(Object.entries(import.meta.glob('./img/gemas/*.webp', { eager: true, import: 'default' }) as Record<string, string>)
@@ -105,7 +106,8 @@ function previaTabuleiro(i: ItemVisual, grande = false): string {
 
 function previaCampeao(i: ItemVisual, grande = false): string {
   const c = i.cid ? CARDS[i.cid] : undefined;
-  const fig = c && i.cid ? `<img src="${artUrl(i.cid, c.race, 'parado')}" alt="" draggable="false" loading="lazy">` : '<b class="pv-auto">✨</b>';
+  // na prévia grande: a animação de apresentação, do jeito que aparece no VS; na grade, a figura parada (leve)
+  const fig = c && i.cid ? (grande ? campeaoFig(i.cid) : `<img src="${artUrl(i.cid, c.race, 'parado')}" alt="" draggable="false" loading="lazy">`) : '<b class="pv-auto">✨</b>';
   return `<span class="pv-camp${grande ? ' grande' : ''}" style="--avc:${c ? RACES[c.race].c : '#7a5ad6'}">${fig}</span>`;
 }
 

@@ -789,7 +789,7 @@ function marcarNovasVistas(): void {
 }
 
 /** Janelas com rolagem que não podem voltar para o topo quando a tela é redesenhada (ex.: coletar uma missão). */
-const ROLAGENS = ['.ov.missoes', '.ov.missoes .panel', '.ov.config', '.ov.config .panel'];
+const ROLAGENS = ['.ov.missoes', '.ov.missoes .panel', '.ov.config', '.ov.config .panel', '.ov.visual .vs-grade', '.ov.visual .vs-corpo'];
 
 function render(): void {
   const antes = ROLAGENS.map(s => document.querySelector(s)?.scrollTop ?? 0);
@@ -1073,7 +1073,13 @@ function menuClick(a: string | undefined, t: HTMLElement): boolean {
     case 'loja': case 'personalizar':
       telaVisual = { modo: a === 'loja' ? 'loja' : 'meus', aba: telaVisual.aba, sel: null, confirmar: false, msg: '' }; nomeRascunho = null;
       dialogo = 'visual'; render(); return true;
-    case 'vis-aba': telaVisual = { ...telaVisual, aba: t.dataset.a as TelaVisual['aba'], sel: null, confirmar: false, msg: '' }; render(); return true;
+    case 'vis-aba': {
+      telaVisual = { ...telaVisual, aba: t.dataset.a as TelaVisual['aba'], sel: null, confirmar: false, msg: '' };
+      render();
+      // outra aba: a lista começa do topo (escolher um item mantém a rolagem)
+      document.querySelectorAll('.ov.visual .vs-grade, .ov.visual .vs-corpo').forEach(el => { el.scrollTop = 0; });
+      return true;
+    }
     case 'vis-item': telaVisual = { ...telaVisual, sel: t.dataset.id!, confirmar: false, msg: '' }; tocar('selecionar'); render(); return true;
     case 'gema-comprar': {
       if (telaVisual.comprando) return true;
