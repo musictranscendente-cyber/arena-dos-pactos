@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Transforma o vídeo de apresentação de um campeão (Grok, fundo verde ou magenta) na animação da tela de VS.
 # Uso:  bash ferramentas/campeao_video.sh <video.mp4> <id-da-carta>   (fundo verde ou magenta: a cor é lida do canto do vídeo)
-# Opções: CRF=41 (arquivo menor), BORDA=60 (suaviza o que foi cortado pela borda do vídeo), SIM=0.25 (apaga também fundo que clareou), DESPILL=0 (personagem amarelo/dourado: sem tirar o reflexo verde, para não ficar laranja)
+# Opções: CRF=41 (arquivo menor), BORDA=60 (suaviza o que foi cortado pela borda do vídeo), SIM=0.25 (apaga também fundo que clareou), DESPILL=0 (não neutraliza o verde da borda)
 # Gera: src/ui/img/campeoes/<id>.webm  (vídeo VP9 com fundo transparente, em loop, 480 px de altura, sem som)
 set -euo pipefail
 VIDEO="$1"; ID="$2"
@@ -10,13 +10,14 @@ TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
 # cor do fundo: a do canto do primeiro quadro (o Grok não usa o verde exato)
 ffmpeg -v error -y -i "$VIDEO" -frames:v 1 "$TMP/q.png"
 HEX=$(convert "$TMP/q.png" -crop 8x8+4+4 -resize 1x1\! -format '%[hex:p{0,0}]' info:)
-# despill tira o reflexo verde da borda e dos brilhos; em personagem amarelo/dourado use DESPILL=0 (ele puxa o amarelo para o laranja)
-FILTRO="chromakey=0x${HEX:0:6}:${SIM:-0.15}:0.07"
-# fundo magenta: não tem reflexo verde para tirar (o despill estragaria o verde do personagem)
+FILTRO="chromakey=0x${HEX:0:6}:${SIM:-0.15}:0.07,format=rgba"
+# fundo verde: o verde que vazou para a borda e para os brilhos vira neutro (o verde nunca passa do vermelho/azul);
+# o amarelo e o dourado ficam iguais. Fundo magenta: nada a tirar (o verde do personagem fica).
 R=$((16#${HEX:0:2})); G=$((16#${HEX:2:2}))
-[ "${DESPILL:-1}" = 1 ] && [ "$G" -gt "$R" ] && FILTRO="$FILTRO,despill=type=green"
-# BORDA=N: o que encosta nas bordas do vídeo (asa, cauda cortada) some aos poucos em N px, em vez de ter um corte reto
-[ "${BORDA:-0}" -gt 0 ] && FILTRO="$FILTRO,format=rgba,geq=r='r(X,Y)':g='g(X,Y)':b='b(X,Y)':a='alpha(X,Y)*min(1,min(min(X,W-1-X),Y)/${BORDA})'"
+GV="g(X,Y)"; [ "${DESPILL:-1}" = 1 ] && [ "$G" -gt "$R" ] && GV="min(g(X,Y),max(r(X,Y),b(X,Y)))"
+# BORDA=N: o que encosta nas bordas do vídeo (asa, capa cortada) some aos poucos em N px, em vez de ter um corte reto
+AV="alpha(X,Y)"; [ "${BORDA:-0}" -gt 0 ] && AV="alpha(X,Y)*min(1,min(min(X,W-1-X),Y)/${BORDA})"
+FILTRO="$FILTRO,geq=r='r(X,Y)':g='$GV':b='b(X,Y)':a='$AV'"
 # caixa que cabe o personagem em todos os quadros (ignora a sujeira quase transparente)
 ffmpeg -v error -y -i "$VIDEO" -vf "fps=8,$FILTRO,format=rgba" "$TMP/f%03d.png"
 CAIXA=$(convert "$TMP"/f*.png -channel A -threshold 60% -morphology Open Disk:5 +channel -background none -layers merge -format '%@' info:)
