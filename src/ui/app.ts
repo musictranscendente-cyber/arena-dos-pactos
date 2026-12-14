@@ -1529,17 +1529,15 @@ function buscarRival(): void {
   const espera = 1200 + Math.floor(Math.random() * 1600);
   window.setTimeout(() => {
     if (!busca) return;
-    busca.rival = sortearRival(new Rng(randomSeed()), situacaoRanking().temporada, Date.now(), meu.pontos, nivelMedioDeck(d.cartas));
+    // achou: vai direto para a tela de VS (sem a etapa "Adversário encontrado")
+    const rival = sortearRival(new Rng(randomSeed()), situacaoRanking().temporada, Date.now(), meu.pontos, nivelMedioDeck(d.cartas));
+    busca = null;
+    window.clearInterval(relogioBusca);
+    if (M) return;
     tocar('rodada');
-    render();
-    window.setTimeout(() => {
-      const rival = busca?.rival;
-      busca = null;
-      if (!rival || M) return;
-      dialogo = null;
-      void tryLandscape();
-      mostrarDesafio({ modo: 'ranqueada', deck: d, rival }, true);
-    }, 1700);
+    dialogo = null;
+    void tryLandscape();
+    mostrarDesafio({ modo: 'ranqueada', deck: d, rival }, true);
   }, espera);
 }
 
