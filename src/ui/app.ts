@@ -793,8 +793,11 @@ const ROLAGENS = ['.ov.missoes', '.ov.missoes .panel', '.ov.config', '.ov.config
 
 function render(): void {
   const antes = ROLAGENS.map(s => document.querySelector(s)?.scrollTop ?? 0);
+  // vídeo do campeão no VS: um redesenho cria o elemento de novo; ele continua do ponto onde estava
+  const videos = new Map([...document.querySelectorAll<HTMLVideoElement>('video.camp-anim')].map(v => [v.getAttribute('src'), v.currentTime]));
   desenhar();
   ROLAGENS.forEach((s, i) => { const el = document.querySelector(s); if (el && antes[i]) el.scrollTop = antes[i]; });
+  document.querySelectorAll<HTMLVideoElement>('video.camp-anim').forEach(v => { const t = videos.get(v.getAttribute('src')); if (t) v.currentTime = t; });
 }
 
 function desenhar(): void {

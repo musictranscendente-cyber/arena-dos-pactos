@@ -8,7 +8,7 @@ import { LIGAS, ligaDe, type Classificacao, type Linha, type Rival } from '../me
 import type { PremioTemporada, SituacaoRanking } from '../services/ranking';
 import { figuraJogador } from './desafio';
 import { sg as sgImg } from './icones';
-import { criatura, nomeDeckMontado } from './menu';
+import { campeaoFig, nomeDeckMontado } from './menu';
 import { avatarHtml, campeaoCid } from './visual';
 
 const num = (n: number) => n.toLocaleString(LOCALE);
@@ -101,11 +101,11 @@ export function vsRankHtml(deck: DeckMontado, rival: Rival, meus: number, tempo:
   return `<div class="desafio t-rank vs2${saindo ? ' sai' : ''}" data-act="desafio-ir" style="--rc:${RACES[rival.signo].c};--rj:${RACES[a].c};--tempo:${tempo}ms" role="dialog" aria-label="${T.rank.achou}">`
     + '<div class="vs2-fundo" aria-hidden="true"></div><div class="df-raios"></div><div class="vs2-chao" aria-hidden="true"></div>'
     + `<div class="df-topo"><span class="vs2-logo" role="img" aria-label="Cosmic Citadel"></span><small class="vs2-modo"><span aria-hidden="true">🏆</span>${T.rank.titulo}</small><b>${T.rank.achou}</b></div>`
-    + `<div class="df-lado df-voce"><div class="df-fig">${fj ? criatura(fj, 'df-img') : ''}</div>`
+    + `<div class="df-lado df-voce"><div class="df-fig">${fj ? campeaoFig(fj, 'df-img') : ''}</div>`
     + `<span class="df-sg">${sg(a)}${b !== a ? sg(b) : ''}</span><b class="vs2-nome">${esc(nome || T.voce)}</b>`
     + `<small class="vs2-info"><span>${LIGAS[lm].i} ${num(meus)} ${T.rank.pontos}</span><span>${nomeDeckMontado(deck)}</span></small></div>`
     + `<div class="df-vs"><span class="vs2-feixe" aria-hidden="true"></span><span class="vs2-roda" aria-hidden="true">${roda}</span><span class="vs2-orbe">VS</span></div>`
-    + `<div class="df-lado df-rival"><div class="df-fig">${fr ? criatura(fr, 'df-img', true) : sgImg(rival.signo, 'df-emoji')}</div>`
+    + `<div class="df-lado df-rival"><div class="df-fig">${fr ? campeaoFig(fr, 'df-img', true) : sgImg(rival.signo, 'df-emoji')}</div>`
     + `<span class="df-sg">${sg(rival.signo)}${rival.signo2 !== rival.signo ? sg(rival.signo2) : ''}</span><b class="vs2-nome">${esc(rival.nome)}</b>`
     + `<small class="vs2-info"><span>${LIGAS[li].i} ${T.rank.liga(nomeLiga(li))}</span><span>${num(rival.pontos)} ${T.rank.pontos}</span></small></div>`
     + `<div class="df-dica"><i aria-hidden="true">◆◆</i>${T.toqueParaLutar}<i aria-hidden="true">◆◆</i></div><div class="df-barra"><i></i></div></div>`;

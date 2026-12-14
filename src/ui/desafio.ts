@@ -8,7 +8,7 @@ import { T } from '../data/textos';
 import type { DeckMontado } from '../engine';
 import { fase, FASES, nivelMedioDeck } from '../meta/campanha';
 import { ic, sg as sgImg } from './icones';
-import { criatura, nomeDeckMontado } from './menu';
+import { campeaoFig, nomeDeckMontado } from './menu';
 import { campeaoCid } from './visual';
 
 /** Quanto tempo a tela fica antes de entrar sozinha na arena (ms). */
@@ -40,10 +40,10 @@ export function desafioHtml(signo: Signo, n: number, deck: DeckMontado, saindo =
   return `<div class="desafio t-${f.tipo}${saindo ? ' sai' : ''}" data-act="desafio-ir" style="--rc:${r.c};--tempo:${TEMPO_DESAFIO}ms" role="dialog" aria-label="${titulo}">`
     + '<div class="df-raios"></div><div class="df-faixa"></div>'
     + `<div class="df-topo"><small>${sgImg(signo)} ${T.mundo(r.n)} · ${T.faseN(n)}/${FASES}</small><b>${titulo}</b></div>`
-    + `<div class="df-lado df-voce"><div class="df-fig">${fj ? criatura(fj, 'df-img') : ''}</div>`
+    + `<div class="df-lado df-voce"><div class="df-fig">${fj ? campeaoFig(fj, 'df-img') : ''}</div>`
     + `<span class="df-sg">${sg(a)}${b !== a ? sg(b) : ''}</span><b>${T.voce}</b><small>${nomeDeckMontado(deck)}</small></div>`
     + '<div class="df-vs">VS</div>'
-    + `<div class="df-lado df-rival"><div class="df-fig">${criatura(fr, 'df-img', true) || (CARDS[fr]?.e ? `<span class="df-emoji">${CARDS[fr].e}</span>` : sgImg(signo, 'df-emoji'))}</div>`
+    + `<div class="df-lado df-rival"><div class="df-fig">${campeaoFig(fr, 'df-img', true) || (CARDS[fr]?.e ? `<span class="df-emoji">${CARDS[fr].e}</span>` : sgImg(signo, 'df-emoji'))}</div>`
     + `<span class="df-sg">${sg(signo)}</span><b>${rival}</b>`
     + `<small><span>🧠 ${T.nivelNome[f.nivelIA]}</span> <span>${ic('carta')} ${T.nv}${f.nivelCartas}</span> <span>❤️ ${f.vidaRival}</span></small></div>`
     + `<div class="df-dica">${T.toqueParaLutar}</div><div class="df-barra"><i></i></div></div>`;

@@ -38,6 +38,20 @@ import { copiasNoNivel, copiasParaDeck, niveisQueTem, type Progresso } from '../
  */
 const fase = (periodo: number, extra = 0): string => `-${((Date.now() / 1000 + extra) % periodo).toFixed(2)}s`;
 
+/** Animações de apresentação dos campeões na tela de VS (img/campeoes/<id-da-carta>.webm: vídeo com fundo transparente). */
+const APRESENTACAO = Object.fromEntries(Object.entries(import.meta.glob('./img/campeoes/*.webm', { eager: true, import: 'default', query: '?url' }) as Record<string, string>)
+  .map(([k, v]) => [k.replace(/^.*\/|\.webm$/g, ''), v]));
+/** O Safari não mostra o fundo transparente desse vídeo: lá o campeão fica parado. */
+const SEM_VIDEO_TRANSPARENTE = typeof navigator !== 'undefined' && /^((?!chrome|android|crios|fxios).)*safari/i.test(navigator.userAgent);
+/** Figura do campeão no VS: a animação de apresentação, se a carta tiver; senão, a criatura parada. */
+export function campeaoFig(cid: string, cls = '', vira = false): string {
+  const a = APRESENTACAO[cid];
+  if (a && CARDS[cid] && !SEM_VIDEO_TRANSPARENTE) {
+    return `<video class="ilha-fig camp-anim ${cls}${vira ? ' vira' : ''}" src="${a}" autoplay muted loop playsinline disablepictureinpicture preload="auto" aria-hidden="true"></video>`;
+  }
+  return criatura(cid, cls, vira);
+}
+
 export function criatura(cid: string, cls = '', vira = false): string {
   const c = CARDS[cid];
   if (!c || !ARTE[cid]) return '';
