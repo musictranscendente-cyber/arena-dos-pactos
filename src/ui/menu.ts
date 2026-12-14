@@ -47,7 +47,8 @@ const SEM_VIDEO_TRANSPARENTE = typeof navigator !== 'undefined' && /^((?!chrome|
 export function campeaoFig(cid: string, cls = '', vira = false): string {
   const a = APRESENTACAO[cid];
   if (a && CARDS[cid] && !SEM_VIDEO_TRANSPARENTE) {
-    return `<video class="ilha-fig camp-anim ${cls}${vira ? ' vira' : ''}" src="${a}" autoplay muted loop playsinline disablepictureinpicture preload="auto" aria-hidden="true"></video>`;
+    // poster: a figura parada aparece na hora, enquanto o vídeo carrega (sem espaço vazio piscando)
+    return `<video class="ilha-fig camp-anim ${cls}${vira ? ' vira' : ''}" src="${a}" poster="${artUrl(cid, CARDS[cid].race, 'parado')}" autoplay muted loop playsinline disablepictureinpicture preload="auto" aria-hidden="true"></video>`;
   }
   return criatura(cid, cls, vira);
 }

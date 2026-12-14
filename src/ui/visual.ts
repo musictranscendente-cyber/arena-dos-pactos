@@ -42,7 +42,7 @@ export function avatarHtml(id: string | undefined, signo: Signo, cls = ''): stri
     return `<span class="av av-cri ${cls}" style="--avc:${RACES[c.race].c}"><img src="${artUrl(i.cid, c.race, 'parado')}" alt="" draggable="false" loading="lazy"></span>`;
   }
   const arte = i ? RETRATOS[i.id] : undefined;
-  if (arte) return `<span class="av av-ret ${cls}"><img src="${arte}" alt="" draggable="false" loading="lazy"></span>`;
+  if (arte) return `<span class="av av-ret ${cls}"><img src="${arte}" alt="" draggable="false"></span>`;
   return sgImg(i?.signo ?? signo, cls);
 }
 /** Arte própria dos Retratos Celestiais (img/avatares/<id>.webp). */
@@ -92,6 +92,19 @@ export function campeaoCid(id: string): string | null {
 
 /* ---------- prévias ---------- */
 
+let visuaisCarregados = false;
+/** Ao abrir a Loja/Personalizar: já carrega as figuras de todas as abas (trocar de aba não pisca com imagens chegando). */
+export function precarregarVisuais(): void {
+  if (visuaisCarregados) return;
+  visuaisCarregados = true;
+  const urls = [
+    ...CAMPEOES.flatMap(i => (i.cid && CARDS[i.cid] ? [artUrl(i.cid, CARDS[i.cid].race, 'parado')] : [])),
+    ...AVATARES.flatMap(i => (RETRATOS[i.id] ? [RETRATOS[i.id]] : [])),
+    ...TABULEIROS.flatMap(i => { const c = casaTabuleiro(i.id); return c ? [c] : []; }),
+  ];
+  for (const u of urls) { const im = new Image(); im.src = u; void im.decode().catch(() => {}); }
+}
+
 function previaTabuleiro(i: ItemVisual, grande = false): string {
   // a arte da casa (o clássico usa o mármore): na grade, uma casa grande; na prévia, um lado inteiro 3×3 com a arte visível
   const casa = i.tab ? casaTabuleiro(i.id) : lajeClassica;
@@ -107,7 +120,7 @@ function previaTabuleiro(i: ItemVisual, grande = false): string {
 function previaCampeao(i: ItemVisual, grande = false): string {
   const c = i.cid ? CARDS[i.cid] : undefined;
   // na prévia grande: a animação de apresentação, do jeito que aparece no VS; na grade, a figura parada (leve)
-  const fig = c && i.cid ? (grande ? campeaoFig(i.cid) : `<img src="${artUrl(i.cid, c.race, 'parado')}" alt="" draggable="false" loading="lazy">`) : '<b class="pv-auto">✨</b>';
+  const fig = c && i.cid ? (grande ? campeaoFig(i.cid) : `<img src="${artUrl(i.cid, c.race, 'parado')}" alt="" draggable="false">`) : '<b class="pv-auto">✨</b>';
   return `<span class="pv-camp${grande ? ' grande' : ''}" style="--avc:${c ? RACES[c.race].c : '#7a5ad6'}">${fig}</span>`;
 }
 

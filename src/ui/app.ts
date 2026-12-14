@@ -45,7 +45,7 @@ import { colecaoHtml, escolherOpcao, inicialHtml, limparFiltros, moedasHtml, pac
 import { classificacaoAtual, carregarRanking, comecarRanqueada, situacaoRanking, terminarRanqueada } from '../services/ranking';
 import { sortearRival, type Rival } from '../meta/ranking';
 import { buscaHtml, tempoBusca, ligaNome, premioTemporadaHtml, rankingHtml, vsRankHtml, type AcessoRanking } from './ranking';
-import { aplicarTabuleiro, avatarHtml, nomeVisual, visualHtml, type TelaVisual } from './visual';
+import { aplicarTabuleiro, avatarHtml, nomeVisual, precarregarVisuais, visualHtml, type TelaVisual } from './visual';
 import { comprarVisual, ganharMedalhoes, itemVisual, podeComprar, usarVisual } from '../meta/cosmeticos';
 import { comprarPacote, iniciarPagamentos } from '../services/pagamento';
 import { lerConvidado, lerDev, lerNivel, salvarDev, lerTelaCampanha, salvarConvidado, salvarNivel, salvarTelaCampanha } from '../services/preferencias';
@@ -1072,7 +1072,7 @@ function menuClick(a: string | undefined, t: HTMLElement): boolean {
     case 'ranqueada': case 'rk-recarregar': abrirRanking(); return true;
     case 'loja': case 'personalizar':
       telaVisual = { modo: a === 'loja' ? 'loja' : 'meus', aba: telaVisual.aba, sel: null, confirmar: false, msg: '' }; nomeRascunho = null;
-      dialogo = 'visual'; render(); return true;
+      dialogo = 'visual'; precarregarVisuais(); render(); return true;
     case 'vis-aba': {
       telaVisual = { ...telaVisual, aba: t.dataset.a as TelaVisual['aba'], sel: null, confirmar: false, msg: '' };
       render();
