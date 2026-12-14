@@ -42,6 +42,18 @@ describe('visuais', () => {
     expect(temVisual(novoProgresso(), 'av-ret-aries')).toBe(false);
     expect(comprarVisual(rico(), 'av-ret-aries').visual.avatar).toBe('av-ret-aries');
   });
+  it('campeões: 2 por signo (a 25 e o segundo escolhido); quem tinha um dos que saíram recebe de volta', () => {
+    expect(CAMPEOES.filter(i => i.preco)).toHaveLength(24);
+    expect(itemVisual('camp-leao24')).toBeDefined();
+    expect(itemVisual('camp-leao22')).toBeUndefined();
+    expect(itemVisual('camp-touro22')).toBeDefined();
+    expect(itemVisual('camp-touro24')).toBeUndefined();
+    const r = normalizar({ ...novoProgresso(), inicial: 'leao', visual: { tem: ['camp-leao22', 'camp-touro24', 'camp-leao25'], tabuleiro: 'tab-classico', avatar: '', duelo: 'camp-leao22' } });
+    expect(r.poeira).toBe(900);
+    expect(r.gemas).toBe(35);
+    expect(r.visual.tem).toContain('camp-leao25');
+    expect(r.visual.duelo).toBe('camp-auto');
+  });
   it('avatares antigos (arte das cartas) saem e quem comprou recebe a moeda de volta', () => {
     expect(itemVisual('av-leao25')).toBeUndefined();
     expect(AVATARES.filter(i => i.id.startsWith('av-ret-'))).toHaveLength(12);

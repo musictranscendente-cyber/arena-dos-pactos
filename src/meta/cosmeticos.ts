@@ -56,16 +56,20 @@ export const TABULEIROS: readonly ItemVisual[] = [
 ];
 
 /**
- * Campeões do duelo: a criatura que representa você na tela de VS antes da partida (Campanha e Ranqueada).
- * "Automático" (grátis) = a criatura mais forte do seu deck. As outras: lendária e épica de cada signo por Gemas, rara por Poeira.
+ * Campeões do duelo: quem representa você na tela de VS antes da partida (Campanha e Ranqueada), com animação de apresentação.
+ * "Automático" (grátis) = a criatura mais forte do seu deck. Os outros: 2 por signo, a lendária do signo (25) e mais uma.
  */
 export const CAMPEAO_AUTO = 'camp-auto';
+/** O segundo campeão de cada signo (o primeiro é sempre a carta 25). */
+export const SEGUNDO_CAMPEAO: Readonly<Record<Signo, '24' | '22'>> = {
+  aries: '22', touro: '22', gemeos: '24', cancer: '24', leao: '24', virgem: '24',
+  libra: '24', escorpiao: '22', sagitario: '24', capricornio: '22', aquario: '24', peixes: '24',
+};
 export const CAMPEOES: readonly ItemVisual[] = [
   { id: CAMPEAO_AUTO, tipo: 'duelo', n: ['Automático', 'Automatic'], r: 'c', preco: null },
   ...ORDER.flatMap((s): ItemVisual[] => [
     { id: `camp-${s}25`, tipo: 'duelo', n: ['', ''], r: 'l', preco: g(60), cid: `${s}25`, signo: s },
-    { id: `camp-${s}24`, tipo: 'duelo', n: ['', ''], r: 'e', preco: g(35), cid: `${s}24`, signo: s },
-    { id: `camp-${s}22`, tipo: 'duelo', n: ['', ''], r: 'r', preco: p(900), cid: `${s}22`, signo: s },
+    { id: `camp-${s}${SEGUNDO_CAMPEAO[s]}`, tipo: 'duelo', n: ['', ''], r: 'e', preco: g(35), cid: `${s}${SEGUNDO_CAMPEAO[s]}`, signo: s },
   ]),
 ];
 
@@ -75,6 +79,11 @@ const DUELOS_ANTIGOS: Record<string, { m: Moeda; v: number }> = {
 };
 /** Avatares da primeira versão (a arte das cartas), trocados pelos Retratos Celestiais: quem comprou recebe a moeda de volta. */
 for (const sg of ORDER) Object.assign(DUELOS_ANTIGOS, { [`av-${sg}25`]: g(40), [`av-${sg}24`]: g(25), [`av-${sg}23`]: p(700) });
+/** Campeões que saíram da Loja (ficaram 2 por signo): o 24 custava 35 Gemas e o 22, 900 de Poeira. */
+for (const sg of ORDER) {
+  if (SEGUNDO_CAMPEAO[sg] === '22') DUELOS_ANTIGOS[`camp-${sg}24`] = g(35);
+  else DUELOS_ANTIGOS[`camp-${sg}22`] = p(900);
+}
 /** Moedas a devolver pelos cenários e avatares antigos que estão no salvo. */
 export function reembolsoAntigo(raw: unknown): { poeira: number; gemas: number } {
   const r = { poeira: 0, gemas: 0 };
