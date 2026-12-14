@@ -9,8 +9,8 @@ export function lerProgresso(): Progresso {
     const raw = localStorage.getItem(CHAVE);
     if (!raw) return novoProgresso();
     const p = normalizar(JSON.parse(raw));
-    // o salvo tinha cenários de duelo antigos (devolvidos em normalizar): grava já, para não devolver de novo
-    if (/"duelo-(supernova|nebulosa|aurora|eclipse|lua-sangue|abismo)"/.test(raw)) salvarProgresso(p);
+    // o salvo tinha cenários de duelo ou avatares antigos (devolvidos em normalizar): grava já, para não devolver de novo
+    if (/"duelo-(supernova|nebulosa|aurora|eclipse|lua-sangue|abismo)"|"av-[a-z]+2[345]"/.test(raw)) salvarProgresso(p);
     return p;
   } catch {
     return novoProgresso();

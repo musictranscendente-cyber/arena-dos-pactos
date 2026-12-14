@@ -73,7 +73,9 @@ export const CAMPEOES: readonly ItemVisual[] = [
 const DUELOS_ANTIGOS: Record<string, { m: Moeda; v: number }> = {
   'duelo-supernova': p(1500), 'duelo-nebulosa': p(1500), 'duelo-aurora': g(80), 'duelo-eclipse': g(80), 'duelo-lua-sangue': g(100), 'duelo-abismo': g(100),
 };
-/** Moedas a devolver pelos cenários antigos que estão no salvo. */
+/** Avatares da primeira versão (a arte das cartas), trocados pelos Retratos Celestiais: quem comprou recebe a moeda de volta. */
+for (const sg of ORDER) Object.assign(DUELOS_ANTIGOS, { [`av-${sg}25`]: g(40), [`av-${sg}24`]: g(25), [`av-${sg}23`]: p(700) });
+/** Moedas a devolver pelos cenários e avatares antigos que estão no salvo. */
 export function reembolsoAntigo(raw: unknown): { poeira: number; gemas: number } {
   const r = { poeira: 0, gemas: 0 };
   const tem = (raw as { tem?: unknown } | null)?.tem;
@@ -82,20 +84,15 @@ export function reembolsoAntigo(raw: unknown): { poeira: number; gemas: number }
 }
 
 /**
- * Avatares: criaturas (lendária e épica por Gemas, rara por Poeira) e, no fim, o medalhão de cada signo.
+ * Avatares: o Retrato Celestial de cada signo (arte própria, por Gemas) e, no fim, o medalhão de cada signo.
  * Medalhão: grátis só o dos signos que você já joga (o do começo e os dos seus decks); os outros, por Poeira.
  */
 export const PRECO_MEDALHAO = 300;
-/** Retratos Celestiais (avatar com arte própria, não a da carta): os signos que já têm arte em ui/img/avatares/av-ret-<signo>.webp. */
-export const RETRATOS_PRONTOS: readonly Signo[] = ['aries', 'touro', 'gemeos', 'cancer', 'leao', 'virgem', 'libra', 'escorpiao', 'capricornio', 'aquario', 'peixes'];
+/** Retratos Celestiais (avatar com arte própria, não a da carta): arte em ui/img/avatares/av-ret-<signo>.webp. */
+export const RETRATOS_PRONTOS: readonly Signo[] = ORDER;
 export const PRECO_RETRATO = 40;
 export const AVATARES: readonly ItemVisual[] = [
   ...RETRATOS_PRONTOS.map((s): ItemVisual => ({ id: `av-ret-${s}`, tipo: 'avatar', n: ['Retrato Celestial', 'Celestial Portrait'], r: 'l', preco: g(PRECO_RETRATO), signo: s })),
-  ...ORDER.flatMap((s): ItemVisual[] => [
-    { id: `av-${s}25`, tipo: 'avatar', n: ['', ''], r: 'l', preco: g(40), cid: `${s}25`, signo: s },
-    { id: `av-${s}24`, tipo: 'avatar', n: ['', ''], r: 'e', preco: g(25), cid: `${s}24`, signo: s },
-    { id: `av-${s}23`, tipo: 'avatar', n: ['', ''], r: 'r', preco: p(700), cid: `${s}23`, signo: s },
-  ]),
   ...ORDER.map((s): ItemVisual => ({ id: `av-sg-${s}`, tipo: 'avatar', n: ['Medalhão', 'Medallion'], r: 'c', preco: p(PRECO_MEDALHAO), signo: s })),
 ];
 
@@ -162,14 +159,13 @@ export function usarVisual(p0: Progresso, id: string): Progresso {
   return { ...p0, visual: { ...p0.visual, [i.tipo]: id } };
 }
 
-/** Avatar de um jogador da arena (bot): uns usam o medalhão, outros uma criatura (sempre o mesmo para o mesmo bot). */
 /** Tabuleiro de um jogador da arena (bot): quase metade usa o clássico; os outros, um dos que estão à venda. */
 export function tabuleiroDoBot(sorte: number): string {
   const pagos = TABULEIROS.filter(t => t.preco);
   return sorte < 0.45 ? 'tab-classico' : pagos[Math.floor(((sorte - 0.45) / 0.55) * pagos.length) % pagos.length].id;
 }
 
+/** Avatar de um jogador da arena (bot): uns usam o medalhão, outros o Retrato Celestial do signo (sempre o mesmo para o mesmo bot). */
 export function avatarDoBot(signo: Signo, sorte: number): string {
-  if (sorte < 0.45) return `av-sg-${signo}`;
-  return `av-${signo}${sorte < 0.7 ? '23' : sorte < 0.88 ? '24' : '25'}`;
+  return sorte < 0.6 ? `av-sg-${signo}` : `av-ret-${signo}`;
 }

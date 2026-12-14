@@ -42,15 +42,24 @@ describe('visuais', () => {
     expect(temVisual(novoProgresso(), 'av-ret-aries')).toBe(false);
     expect(comprarVisual(rico(), 'av-ret-aries').visual.avatar).toBe('av-ret-aries');
   });
+  it('avatares antigos (arte das cartas) saem e quem comprou recebe a moeda de volta', () => {
+    expect(itemVisual('av-leao25')).toBeUndefined();
+    expect(AVATARES.filter(i => i.id.startsWith('av-ret-'))).toHaveLength(12);
+    const r = normalizar({ ...novoProgresso(), inicial: 'leao', gemas: 5, visual: { tem: ['av-leao25', 'av-leao24', 'av-aries23'], tabuleiro: 'tab-classico', avatar: 'av-leao25', duelo: 'camp-auto' } });
+    expect(r.gemas).toBe(5 + 40 + 25);
+    expect(r.poeira).toBe(700);
+    expect(r.visual.avatar).toBe('');
+    expect(r.visual.tem.some(id => /^av-[a-z]+2/.test(id))).toBe(false);
+  });
   it('comprar desconta a moeda certa e já passa a usar', () => {
     const p = comprarVisual(rico(), 'tab-gelo');
     expect(p.gemas).toBe(500 - itemVisual('tab-gelo')!.preco!.v);
     expect(p.poeira).toBe(5000);
     expect(p.visual.tem).toContain('tab-gelo');
     expect(p.visual.tabuleiro).toBe('tab-gelo');
-    const q = comprarVisual(p, 'av-leao23');
-    expect(q.poeira).toBe(5000 - 700);
-    expect(q.visual.avatar).toBe('av-leao23');
+    const q = comprarVisual(p, 'av-sg-leao');
+    expect(q.poeira).toBe(5000 - 300);
+    expect(q.visual.avatar).toBe('av-sg-leao');
   });
   it('sem moeda ou já tendo: não compra', () => {
     const pobre = novoProgresso();
@@ -70,7 +79,7 @@ describe('visuais', () => {
     expect(usarVisual(q, 'tab-gelo').visual.tabuleiro).toBe('tab-gelo');
   });
   it('salvo mexido: itens inexistentes ou não comprados não ficam em uso', () => {
-    const v = normalizarVisual({ tem: ['tab-gelo', 'lixo', 'tab-classico'], tabuleiro: 'tab-fogo', avatar: 'av-leao25', duelo: 'duelo-classico' });
+    const v = normalizarVisual({ tem: ['tab-gelo', 'lixo', 'tab-classico'], tabuleiro: 'tab-fogo', avatar: 'av-ret-leao', duelo: 'duelo-classico' });
     expect(v.duelo).toBe('camp-auto');
     expect(v.tem).toEqual(['tab-gelo']);
     expect(v.tabuleiro).toBe('tab-classico');
