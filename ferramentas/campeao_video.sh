@@ -20,8 +20,11 @@ AV="alpha(X,Y)"; [ "${BORDA:-0}" -gt 0 ] && AV="alpha(X,Y)*min(1,min(min(X,W-1-X
 FILTRO="$FILTRO,geq=r='r(X,Y)':g='$GV':b='b(X,Y)':a='$AV'"
 # caixa que cabe o personagem em todos os quadros (ignora a sujeira quase transparente)
 ffmpeg -v error -y -i "$VIDEO" -vf "fps=8,$FILTRO,format=rgba" "$TMP/f%03d.png"
-CAIXA=$(convert "$TMP"/f*.png -channel A -threshold 60% -morphology Open Disk:5 +channel -background none -layers merge -format '%@' info:)
+CAIXA=$(convert "$TMP"/f*.png -channel A -threshold 12% -morphology Open Disk:5 +channel -background none -layers merge -format '%@' info:)
 read -r W H X Y <<<"$(echo "$CAIXA" | sed -E 's/([0-9]+)x([0-9]+)\+([0-9]+)\+([0-9]+)/\1 \2 \3 \4/')"
+# folga de 24 px em volta (o brilho fraco da aura não fica cortado reto)
+read -r VW VH <<<"$(identify -format '%w %h' "$TMP/q.png")"
+P=24; X=$((X>P?X-P:0)); Y=$((Y>P?Y-P:0)); W=$((W+2*P)); H=$((H+2*P)); [ $((X+W)) -gt $VW ] && W=$((VW-X)); [ $((Y+H)) -gt $VH ] && H=$((VH-Y))
 # com BORDA, o brilho fraco que passa da caixa não pode ser cortado reto: aumenta a caixa até a borda do vídeo
 if [ "${BORDA:-0}" -gt 0 ]; then
   read -r VW VH <<<"$(identify -format '%w %h' "$TMP/q.png")"
