@@ -485,8 +485,8 @@ export const T_DE: TextosPT = {
   deckEmUso: (d: string) => `${d} wird jetzt im Schnellen Spiel verwendet`,
   vis: {
     titulo: 'Shop',
-    abas: { tabuleiro: 'Spielbretter', avatar: 'Avatare', duelo: 'Champion', final: 'Effekte' } as Record<string, string>,
-    tipo: { tabuleiro: 'Spielbrett', avatar: 'Avatar', duelo: 'Duell-Champion', final: 'Siegeseffekt' } as Record<string, string>,
+    abas: { tabuleiro: 'Spielbretter', avatar: 'Avatare', duelo: 'Champion', final: 'Finisher' } as Record<string, string>,
+    tipo: { tabuleiro: 'Spielbrett', avatar: 'Avatar', duelo: 'Duell-Champion', final: 'Finisher' } as Record<string, string>,
     medalhao: 'Medaillon',
     retrato: 'Himmelsporträt',
     gratis: 'Gratis',

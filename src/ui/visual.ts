@@ -201,7 +201,6 @@ export function visualHtml(p: Progresso, t: TelaVisual, signo: Signo, perfil: Pe
     let botao: string;
     if (uso) botao = `<button class="btn go vs-usando" disabled>✓ ${T.vis.usando}</button>`;
     else if (tem) botao = `<button class="btn go" data-act="vis-usar" data-id="${sel.id}">${loja ? T.vis.usarAgora : T.vis.usar}</button>`;
-    else if (t.confirmar) botao = `<p class="vs-conf">${T.vis.confirmar(nomeVisual(sel))}</p>${saldoHtml(p, sel)}<div class="vs-bts"><button class="btn go" data-act="vis-comprar-ok" data-id="${sel.id}">${T.vis.sim} · ${precoHtml(sel)}</button><button class="btn rc" data-act="vis-comprar-nao">${T.vis.nao}</button></div>`;
     else botao = `<button class="btn go${falta ? ' sem' : ''}" data-act="vis-comprar" data-id="${sel.id}">${T.vis.comprar} · ${precoHtml(sel)}</button>`;
     // campeão: o signo da criatura (dado real da carta)
     const info = sel.cid && CARDS[sel.cid] ? `<small class="vs-info">${sgImg(CARDS[sel.cid].race)} ${RACES[CARDS[sel.cid].race].n}</small>` : '';
@@ -216,7 +215,13 @@ export function visualHtml(p: Progresso, t: TelaVisual, signo: Signo, perfil: Pe
   // personalizar: nome de invocador no alto (o mesmo campo das Configurações)
   const campoNome = loja ? '' : `<div class="vs-nome-campo"><label for="cfg-nome">${T.cfgNome}</label><span class="vs-nome-in">${campoNomeHtml(perfil, rascunho)}</span></div>`;
   const vazio = `<p class="vs-vazio">${loja ? T.vis.tudoComprado : T.vis.nadaAinda}</p>`;
-  return molduraHtml(p, t, campoNome + `<div class="vs-corpo">${det || '<div class="vs-det"></div>'}<div class="vs-grade">${itens || vazio}</div></div>`, loja);
+  // confirmar a compra: numa janela por cima (a prévia não cresce nem precisa rolar)
+  const modal = sel && t.confirmar && !temVisual(p, sel.id)
+    ? `<div class="vs-modal" role="dialog" aria-modal="true" aria-label="${T.vis.confirmar(nomeVisual(sel))}"><div class="vs-modal-caixa" style="--rr:${RARITY[sel.r].col};--vb:${corBrilho(sel)}">`
+      + `<span class="vs-modal-prev">${previa(sel)}</span><p class="vs-conf">${T.vis.confirmar(nomeVisual(sel))}</p>${saldoHtml(p, sel)}`
+      + `<div class="vs-bts"><button class="btn go" data-act="vis-comprar-ok" data-id="${sel.id}">${T.vis.sim} · ${precoHtml(sel)}</button><button class="btn rc" data-act="vis-comprar-nao">${T.vis.nao}</button></div></div></div>`
+    : '';
+  return molduraHtml(p, t, campoNome + `<div class="vs-corpo">${det || '<div class="vs-det"></div>'}<div class="vs-grade">${itens || vazio}</div></div>` + modal, loja);
 }
 
 /** Título, moedas, abas e atalho (Loja ⇄ Personalizar) em volta do conteúdo. */

@@ -4098,3 +4098,16 @@ body:has(> .desafio) #app *,#app:has(> .desafio) .hub *{animation-play-state:pau
 .board.desabado.com-fx.desaba-p .cell.mine .unit,.board.desabado.com-fx.desaba-e .cell.theirs .unit{animation:none;opacity:0}
 .board.desabado.com-fx .cell::after{animation:none;opacity:0}
 @media (prefers-reduced-motion:reduce){.board.com-fx .cell::after{display:none}}
+/* confirmar compra (Loja): janela por cima de tudo */
+.vs-modal{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:#05021099;padding:12px;animation:vs-modal-in .18s ease-out}
+@keyframes vs-modal-in{from{opacity:0}to{opacity:1}}
+.vs-modal-caixa{width:min(360px,92vw);max-height:92%;overflow:auto;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:16px 16px 14px;border-radius:18px;
+  background:radial-gradient(90% 70% at 50% 25%,color-mix(in srgb,var(--vb,var(--rr)) 45%,#3a1a7a),#140a30 80%) padding-box,linear-gradient(180deg,#ffe9a0,#c8902a) border-box;border:2px solid transparent;
+  box-shadow:0 10px 40px #000c,0 0 24px color-mix(in srgb,var(--vb,var(--rr)) 50%,transparent);animation:vs-modal-caixa .22s cubic-bezier(.2,1.4,.4,1)}
+@keyframes vs-modal-caixa{from{transform:scale(.85)}to{transform:none}}
+.vs-modal-prev{display:grid;place-items:center;height:96px}
+.vs-modal-prev>*{max-height:96px}
+.vs-modal .vs-conf{margin:0;font-size:17px;color:#fff}
+.vs-modal .vs-bts{display:flex;gap:8px;width:100%}.vs-modal .vs-bts .btn{flex:1;min-height:44px}
+@media (max-height:420px){.vs-modal-prev{height:64px}.vs-modal-prev>*{max-height:64px}.vs-modal-caixa{gap:5px;padding:10px 12px}}
+.vs-modal .vs-bts .btn{white-space:nowrap;font-size:15px;padding-inline:10px}.vs-modal .vs-bts .btn.go{flex:1.4}

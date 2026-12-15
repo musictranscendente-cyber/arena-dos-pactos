@@ -483,8 +483,8 @@ export const T_TR: TextosPT = {
   deckEmUso: (d: string) => `${d} artık Hızlı Maç’ta kullanılıyor`,
   vis: {
     titulo: 'Mağaza',
-    abas: { tabuleiro: 'Tahtalar', avatar: 'Avatarlar', duelo: 'Şampiyon', final: 'Efektler' } as Record<string, string>,
-    tipo: { tabuleiro: 'Tahta', avatar: 'Avatar', duelo: 'Düello şampiyonu', final: 'Zafer efekti' } as Record<string, string>,
+    abas: { tabuleiro: 'Tahtalar', avatar: 'Avatarlar', duelo: 'Şampiyon', final: 'Bitirişler' } as Record<string, string>,
+    tipo: { tabuleiro: 'Tahta', avatar: 'Avatar', duelo: 'Düello şampiyonu', final: 'Bitiriş' } as Record<string, string>,
     medalhao: 'Madalyon',
     retrato: 'Göksel Portre',
     gratis: 'Ücretsiz',

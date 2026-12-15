@@ -485,8 +485,8 @@ export const T_EN: TextosPT = {
   deckEmUso: (d: string) => `${d} is now used in Quick Match`,
   vis: {
     titulo: 'Shop',
-    abas: { tabuleiro: 'Boards', avatar: 'Avatars', duelo: 'Champion', final: 'Effects' } as Record<string, string>,
-    tipo: { tabuleiro: 'Board', avatar: 'Avatar', duelo: 'Duel champion', final: 'Victory effect' } as Record<string, string>,
+    abas: { tabuleiro: 'Boards', avatar: 'Avatars', duelo: 'Champion', final: 'Finishers' } as Record<string, string>,
+    tipo: { tabuleiro: 'Board', avatar: 'Avatar', duelo: 'Duel champion', final: 'Finisher' } as Record<string, string>,
     medalhao: 'Medallion',
     retrato: 'Celestial Portrait',
     gratis: 'Free',
