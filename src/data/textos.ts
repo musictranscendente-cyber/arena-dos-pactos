@@ -492,8 +492,8 @@ const T_PT = {
   deckEmUso: (d: string) => `${d} em uso na Partida Rápida`,
   vis: {
     titulo: 'Loja',
-    abas: { tabuleiro: 'Tabuleiros', avatar: 'Avatares', duelo: 'Campeão', final: 'Finalização' } as Record<string, string>,
-    tipo: { tabuleiro: 'Tabuleiro', avatar: 'Avatar', duelo: 'Campeão do duelo', final: 'Finalização' } as Record<string, string>,
+    abas: { tabuleiro: 'Tabuleiros', avatar: 'Avatares', duelo: 'Campeão', final: 'Finalização', emote: 'Emoticons' } as Record<string, string>,
+    tipo: { tabuleiro: 'Tabuleiro', avatar: 'Avatar', duelo: 'Campeão do duelo', final: 'Finalização', emote: 'Emoticon' } as Record<string, string>,
     medalhao: 'Medalhão',
     retrato: 'Retrato Celestial',
     gratis: 'Grátis',
@@ -528,6 +528,11 @@ const T_PT = {
     usarAgora: 'Usar agora',
     tudoComprado: 'Você já comprou tudo desta aba! ✨',
     nadaAinda: 'Você ainda não tem itens desta aba. Veja na Loja!',
+    tirar: 'Tirar',
+    cheio: (n: number) => `Já tem ${n} escolhidos`,
+    escolhidos: (n: number, max: number) => `Escolhidos: ${n}/${max}`,
+    emotesEmBreve: "Novos emoticons animados chegando em breve!",
+    chat: 'Emoticons',
   },
 
   rank: {

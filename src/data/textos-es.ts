@@ -485,8 +485,8 @@ export const T_ES: TextosPT = {
   deckEmUso: (d: string) => `${d} ahora se usa en la Partida Rápida`,
   vis: {
     titulo: 'Tienda',
-    abas: { tabuleiro: 'Tableros', avatar: 'Avatares', duelo: 'Campeón', final: 'Remates' } as Record<string, string>,
-    tipo: { tabuleiro: 'Tablero', avatar: 'Avatar', duelo: 'Campeón del duelo', final: 'Remate' } as Record<string, string>,
+    abas: { tabuleiro: 'Tableros', avatar: 'Avatares', duelo: 'Campeón', final: 'Remates', emote: 'Emoticonos' } as Record<string, string>,
+    tipo: { tabuleiro: 'Tablero', avatar: 'Avatar', duelo: 'Campeón del duelo', final: 'Remate', emote: 'Emoticono' } as Record<string, string>,
     medalhao: 'Medallón',
     retrato: 'Retrato Celestial',
     gratis: 'Gratis',
@@ -521,6 +521,11 @@ export const T_ES: TextosPT = {
     usarAgora: 'Usar ahora',
     tudoComprado: '¡Ya tienes todo en esta pestaña! ✨',
     nadaAinda: 'Aún no tienes objetos en esta pestaña. ¡Mira la Tienda!',
+    tirar: 'Quitar',
+    cheio: (n: number) => `Ya tienes ${n} elegidos`,
+    escolhidos: (n: number, max: number) => `Elegidos: ${n}/${max}`,
+    emotesEmBreve: "¡Pronto llegan nuevos emoticonos animados!",
+    chat: 'Emoticonos',
   },
 
   rank: {

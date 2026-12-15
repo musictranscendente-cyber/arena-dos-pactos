@@ -492,8 +492,8 @@ export const T_RU: TextosPT = {
   deckEmUso: (d: string) => `${d} теперь используется в Быстром бою`,
   vis: {
     titulo: 'Магазин',
-    abas: { tabuleiro: 'Поля', avatar: 'Аватары', duelo: 'Чемпион', final: 'Добивания' } as Record<string, string>,
-    tipo: { tabuleiro: 'Поле', avatar: 'Аватар', duelo: 'Чемпион дуэли', final: 'Добивание' } as Record<string, string>,
+    abas: { tabuleiro: 'Поля', avatar: 'Аватары', duelo: 'Чемпион', final: 'Добивания', emote: 'Эмоции' } as Record<string, string>,
+    tipo: { tabuleiro: 'Поле', avatar: 'Аватар', duelo: 'Чемпион дуэли', final: 'Добивание', emote: 'Эмоция' } as Record<string, string>,
     medalhao: 'Медальон',
     retrato: 'Небесный портрет',
     gratis: 'Бесплатно',
@@ -528,6 +528,11 @@ export const T_RU: TextosPT = {
     usarAgora: 'Выбрать сейчас',
     tudoComprado: 'У вас уже есть всё в этой вкладке! ✨',
     nadaAinda: 'В этой вкладке у вас пока нет предметов. Загляните в Магазин!',
+    tirar: 'Убрать',
+    cheio: (n: number) => `Уже выбрано ${n}`,
+    escolhidos: (n: number, max: number) => `Выбрано: ${n}/${max}`,
+    emotesEmBreve: "Скоро новые анимированные эмоции!",
+    chat: 'Эмоции',
   },
 
   rank: {

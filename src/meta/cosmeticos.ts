@@ -5,7 +5,7 @@ import { ORDER } from '../data/signos';
 import type { Signo } from '../data/schema';
 import type { Progresso } from './progresso';
 
-export type TipoVisual = 'tabuleiro' | 'avatar' | 'duelo' | 'final';
+export type TipoVisual = 'tabuleiro' | 'avatar' | 'duelo' | 'final' | 'emote';
 export type Moeda = 'poeira' | 'gemas';
 export type RaridadeVisual = 'c' | 'r' | 'e' | 'l';
 
@@ -29,6 +29,8 @@ export interface ItemVisual {
   /** null = grátis. */
   preco: { m: Moeda; v: number } | null;
   tab?: TemaTabuleiro;
+  /** Emoticon básico: o emoji que aparece no balão da arena. */
+  emoji?: string;
   /** Efeito de Vitória: quanto tempo (ms) depois do começo do vídeo ele "acerta" o tabuleiro (aí o lado de quem perdeu desce e racha). */
   atraso?: number;
   /** Avatar ou campeão: criatura (id da carta); avatar sem criatura = medalhão do signo. */
@@ -120,15 +122,30 @@ export const EFEITOS: readonly ItemVisual[] = [
   { id: 'fx-buraco', tipo: 'final', n: ['Buraco Negro', 'Black Hole'], r: 'l', preco: g(150), atraso: 1200 },
 ];
 
-export const VISUAIS: readonly ItemVisual[] = [...TABULEIROS, ...AVATARES, ...CAMPEOES, ...EFEITOS];
+/**
+ * Emoticons da arena (o balão de chat da partida). Todo mundo começa com os 6 básicos; os outros (memes animados com
+ * personagens) são comprados na Loja. O jogador deixa até 6 escolhidos para usar na partida.
+ */
+export const MAX_EMOTES = 6;
+export const EMOTES: readonly ItemVisual[] = [
+  { id: 'em-ola', tipo: 'emote', n: ['Olá!', 'Hi!'], r: 'c', preco: null, emoji: '👋' },
+  { id: 'em-boa', tipo: 'emote', n: ['Boa jogada!', 'Nice play!'], r: 'c', preco: null, emoji: '👍' },
+  { id: 'em-haha', tipo: 'emote', n: ['Haha!', 'Haha!'], r: 'c', preco: null, emoji: '😂' },
+  { id: 'em-uau', tipo: 'emote', n: ['Uau!', 'Wow!'], r: 'c', preco: null, emoji: '😮' },
+  { id: 'em-grr', tipo: 'emote', n: ['Grrr!', 'Grrr!'], r: 'c', preco: null, emoji: '😤' },
+  { id: 'em-gg', tipo: 'emote', n: ['Bom jogo!', 'Good game!'], r: 'c', preco: null, emoji: '🤝' },
+];
+export const EMOTES_BASICOS: readonly string[] = EMOTES.filter(e => !e.preco).map(e => e.id);
+
+export const VISUAIS: readonly ItemVisual[] = [...TABULEIROS, ...AVATARES, ...CAMPEOES, ...EFEITOS, ...EMOTES];
 const POR_ID = new Map(VISUAIS.map(i => [i.id, i]));
 export const itemVisual = (id: string): ItemVisual | undefined => POR_ID.get(id);
 
-export const PADRAO: Record<TipoVisual, string> = { tabuleiro: 'tab-classico', avatar: '', duelo: CAMPEAO_AUTO, final: EFEITO_PADRAO };
+export const PADRAO: Record<Exclude<TipoVisual, 'emote'>, string> = { tabuleiro: 'tab-classico', avatar: '', duelo: CAMPEAO_AUTO, final: EFEITO_PADRAO };
 
 /** O que o jogador tem e está usando. avatar '' = medalhão do signo do deck. */
-export interface EstadoVisual { tem: string[]; tabuleiro: string; avatar: string; duelo: string; final: string }
-export const visualPadrao = (): EstadoVisual => ({ tem: [], ...PADRAO });
+export interface EstadoVisual { tem: string[]; tabuleiro: string; avatar: string; duelo: string; final: string; emotes: string[] }
+export const visualPadrao = (): EstadoVisual => ({ tem: [], ...PADRAO, emotes: [...EMOTES_BASICOS] });
 
 /** Confere o que veio salvo (itens que não existem mais saem). */
 export function normalizarVisual(raw: unknown): EstadoVisual {
@@ -142,6 +159,11 @@ export function normalizarVisual(raw: unknown): EstadoVisual {
   if (ok(r.tabuleiro, 'tabuleiro')) v.tabuleiro = r.tabuleiro!;
   if (ok(r.duelo, 'duelo')) v.duelo = r.duelo!;
   if (ok(r.final, 'final')) v.final = r.final!;
+  // emoticons escolhidos: só os que são seus, sem repetir, até 6 (nenhum válido = os básicos)
+  if (Array.isArray(r.emotes)) {
+    const e = [...new Set(r.emotes.filter(id => ok(id, 'emote')))].slice(0, MAX_EMOTES);
+    if (e.length) v.emotes = e;
+  }
   if (r.avatar === '' || ok(r.avatar, 'avatar')) v.avatar = r.avatar ?? '';
   return v;
 }
@@ -181,6 +203,13 @@ export function ganharMedalhoes(p: Progresso, signos: readonly (Signo | null | u
 export function usarVisual(p0: Progresso, id: string): Progresso {
   const i = POR_ID.get(id);
   if (!i || !temVisual(p0, id)) return p0;
+  // emoticon: entra na lista dos escolhidos (até 6); se já está, sai (fica pelo menos 1)
+  if (i.tipo === 'emote') {
+    const e = p0.visual.emotes;
+    if (e.includes(id)) return e.length > 1 ? { ...p0, visual: { ...p0.visual, emotes: e.filter(x => x !== id) } } : p0;
+    if (e.length >= MAX_EMOTES) return p0;
+    return { ...p0, visual: { ...p0.visual, emotes: [...e, id] } };
+  }
   return { ...p0, visual: { ...p0.visual, [i.tipo]: id } };
 }
 

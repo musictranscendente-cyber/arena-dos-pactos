@@ -4111,3 +4111,33 @@ body:has(> .desafio) #app *,#app:has(> .desafio) .hub *{animation-play-state:pau
 .vs-modal .vs-bts{display:flex;gap:8px;width:100%}.vs-modal .vs-bts .btn{flex:1;min-height:44px}
 @media (max-height:420px){.vs-modal-prev{height:64px}.vs-modal-prev>*{max-height:64px}.vs-modal-caixa{gap:5px;padding:10px 12px}}
 .vs-modal .vs-bts .btn{white-space:nowrap;font-size:15px;padding-inline:10px}.vs-modal .vs-bts .btn.go{flex:1.4}
+
+/* ===== Emoticons: balão de chat na arena ===== */
+.emo{display:inline-grid;place-items:center;line-height:1}
+.emo b{font-size:1em;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;filter:drop-shadow(0 2px 2px #0008)}
+.chatbtn{font-size:15px;line-height:1.2}
+.chatbtn.on{background:linear-gradient(#ffe9a0,#d9a53a);color:#3a2208;border-color:#fff3}
+.chat-painel{position:absolute;top:calc(100% + 4px);left:50%;translate:-50% 0;z-index:70;display:grid;grid-template-columns:repeat(3,auto);gap:6px;padding:8px;border-radius:14px;
+  background:linear-gradient(180deg,#2a1660f2,#140a30f2) padding-box,linear-gradient(180deg,#ffe9a0,#c8902a) border-box;border:2px solid transparent;box-shadow:0 8px 24px #000b;animation:vs-modal-in .15s ease-out}
+.chat-painel::before{content:'';position:absolute;top:-8px;left:50%;translate:-50% 0;border:7px solid transparent;border-bottom-color:#e9c77a;border-top:0}
+.chat-emo{width:48px;height:48px;border-radius:12px;border:1px solid #ffffff2a;background:#ffffff12;cursor:pointer;font-size:28px;display:grid;place-items:center;padding:0}
+.chat-emo:hover,.chat-emo:focus-visible{background:#ffffff30;outline:2px solid #ffd76a;outline-offset:1px}
+.chat-emo:active{scale:.92}
+.emo-balao{position:absolute;top:calc(100% + 8px);z-index:65;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 14px 6px;border-radius:18px;pointer-events:none;
+  background:#fffdf6;color:#2a1660;box-shadow:0 6px 18px #000a,0 0 0 2px #e9c77a;animation:emo-pop .35s cubic-bezier(.2,1.6,.4,1),emo-sai .3s ease-in 2.25s forwards;white-space:nowrap}
+.emo-balao.p{left:6px}.emo-balao.e{right:6px}
+.emo-balao::before{content:'';position:absolute;top:-9px;border:9px solid transparent;border-bottom-color:#fffdf6;border-top:0}
+.emo-balao.p::before{left:26px}.emo-balao.e::before{right:26px}
+.emo-balao .emo{font-size:36px;animation:emo-pula .9s ease-in-out .3s 2}
+.emo-balao small{font-weight:800;font-size:13px}
+@keyframes emo-pop{from{opacity:0;transform:scale(.3) translateY(-10px)}to{opacity:1;transform:none}}
+@keyframes emo-sai{to{opacity:0;transform:scale(.8) translateY(-6px)}}
+@keyframes emo-pula{0%,100%{transform:none}30%{transform:translateY(-6px) rotate(-8deg)}60%{transform:rotate(6deg)}}
+/* Loja/Personalizar */
+.pv-emo{display:grid;place-items:center;width:72px;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 50% 40%,#fffdf6,#e9dcc0);box-shadow:inset 0 0 0 2px #e9c77a,0 3px 8px #0008;font-size:40px}
+.pv-emo.grande{font-size:72px}
+.ov.visual .vs-item .pv-emo{width:auto;height:calc(var(--pv-h) * .8)}
+.ov.visual .vs-palco:has(.pv-emo.grande){flex:1 1 0;height:auto;min-height:var(--pv-g);display:grid;place-items:center}
+.ov.visual .vs-palco .pv-emo.grande{width:auto;height:min(100%,150px);max-height:100%;font-size:min(64px,9vh)}
+.vs-emo-conta{color:#ffe7a3;font-weight:700}
+@media (prefers-reduced-motion:reduce){.emo-balao,.emo-balao .emo{animation:none}}

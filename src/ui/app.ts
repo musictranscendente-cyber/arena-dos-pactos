@@ -45,8 +45,8 @@ import { colecaoHtml, escolherOpcao, inicialHtml, limparFiltros, moedasHtml, pac
 import { classificacaoAtual, carregarRanking, comecarRanqueada, situacaoRanking, terminarRanqueada } from '../services/ranking';
 import { sortearRival, type Rival } from '../meta/ranking';
 import { buscaHtml, tempoBusca, ligaNome, premioTemporadaHtml, rankingHtml, vsRankHtml, type AcessoRanking } from './ranking';
-import { aplicarTabuleiro, avatarHtml, nomeVisual, precarregarVisuais, videoEfeito, visualHtml, type TelaVisual } from './visual';
-import { comprarVisual, efeitoDoBot, ganharMedalhoes, itemVisual, podeComprar, usarVisual } from '../meta/cosmeticos';
+import { aplicarTabuleiro, avatarHtml, emoteHtml, nomeVisual, precarregarVisuais, videoEfeito, visualHtml, type TelaVisual } from './visual';
+import { comprarVisual, efeitoDoBot, EMOTES_BASICOS, ganharMedalhoes, itemVisual, podeComprar, usarVisual } from '../meta/cosmeticos';
 import { comprarPacote, iniciarPagamentos } from '../services/pagamento';
 import { lerConvidado, lerDev, lerNivel, salvarDev, lerTelaCampanha, salvarConvidado, salvarNivel, salvarTelaCampanha } from '../services/preferencias';
 
@@ -84,6 +84,11 @@ interface Match {
   plan: { bi: number; a: Action }[];
   /** Fim de partida: 'caindo' enquanto o lado de quem perdeu desaba; 'pronto' quando aparece o resultado. */
   fim?: 'caindo' | 'pronto';
+  /** Emoticons da partida: o que cada lado mandou por último (some sozinho), painel aberto e quando você mandou o último. */
+  emoP?: string;
+  emoE?: string;
+  chat?: boolean;
+  emoQuando?: number;
   /** Efeito de Vitória (do vencedor) que cai no lado de quem perdeu; sem ele, só o racho. */
   fxFim?: { src: string; lado: 'p' | 'e'; atraso: number };
   /** Efeito de Vitória do rival nesta partida (sorteado no começo, para o vídeo já vir carregado). */
@@ -864,6 +869,9 @@ function desenhar(): void {
     relogio: M.prazo && M.g.phase === 'plan' && !M.busy ? Math.max(0, M.prazo - Date.now()) : undefined,
     fim: M.g.phase !== 'over' || M.busy ? null : M.fim === 'pronto' ? 'fixo' : 'anim',
     fxFim: M.g.phase === 'over' && !M.busy ? M.fxFim : undefined,
+    emoP: balaoEmote(M.emoP), emoE: balaoEmote(M.emoE),
+    chat: M.chat && M.g.phase !== 'over' ? prog.visual.emotes.map(id => itemVisual(id)).filter(i => !!i)
+      .map(i => `<button class="chat-emo" data-act="emote" data-id="${i!.id}" role="menuitem" title="${nomeVisual(i!)}">${emoteHtml(i!)}</button>`).join('') : undefined,
   };
   const tut = M.confirma || M.g.phase === 'over' ? { html: '' }
     : tutorialHtml({ rodada: M.g.round, ocupado: M.busy, selecionou: M.sel !== null, jogou: M.plan.length > 0,
@@ -1572,6 +1580,27 @@ function buscarRival(): void {
   }, espera);
 }
 
+/* ---------- emoticons da arena ---------- */
+const EMO_MS = 2600, EMO_ESPERA = 2500;
+/** HTML do balão de um emoticon: o emoji grande e o nome. */
+function balaoEmote(id: string | undefined): string | undefined {
+  const i = id ? itemVisual(id) : undefined;
+  return i ? `${emoteHtml(i, 'grande')}<small>${nomeVisual(i)}</small>` : undefined;
+}
+/** Mostra o emoticon de um lado por um tempo (e o rival às vezes responde). */
+function mandarEmote(m: Match, lado: 'p' | 'e', id: string): void {
+  if (lado === 'p') { m.emoP = id; m.emoQuando = Date.now(); m.chat = false; } else m.emoE = id;
+  tocar('selecionar');
+  render();
+  setTimeout(() => { if (M !== m) return; if (lado === 'p' && m.emoP === id) m.emoP = undefined; if (lado === 'e' && m.emoE === id) m.emoE = undefined; render(); }, EMO_MS);
+  // o rival (bot) responde de vez em quando, com um dos básicos que combina
+  if (lado === 'p' && Math.random() < 0.45) {
+    const resposta: Record<string, string[]> = { 'em-ola': ['em-ola'], 'em-boa': ['em-haha', 'em-boa'], 'em-haha': ['em-grr', 'em-haha'], 'em-uau': ['em-haha', 'em-boa'], 'em-grr': ['em-haha', 'em-grr'], 'em-gg': ['em-gg'] };
+    const op = resposta[id] ?? EMOTES_BASICOS;
+    setTimeout(() => { if (M === m && m.g.phase !== 'over') mandarEmote(m, 'e', op[Math.floor(Math.random() * op.length)]); }, 1100 + Math.random() * 900);
+  }
+}
+
 function emBreve(): void { aviso(`${ic('cadeado')} ${T.emBreveAviso}`); }
 
 /** Já sabemos que há versão nova (a faixa aparece fora da partida, para não cobrir a arena). */
@@ -1699,6 +1728,13 @@ function onClick(ev: Event): void {
   if (a === 'menu') { revela = M?.revelaDepois ?? revela; M = null; tela = 'hub'; dialogo = null; render(); return; }
   if (!M && menuClick(a, t)) return;
   // dá para desistir também durante a animação da Batalha
+  if (a === 'chat' && M && M.g.phase !== 'over') { M.chat = !M.chat; render(); return; }
+  if (a === 'emote' && M && t.dataset.id && prog.visual.emotes.includes(t.dataset.id)) {
+    // um de cada vez: espera o anterior sumir (ninguém consegue encher a tela de balões)
+    if (M.emoQuando && Date.now() - M.emoQuando < EMO_ESPERA) { M.chat = false; render(); return; }
+    mandarEmote(M, 'p', t.dataset.id);
+    return;
+  }
   if (a === 'desistir' && M && M.g.phase === 'plan' && M.fim === undefined) { M.confirma = true; M.sel = null; M.inspect = null; render(); return; }
   if (a === 'desistir-nao' && M) { M.confirma = false; render(); return; }
   if (a === 'desistir-sim' && M && M.confirma) {

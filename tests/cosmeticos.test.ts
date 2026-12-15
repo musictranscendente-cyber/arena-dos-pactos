@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { AVATARES, CAMPEOES, comprarVisual, efeitoDoBot, EFEITOS, ganharMedalhoes, itemVisual, normalizarVisual, podeComprar, TABULEIROS, temVisual, usarVisual, VISUAIS } from '../src/meta/cosmeticos';
+import { AVATARES, CAMPEOES, comprarVisual, efeitoDoBot, EFEITOS, EMOTES_BASICOS, MAX_EMOTES, ganharMedalhoes, itemVisual, normalizarVisual, podeComprar, TABULEIROS, temVisual, usarVisual, VISUAIS } from '../src/meta/cosmeticos';
 import { escolherInicial, normalizar, novoProgresso } from '../src/meta/progresso';
 
 const rico = () => ({ ...novoProgresso(), gemas: 500, poeira: 5000 });
@@ -66,6 +66,22 @@ describe('visuais', () => {
     expect(normalizarVisual({ tem: [], tabuleiro: 'tab-classico', avatar: '', duelo: 'camp-auto', final: 'fx-meteoro' }).final).toBe('fx-racha');
     expect(efeitoDoBot(0.1)).toBe('fx-racha');
     expect(EFEITOS.some(e => e.id === efeitoDoBot(0.99) && e.preco)).toBe(true);
+  });
+  it('emoticons: começa com os 6 básicos escolhidos; usar tira/põe na lista, até 6 e pelo menos 1', () => {
+    const p = novoProgresso();
+    expect(p.visual.emotes).toEqual([...EMOTES_BASICOS]);
+    expect(EMOTES_BASICOS).toHaveLength(MAX_EMOTES);
+    const q = usarVisual(p, 'em-ola');
+    expect(q.visual.emotes).not.toContain('em-ola');
+    expect(usarVisual(q, 'em-ola').visual.emotes).toContain('em-ola');
+    // lista cheia: não entra mais nenhum
+    expect(usarVisual(p, 'em-ola').visual.emotes).toHaveLength(5);
+    let r = p; for (const id of EMOTES_BASICOS.slice(1)) r = usarVisual(r, id);
+    expect(r.visual.emotes).toEqual(['em-ola']);
+    expect(usarVisual(r, 'em-ola')).toBe(r);
+    // salvo antigo sem emoticons: os básicos; com lixo: só os válidos
+    expect(normalizarVisual({ tem: [], tabuleiro: 'tab-classico', avatar: '', duelo: 'camp-auto' }).emotes).toEqual([...EMOTES_BASICOS]);
+    expect(normalizarVisual({ tem: [], tabuleiro: 'tab-classico', avatar: '', duelo: 'camp-auto', emotes: ['em-gg', 'xx', 'em-gg'] }).emotes).toEqual(['em-gg']);
   });
   it('avatares antigos (arte das cartas) saem e quem comprou recebe a moeda de volta', () => {
     expect(itemVisual('av-leao25')).toBeUndefined();

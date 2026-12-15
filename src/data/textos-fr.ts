@@ -485,8 +485,8 @@ export const T_FR: TextosPT = {
   deckEmUso: (d: string) => `${d} est maintenant utilisé en Partie Rapide`,
   vis: {
     titulo: 'Boutique',
-    abas: { tabuleiro: 'Plateaux', avatar: 'Avatars', duelo: 'Champion', final: 'Coups de grâce' } as Record<string, string>,
-    tipo: { tabuleiro: 'Plateau', avatar: 'Avatar', duelo: 'Champion de duel', final: 'Coup de grâce' } as Record<string, string>,
+    abas: { tabuleiro: 'Plateaux', avatar: 'Avatars', duelo: 'Champion', final: 'Coups de grâce', emote: 'Émoticônes' } as Record<string, string>,
+    tipo: { tabuleiro: 'Plateau', avatar: 'Avatar', duelo: 'Champion de duel', final: 'Coup de grâce', emote: 'Émoticône' } as Record<string, string>,
     medalhao: 'Médaillon',
     retrato: 'Portrait Céleste',
     gratis: 'Gratuit',
@@ -521,6 +521,11 @@ export const T_FR: TextosPT = {
     usarAgora: 'Équiper maintenant',
     tudoComprado: 'Vous possédez déjà tout dans cet onglet ! ✨',
     nadaAinda: 'Vous n’avez encore aucun objet dans cet onglet. Visitez la Boutique !',
+    tirar: 'Retirer',
+    cheio: (n: number) => `Déjà ${n} choisies`,
+    escolhidos: (n: number, max: number) => `Choisies : ${n}/${max}`,
+    emotesEmBreve: "De nouvelles émoticônes animées arrivent bientôt !",
+    chat: 'Émoticônes',
   },
 
   rank: {

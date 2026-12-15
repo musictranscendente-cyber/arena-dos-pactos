@@ -483,8 +483,8 @@ export const T_TR: TextosPT = {
   deckEmUso: (d: string) => `${d} artık Hızlı Maç’ta kullanılıyor`,
   vis: {
     titulo: 'Mağaza',
-    abas: { tabuleiro: 'Tahtalar', avatar: 'Avatarlar', duelo: 'Şampiyon', final: 'Bitirişler' } as Record<string, string>,
-    tipo: { tabuleiro: 'Tahta', avatar: 'Avatar', duelo: 'Düello şampiyonu', final: 'Bitiriş' } as Record<string, string>,
+    abas: { tabuleiro: 'Tahtalar', avatar: 'Avatarlar', duelo: 'Şampiyon', final: 'Bitirişler', emote: 'İfadeler' } as Record<string, string>,
+    tipo: { tabuleiro: 'Tahta', avatar: 'Avatar', duelo: 'Düello şampiyonu', final: 'Bitiriş', emote: 'İfade' } as Record<string, string>,
     medalhao: 'Madalyon',
     retrato: 'Göksel Portre',
     gratis: 'Ücretsiz',
@@ -519,6 +519,11 @@ export const T_TR: TextosPT = {
     usarAgora: 'Şimdi kullan',
     tudoComprado: 'Bu sekmedeki her şeye zaten sahipsin! ✨',
     nadaAinda: 'Bu sekmede henüz eşyan yok. Mağazaya göz at!',
+    tirar: 'Çıkar',
+    cheio: (n: number) => `Zaten ${n} seçili`,
+    escolhidos: (n: number, max: number) => `Seçili: ${n}/${max}`,
+    emotesEmBreve: "Yeni animasyonlu ifadeler yakında!",
+    chat: 'İfadeler',
   },
 
   rank: {

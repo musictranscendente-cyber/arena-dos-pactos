@@ -485,8 +485,8 @@ export const T_EN: TextosPT = {
   deckEmUso: (d: string) => `${d} is now used in Quick Match`,
   vis: {
     titulo: 'Shop',
-    abas: { tabuleiro: 'Boards', avatar: 'Avatars', duelo: 'Champion', final: 'Finishers' } as Record<string, string>,
-    tipo: { tabuleiro: 'Board', avatar: 'Avatar', duelo: 'Duel champion', final: 'Finisher' } as Record<string, string>,
+    abas: { tabuleiro: 'Boards', avatar: 'Avatars', duelo: 'Champion', final: 'Finishers', emote: 'Emotes' } as Record<string, string>,
+    tipo: { tabuleiro: 'Board', avatar: 'Avatar', duelo: 'Duel champion', final: 'Finisher', emote: 'Emote' } as Record<string, string>,
     medalhao: 'Medallion',
     retrato: 'Celestial Portrait',
     gratis: 'Free',
@@ -521,6 +521,11 @@ export const T_EN: TextosPT = {
     usarAgora: 'Equip now',
     tudoComprado: 'You already own everything in this tab! ✨',
     nadaAinda: 'You have no items in this tab yet. Check the Shop!',
+    tirar: 'Remove',
+    cheio: (n: number) => `${n} already chosen`,
+    escolhidos: (n: number, max: number) => `Chosen: ${n}/${max}`,
+    emotesEmBreve: "New animated emotes coming soon!",
+    chat: 'Emotes',
   },
 
   rank: {

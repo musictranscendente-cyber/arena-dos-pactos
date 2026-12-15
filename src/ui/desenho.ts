@@ -43,6 +43,11 @@ export interface View {
   fim?: 'anim' | 'fixo' | null;
   /** Efeito de Vitória que cai no lado de quem perdeu (vídeo de fundo preto, misturado com "screen"). */
   fxFim?: { src: string; lado: 'p' | 'e'; atraso: number };
+  /** Emoticon que cada lado acabou de mandar (HTML do balão; some sozinho). */
+  emoP?: string;
+  emoE?: string;
+  /** Painel de emoticons aberto: os botões (HTML) dos escolhidos. */
+  chat?: string;
   /** Perguntando se o jogador quer mesmo desistir. */
   confirmaDesistir?: boolean;
 }
@@ -265,7 +270,7 @@ export function nomeLado(H: GameState['p']): string {
   return H.sign2 ? `${RACES[H.sign].n} + ${RACES[H.sign2].n}` : RACES[H.sign].n;
 }
 
-function heroCard(s: GameState, side: Side, nivel?: string, rival?: string, avatar?: string): string {
+function heroCard(s: GameState, side: Side, nivel?: string, rival?: string, avatar?: string, emo?: string): string {
   const H = s[side], r = RACES[H.sign];
   const hp = Math.max(0, H.hp);
   const pct = Math.min(100, (hp / HEART_MAX) * 100);
@@ -277,16 +282,19 @@ function heroCard(s: GameState, side: Side, nivel?: string, rival?: string, avat
     + (side === 'e' ? `<span class="maorival" title="${T.cartasNaMao(H.hand.length)}" aria-label="${T.cartasNaMao(H.hand.length)}"><i class="verso"></i><i class="verso"></i><b>${H.hand.length}</b></span>` : '')
     + (side === 'p' && s.phase !== 'over' ? `<button class="flagbtn" data-act="desistir" aria-label="${T.desistir}" title="${T.desistir}">${BANDEIRA}<span>${T.desistirCurto}</span></button>` : '')
     + `<div class="hinfo"><div class="hname">${name}</div><div class="hpbar${pct <= 30 ? ' low' : ''}"><i style="width:${pct}%"></i></div><div class="hsub">${sub}${extra}</div></div>`
-    + `<div class="heart" id="hero-${side}">${hp}</div></div>`;
+    + `<div class="heart" id="hero-${side}">${hp}</div>`
+    + (emo ? `<div class="emo-balao ${side}" aria-live="polite">${emo}</div>` : '') + '</div>';
 }
 
 /** Bandeira branca (desistir): mastro dourado e pano que tremula. */
 const BANDEIRA = ic('bandeira', 'ic-flag');
 
-function hudHtml(s: GameState, nivel?: string, rival?: string, avP?: string, avE?: string): string {
-  return `<div class="hud">${heroCard(s, 'p', undefined, undefined, avP)}`
-    + `<div class="vs"><span class="vs-bts"><button class="rotbtn" data-act="som" aria-label="${T.som}" title="${T.som}">${iconeSom()}</button></span><span class="vsb">VS</span><span class="rd">${T.rodadaN(s.round)}<button class="infobtn" data-act="info" aria-label="${T.info}">i</button></span></div>`
-    + `${heroCard(s, 'e', nivel, rival, avE)}</div>`;
+function hudHtml(s: GameState, nivel?: string, rival?: string, avP?: string, avE?: string, emoP?: string, emoE?: string, chat?: string): string {
+  // balão de chat: abre o painel com os emoticons escolhidos (até 6)
+  const chatBt = s.phase !== 'over' ? `<button class="rotbtn chatbtn${chat ? ' on' : ''}" data-act="chat" aria-label="${T.vis.chat}" title="${T.vis.chat}" aria-expanded="${!!chat}">💬</button>` : '';
+  return `<div class="hud">${heroCard(s, 'p', undefined, undefined, avP, emoP)}`
+    + `<div class="vs"><span class="vs-bts"><button class="rotbtn" data-act="som" aria-label="${T.som}" title="${T.som}">${iconeSom()}</button>${chatBt}</span>${chat ? `<div class="chat-painel" role="menu">${chat}</div>` : ''}<span class="vsb">VS</span><span class="rd">${T.rodadaN(s.round)}<button class="infobtn" data-act="info" aria-label="${T.info}">i</button></span></div>`
+    + `${heroCard(s, 'e', nivel, rival, avE, emoE)}</div>`;
 }
 
 function manaHtml(v: View): string {
@@ -365,7 +373,7 @@ function preparadasHtml(v: View): string {
 }
 
 export function gameHtml(v: View): string {
-  return hudHtml(v.s, v.nivel, v.rival, v.avatarP, v.avatarE)
+  return hudHtml(v.s, v.nivel, v.rival, v.avatarP, v.avatarE, v.emoP, v.emoE, v.chat)
     + `<div class="table">${boardHtml(v)}<div class="mid${v.info ? ' aberta' : ''}" aria-live="polite">${v.msg}</div>${preparadasHtml(v)}</div>`
     + `<div class="bottom">${manaHtml(v)}${actsEsqHtml(v)}${handHtml(v)}${actsHtml(v)}</div>`
     + (v.zoom ? zoomHtml(v.zoom) : '');

@@ -8,7 +8,7 @@ import { RARITY } from '../data/raridades';
 import { RACES } from '../data/signos';
 import type { Signo } from '../data/schema';
 import { T } from '../data/textos';
-import { AVATARES, CAMPEOES, EFEITOS, itemVisual, podeComprar, TABULEIROS, temVisual, type ItemVisual, type TipoVisual } from '../meta/cosmeticos';
+import { AVATARES, CAMPEOES, EFEITOS, EMOTES, MAX_EMOTES, itemVisual, podeComprar, TABULEIROS, temVisual, type ItemVisual, type TipoVisual } from '../meta/cosmeticos';
 import type { Progresso } from '../meta/progresso';
 import { moedasHtml } from './colecao';
 import { pacoteDisponivel, PACOTES, precoDe, situacaoPagamento } from '../services/pagamento';
@@ -141,8 +141,14 @@ function previaEfeito(i: ItemVisual, grande = false): string {
   return `<span class="pv-fx${grande ? ' grande' : ''}">${fig}</span>`;
 }
 
+/** Emoticon: o balão com o emoji (os básicos). */
+export function emoteHtml(i: ItemVisual, cls = ''): string {
+  return `<span class="emo ${cls}"><b aria-hidden="true">${i.emoji ?? '💬'}</b></span>`;
+}
+
 function previa(i: ItemVisual, grande = false): string {
   if (i.tipo === 'tabuleiro') return previaTabuleiro(i, grande);
+  if (i.tipo === 'emote') return `<span class="pv-emo${grande ? ' grande' : ''}">${emoteHtml(i)}</span>`;
   if (i.tipo === 'final') return previaEfeito(i, grande);
   if (i.tipo === 'duelo') return previaCampeao(i, grande);
   return `<span class="pv-av${grande ? ' grande' : ''}">${avatarHtml(i.id, i.signo ?? 'aries')}</span>`;
@@ -178,13 +184,16 @@ export function visualHtml(p: Progresso, t: TelaVisual, signo: Signo, perfil: Pe
   if (t.aba === 'gemas' && !loja) t = { ...t, aba: 'avatar' };
   const aba = t.aba;
   if (aba === 'gemas') return molduraHtml(p, t, gemasHtml(t), true);
-  const todos = aba === 'tabuleiro' ? TABULEIROS : aba === 'duelo' ? CAMPEOES : aba === 'final' ? EFEITOS : AVATARES;
+  const todos = aba === 'tabuleiro' ? TABULEIROS : aba === 'duelo' ? CAMPEOES : aba === 'final' ? EFEITOS : aba === 'emote' ? EMOTES : AVATARES;
   const lista = todos.filter(i => (loja ? !!i.preco : temVisual(p, i.id)));
-  const usando = p.visual[aba] || (aba === 'avatar' ? `av-sg-${signo}` : '');
+  // emoticons: vários ficam "em uso" ao mesmo tempo (os escolhidos, até 6)
+  const emotes = aba === 'emote';
+  const usando = emotes ? '' : p.visual[aba] || (aba === 'avatar' ? `av-sg-${signo}` : '');
+  const emUso = (id: string) => (emotes ? p.visual.emotes.includes(id) : usando === id);
   const sel = (t.sel && lista.some(i => i.id === t.sel) ? itemVisual(t.sel) : undefined)
     ?? (lista.some(i => i.id === usando) ? itemVisual(usando) : undefined) ?? lista[0];
   const itens = lista.map(i => {
-    const tem = temVisual(p, i.id), uso = usando === i.id;
+    const tem = temVisual(p, i.id), uso = emUso(i.id);
     // botão do próprio cartão: Usar (só para o que é seu e não está em uso); senão, a situação (Usando, Comprado ou o preço)
     const acao = uso ? `<span class="vs-tag usando">✓ ${T.vis.usando}</span>`
       : tem ? (loja ? `<span class="vs-tag comprado">✓ ${T.vis.comprado}</span>` : `<button class="vs-tag usar" data-act="vis-usar" data-id="${i.id}">${T.vis.usar}</button>`)
@@ -196,10 +205,14 @@ export function visualHtml(p: Progresso, t: TelaVisual, signo: Signo, perfil: Pe
   // detalhes do item escolhido
   let det = '';
   if (sel) {
-    const tem = temVisual(p, sel.id), uso = usando === sel.id;
+    const tem = temVisual(p, sel.id), uso = emUso(sel.id);
     const falta = podeComprar(p, sel.id);
+    const cheio = emotes && !uso && p.visual.emotes.length >= MAX_EMOTES;
     let botao: string;
-    if (uso) botao = `<button class="btn go vs-usando" disabled>✓ ${T.vis.usando}</button>`;
+    // emoticon escolhido: o botão tira da lista (sempre fica pelo menos 1); lista cheia: avisa que é preciso tirar outro
+    if (emotes && uso && tem) botao = `<button class="btn rc" data-act="vis-usar" data-id="${sel.id}"${p.visual.emotes.length <= 1 ? ' disabled' : ''}>✕ ${T.vis.tirar}</button>`;
+    else if (cheio && tem) botao = `<button class="btn go" disabled>${T.vis.cheio(MAX_EMOTES)}</button>`;
+    else if (uso) botao = `<button class="btn go vs-usando" disabled>✓ ${T.vis.usando}</button>`;
     else if (tem) botao = `<button class="btn go" data-act="vis-usar" data-id="${sel.id}">${loja ? T.vis.usarAgora : T.vis.usar}</button>`;
     else botao = `<button class="btn go${falta ? ' sem' : ''}" data-act="vis-comprar" data-id="${sel.id}">${T.vis.comprar} · ${precoHtml(sel)}</button>`;
     // campeão: o signo da criatura (dado real da carta)
@@ -210,11 +223,12 @@ export function visualHtml(p: Progresso, t: TelaVisual, signo: Signo, perfil: Pe
       // só a situação que o botão não diz: "Comprado" na Loja (o botão mostra Usar agora); no Personalizar tudo já é seu
       + (loja && estado[0] === 'comprado' ? `<span class="vs-estado comprado">✓ ${estado[1]}</span>` : '')
       + `${botao}${t.msg ? `<p class="vs-msg">${t.msg}</p>` : ''}`
+      + (emotes ? `<small class="vs-emo-conta">${T.vis.escolhidos(p.visual.emotes.length, MAX_EMOTES)}</small>` : '')
       + (loja ? `<p class="vs-dica">${T.vis.dica}</p>` : '') + '</div>';
   }
   // personalizar: nome de invocador no alto (o mesmo campo das Configurações)
   const campoNome = loja ? '' : `<div class="vs-nome-campo"><label for="cfg-nome">${T.cfgNome}</label><span class="vs-nome-in">${campoNomeHtml(perfil, rascunho)}</span></div>`;
-  const vazio = `<p class="vs-vazio">${loja ? T.vis.tudoComprado : T.vis.nadaAinda}</p>`;
+  const vazio = `<p class="vs-vazio">${loja ? (emotes ? T.vis.emotesEmBreve : T.vis.tudoComprado) : T.vis.nadaAinda}</p>`;
   // confirmar a compra: numa janela por cima (a prévia não cresce nem precisa rolar)
   const modal = sel && t.confirmar && !temVisual(p, sel.id)
     ? `<div class="vs-modal" role="dialog" aria-modal="true" aria-label="${T.vis.confirmar(nomeVisual(sel))}"><div class="vs-modal-caixa" style="--rr:${RARITY[sel.r].col};--vb:${corBrilho(sel)}">`
@@ -226,8 +240,8 @@ export function visualHtml(p: Progresso, t: TelaVisual, signo: Signo, perfil: Pe
 
 /** Título, moedas, abas e atalho (Loja ⇄ Personalizar) em volta do conteúdo. */
 function molduraHtml(p: Progresso, t: TelaVisual, conteudo: string, loja: boolean): string {
-  const lista: (TipoVisual | 'gemas')[] = loja ? ['gemas', 'avatar', 'duelo', 'final', 'tabuleiro'] : ['avatar', 'duelo', 'final', 'tabuleiro'];
-  const ICONE: Record<string, string> = { gemas: '💎', avatar: '👤', duelo: '👑', final: '💥', tabuleiro: '🎴' };
+  const lista: (TipoVisual | 'gemas')[] = loja ? ['gemas', 'avatar', 'duelo', 'final', 'emote', 'tabuleiro'] : ['avatar', 'duelo', 'final', 'emote', 'tabuleiro'];
+  const ICONE: Record<string, string> = { gemas: '💎', avatar: '👤', duelo: '👑', final: '💥', emote: '💬', tabuleiro: '🎴' };
   const abas = lista.map(a => `<button class="vs-aba${a === t.aba ? ' on' : ''}${a === 'gemas' ? ' aba-gemas' : ''}" data-act="vis-aba" data-a="${a}" aria-pressed="${a === t.aba}"><span aria-hidden="true">${ICONE[a]}</span> ${a === 'gemas' ? T.vis.gemas : T.vis.abas[a]}</button>`).join('');
   const atalho = loja
     ? `<button class="btn rc vs-atalho" data-act="personalizar">✏️ ${T.vis.personalizar}</button>`
