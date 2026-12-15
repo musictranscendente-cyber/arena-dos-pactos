@@ -492,8 +492,8 @@ export const T_RU: TextosPT = {
   deckEmUso: (d: string) => `${d} теперь используется в Быстром бою`,
   vis: {
     titulo: 'Магазин',
-    abas: { tabuleiro: 'Поля', avatar: 'Аватары', duelo: 'Чемпион' } as Record<string, string>,
-    tipo: { tabuleiro: 'Поле', avatar: 'Аватар', duelo: 'Чемпион дуэли' } as Record<string, string>,
+    abas: { tabuleiro: 'Поля', avatar: 'Аватары', duelo: 'Чемпион', final: 'Эффекты' } as Record<string, string>,
+    tipo: { tabuleiro: 'Поле', avatar: 'Аватар', duelo: 'Чемпион дуэли', final: 'Эффект победы' } as Record<string, string>,
     medalhao: 'Медальон',
     retrato: 'Небесный портрет',
     gratis: 'Бесплатно',

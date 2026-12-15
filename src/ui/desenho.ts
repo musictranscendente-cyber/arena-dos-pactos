@@ -41,6 +41,8 @@ export interface View {
   avatarE?: string;
   /** Fim de partida: o lado de quem perdeu afunda, treme e racha ('anim'); depois fica parado assim ('fixo'). */
   fim?: 'anim' | 'fixo' | null;
+  /** Efeito de Vitória que cai no lado de quem perdeu (vídeo de fundo preto, misturado com "screen"). */
+  fxFim?: { src: string; lado: 'p' | 'e'; atraso: number };
   /** Perguntando se o jogador quer mesmo desistir. */
   confirmaDesistir?: boolean;
 }
@@ -246,7 +248,11 @@ function boardHtml(v: View): string {
   // quem perdeu: o lado dele desce, treme e racha (empate: os dois)
   const caiu = (side: Side) => s.phase === 'over' && v.fim && (s.result === 'draw' || (s.result !== null && s.result !== side));
   const fim = (['p', 'e'] as const).filter(caiu).map(x => ` desaba-${x}`).join('') + (v.fim === 'fixo' ? ' desabado' : '');
-  let h = `<div class="board${fim}" style="--prc:${pr.c};--erc:${er.c}"><div class="plat mine" style="--rc:${pr.c};--sgimg:url('${sgUrl(s.p.sign)}')"><i class="racha"></i></div>`
+  // efeito do vencedor: o lado de quem perdeu só desce e racha quando o efeito "acerta" (--fx-atraso)
+  const fx = v.fim && v.fxFim ? v.fxFim : undefined;
+  let h = `<div class="board${fim}${fx ? ' com-fx' : ''}" style="--prc:${pr.c};--erc:${er.c}${fx ? `;--fx-atraso:${fx.atraso}ms` : ''}">`
+    + (fx ? `<video class="fx-fim fx-${fx.lado}" src="${fx.src}" autoplay muted playsinline disablepictureinpicture preload="auto" aria-hidden="true"></video>` : '')
+    + `<div class="plat mine" style="--rc:${pr.c};--sgimg:url('${sgUrl(s.p.sign)}')"><i class="racha"></i></div>`
     + `<div class="chasm"></div><div class="plat theirs" style="--rc:${er.c};--sgimg:url('${sgUrl(s.e.sign)}')"><i class="racha"></i></div>`;
   for (let l = 0; l < 3; l++) {
     for (let d = 0; d < 3; d++) h += cellHtml(v, 'p', l, d) + cellHtml(v, 'e', l, d);

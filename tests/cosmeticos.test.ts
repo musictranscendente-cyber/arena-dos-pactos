@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { AVATARES, CAMPEOES, comprarVisual, ganharMedalhoes, itemVisual, normalizarVisual, podeComprar, TABULEIROS, temVisual, usarVisual, VISUAIS } from '../src/meta/cosmeticos';
+import { AVATARES, CAMPEOES, comprarVisual, efeitoDoBot, EFEITOS, ganharMedalhoes, itemVisual, normalizarVisual, podeComprar, TABULEIROS, temVisual, usarVisual, VISUAIS } from '../src/meta/cosmeticos';
 import { escolherInicial, normalizar, novoProgresso } from '../src/meta/progresso';
 
 const rico = () => ({ ...novoProgresso(), gemas: 500, poeira: 5000 });
@@ -53,6 +53,19 @@ describe('visuais', () => {
     expect(r.gemas).toBe(35);
     expect(r.visual.tem).toContain('camp-leao25');
     expect(r.visual.duelo).toBe('camp-auto');
+  });
+  it('Efeitos de Vitória: o Racho é grátis e já é seu; os outros custam Gemas; comprar já equipa', () => {
+    expect(EFEITOS.filter(e => !e.preco).map(e => e.id)).toEqual(['fx-racha']);
+    expect(EFEITOS.filter(e => e.preco).every(e => e.preco!.m === 'gemas' && (e.atraso ?? 0) > 0)).toBe(true);
+    const p = novoProgresso();
+    expect(p.visual.final).toBe('fx-racha');
+    expect(temVisual(p, 'fx-racha')).toBe(true);
+    const q = comprarVisual(rico(), 'fx-meteoro');
+    expect(q.gemas).toBe(500 - 100);
+    expect(q.visual.final).toBe('fx-meteoro');
+    expect(normalizarVisual({ tem: [], tabuleiro: 'tab-classico', avatar: '', duelo: 'camp-auto', final: 'fx-meteoro' }).final).toBe('fx-racha');
+    expect(efeitoDoBot(0.1)).toBe('fx-racha');
+    expect(EFEITOS.some(e => e.id === efeitoDoBot(0.99) && e.preco)).toBe(true);
   });
   it('avatares antigos (arte das cartas) saem e quem comprou recebe a moeda de volta', () => {
     expect(itemVisual('av-leao25')).toBeUndefined();

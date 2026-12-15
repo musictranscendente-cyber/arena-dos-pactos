@@ -492,8 +492,8 @@ const T_PT = {
   deckEmUso: (d: string) => `${d} em uso na Partida Rápida`,
   vis: {
     titulo: 'Loja',
-    abas: { tabuleiro: 'Tabuleiros', avatar: 'Avatares', duelo: 'Campeão' } as Record<string, string>,
-    tipo: { tabuleiro: 'Tabuleiro', avatar: 'Avatar', duelo: 'Campeão do duelo' } as Record<string, string>,
+    abas: { tabuleiro: 'Tabuleiros', avatar: 'Avatares', duelo: 'Campeão', final: 'Efeitos' } as Record<string, string>,
+    tipo: { tabuleiro: 'Tabuleiro', avatar: 'Avatar', duelo: 'Campeão do duelo', final: 'Efeito de Vitória' } as Record<string, string>,
     medalhao: 'Medalhão',
     retrato: 'Retrato Celestial',
     gratis: 'Grátis',

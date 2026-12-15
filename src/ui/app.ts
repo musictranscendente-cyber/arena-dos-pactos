@@ -45,8 +45,8 @@ import { colecaoHtml, escolherOpcao, inicialHtml, limparFiltros, moedasHtml, pac
 import { classificacaoAtual, carregarRanking, comecarRanqueada, situacaoRanking, terminarRanqueada } from '../services/ranking';
 import { sortearRival, type Rival } from '../meta/ranking';
 import { buscaHtml, tempoBusca, ligaNome, premioTemporadaHtml, rankingHtml, vsRankHtml, type AcessoRanking } from './ranking';
-import { aplicarTabuleiro, avatarHtml, nomeVisual, precarregarVisuais, visualHtml, type TelaVisual } from './visual';
-import { comprarVisual, ganharMedalhoes, itemVisual, podeComprar, usarVisual } from '../meta/cosmeticos';
+import { aplicarTabuleiro, avatarHtml, nomeVisual, precarregarVisuais, videoEfeito, visualHtml, type TelaVisual } from './visual';
+import { comprarVisual, efeitoDoBot, ganharMedalhoes, itemVisual, podeComprar, usarVisual } from '../meta/cosmeticos';
 import { comprarPacote, iniciarPagamentos } from '../services/pagamento';
 import { lerConvidado, lerDev, lerNivel, salvarDev, lerTelaCampanha, salvarConvidado, salvarNivel, salvarTelaCampanha } from '../services/preferencias';
 
@@ -84,6 +84,10 @@ interface Match {
   plan: { bi: number; a: Action }[];
   /** Fim de partida: 'caindo' enquanto o lado de quem perdeu desaba; 'pronto' quando aparece o resultado. */
   fim?: 'caindo' | 'pronto';
+  /** Efeito de Vitória (do vencedor) que cai no lado de quem perdeu; sem ele, só o racho. */
+  fxFim?: { src: string; lado: 'p' | 'e'; atraso: number };
+  /** Efeito de Vitória do rival nesta partida (sorteado no começo, para o vídeo já vir carregado). */
+  fxRival?: string;
   /** Perguntando se o jogador quer desistir. */
   confirma?: boolean;
   /** Desistiu no meio da animação da Batalha: a animação para. */
@@ -280,6 +284,8 @@ function intervalo(): void {
   if (temAnuncios() && partidasDesdeAnuncio >= 3) { partidasDesdeAnuncio = 0; anuncioIntervalo(); }
 }
 
+/** Vídeos dos Efeitos de Vitória já carregando para a partida atual (guardados para o navegador não descartar). */
+const videosFx: HTMLVideoElement[] = [];
 function startMatch(cfg: Modo): void {
   // a partida guiada só existe enquanto o tutorial não foi feito (a revanche dela já é uma partida normal)
   if (cfg.modo === 'tutorial' && !tutorialPendente()) cfg = { modo: 'signo', sign: cfg.sign };
@@ -322,7 +328,10 @@ function startMatch(cfg: Modo): void {
   }
   // tabuleiro do rival: o dele na Ranqueada; nos outros modos, o clássico (o seu só pinta o seu lado)
   aplicarTabuleiro(cfg.modo === 'ranqueada' ? cfg.rival.tabuleiro : 'tab-classico', 'e');
-  M = { g: state, shown: state, sel: null, busy: false, msg: '', active: null, striking: null, aiRng: new Rng(seed ^ 0x5bd1e995), base: state, plan: [], inspect: null, cont: {}, inicio: Date.now(), nivel: cfg.modo === 'rapida' ? cfg.nivel : cfg.modo === 'ranqueada' ? cfg.rival.ia : cfg.modo === 'campanha' ? dadosFase(cfg.signo, cfg.fase).nivelIA : cfg.modo === 'tutorial' ? 'facil' : 'normal' };
+  M = { fxRival: efeitoDoBot(cfg.modo === 'ranqueada' ? [...cfg.rival.nome].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) % 1000, 7) / 1000 : Math.random()), g: state, shown: state, sel: null, busy: false, msg: '', active: null, striking: null, aiRng: new Rng(seed ^ 0x5bd1e995), base: state, plan: [], inspect: null, cont: {}, inicio: Date.now(), nivel: cfg.modo === 'rapida' ? cfg.nivel : cfg.modo === 'ranqueada' ? cfg.rival.ia : cfg.modo === 'campanha' ? dadosFase(cfg.signo, cfg.fase).nivelIA : cfg.modo === 'tutorial' ? 'facil' : 'normal' };
+  // vídeos dos Efeitos de Vitória possíveis desta partida: já carregam agora (no fim entram na hora certa)
+  videosFx.splice(0, videosFx.length, ...[prog.visual.final, M.fxRival ?? ''].flatMap(id => { const src = videoEfeito(id); if (!src) return [];
+    const v = document.createElement('video'); v.muted = true; v.preload = 'auto'; v.src = src; v.load(); return [v]; }));
   beginPlanning([]);
 }
 
@@ -854,6 +863,7 @@ function desenhar(): void {
     avatarE: ultimo?.modo === 'ranqueada' ? avatarHtml(ultimo.rival.avatar, M.g.e.sign) : undefined,
     relogio: M.prazo && M.g.phase === 'plan' && !M.busy ? Math.max(0, M.prazo - Date.now()) : undefined,
     fim: M.g.phase !== 'over' || M.busy ? null : M.fim === 'pronto' ? 'fixo' : 'anim',
+    fxFim: M.g.phase === 'over' && !M.busy ? M.fxFim : undefined,
   };
   const tut = M.confirma || M.g.phase === 'over' ? { html: '' }
     : tutorialHtml({ rodada: M.g.round, ocupado: M.busy, selecionou: M.sel !== null, jogou: M.plan.length > 0,
@@ -951,9 +961,21 @@ function fimDeJogo(m: Match): void {
   });
   m.premio = premiar(m);
   tutorialFimDePartida();
+  m.fxFim = efeitoDoFim(m);
   tocar(m.g.result === 'p' ? 'vitoria' : 'derrota');
   render();
-  setTimeout(() => { if (M === m) { m.fim = 'pronto'; render(); } }, DESABA_MS);
+  setTimeout(() => { if (M === m) { m.fim = 'pronto'; render(); } }, DESABA_MS + (m.fxFim?.atraso ?? 0));
+}
+
+/** Efeito de Vitória do vencedor: o seu (se venceu) ou o do rival (sorteado no começo; na Ranqueada, sempre o mesmo para o mesmo jogador). */
+function efeitoDoFim(m: Match): Match['fxFim'] {
+  const r = m.g.result;
+  if (r !== 'p' && r !== 'e') return undefined;
+  if (ultimo?.modo === 'tutorial') return undefined;
+  const id = r === 'p' ? prog.visual.final : m.fxRival ?? '';
+  const src = videoEfeito(id), it = itemVisual(id);
+  if (!src || !it) return undefined;
+  return { src, lado: r === 'p' ? 'e' : 'p', atraso: it.atraso ?? 0 };
 }
 
 /** Prêmio do fim da partida (Partida Rápida: Poeira; desistir não dá prêmio). Devolve o texto para a tela final. */

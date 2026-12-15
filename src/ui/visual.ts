@@ -8,7 +8,7 @@ import { RARITY } from '../data/raridades';
 import { RACES } from '../data/signos';
 import type { Signo } from '../data/schema';
 import { T } from '../data/textos';
-import { AVATARES, CAMPEOES, itemVisual, podeComprar, TABULEIROS, temVisual, type ItemVisual, type TipoVisual } from '../meta/cosmeticos';
+import { AVATARES, CAMPEOES, EFEITOS, itemVisual, podeComprar, TABULEIROS, temVisual, type ItemVisual, type TipoVisual } from '../meta/cosmeticos';
 import type { Progresso } from '../meta/progresso';
 import { moedasHtml } from './colecao';
 import { pacoteDisponivel, PACOTES, precoDe, situacaoPagamento } from '../services/pagamento';
@@ -17,6 +17,7 @@ import { campoNomeHtml } from './nome';
 import { campeaoFig } from './menu';
 import type { Perfil } from '../services/perfil';
 import lajeClassica from './img/laje.webp';
+import racha from './img/racha.svg';
 const IMG_GEMAS = Object.fromEntries(Object.entries(import.meta.glob('./img/gemas/*.webp', { eager: true, import: 'default' }) as Record<string, string>)
   .map(([k, v]) => [k.replace(/^.*\/|\.webp$/g, ''), v]));
 
@@ -101,6 +102,7 @@ export function precarregarVisuais(): void {
     ...CAMPEOES.flatMap(i => (i.cid && CARDS[i.cid] ? [artUrl(i.cid, CARDS[i.cid].race, 'parado')] : [])),
     ...AVATARES.flatMap(i => (RETRATOS[i.id] ? [RETRATOS[i.id]] : [])),
     ...TABULEIROS.flatMap(i => { const c = casaTabuleiro(i.id); return c ? [c] : []; }),
+    ...EFEITOS.flatMap(i => { const f = fotoEfeito(i.id); return f ? [f] : []; }),
   ];
   for (const u of urls) { const im = new Image(); im.src = u; void im.decode().catch(() => {}); }
 }
@@ -124,8 +126,24 @@ function previaCampeao(i: ItemVisual, grande = false): string {
   return `<span class="pv-camp${grande ? ' grande' : ''}" style="--avc:${c ? RACES[c.race].c : '#7a5ad6'}">${fig}</span>`;
 }
 
+/** Efeitos de Vitória: vídeo (img/efeitos/<id>.webm) e a foto do momento do impacto (<id>.webp) para a grade. */
+const ARQ_EFEITOS = Object.fromEntries(Object.entries(import.meta.glob('./img/efeitos/*.{webm,webp}', { eager: true, import: 'default', query: '?url' }) as Record<string, string>)
+  .map(([k, v]) => [k.replace(/^.*\//, ''), v]));
+export const videoEfeito = (id: string): string | undefined => ARQ_EFEITOS[`${id}.webm`];
+const fotoEfeito = (id: string): string | undefined => ARQ_EFEITOS[`${id}.webp`];
+
+function previaEfeito(i: ItemVisual, grande = false): string {
+  const v = videoEfeito(i.id), f = fotoEfeito(i.id);
+  // o Racho (grátis): a laje rachada; os outros: na prévia grande, o vídeo do efeito em loop; na grade, a foto do impacto
+  const fig = !v ? `<span class="pv-racha"><img src="${lajeClassica}" alt="" draggable="false"><img class="r" src="${racha}" alt="" draggable="false"></span>`
+    : grande ? `<video src="${v}" ${f ? `poster="${f}"` : ''} autoplay muted loop playsinline disablepictureinpicture preload="auto" aria-hidden="true"></video>`
+      : f ? `<img src="${f}" alt="" draggable="false">` : '';
+  return `<span class="pv-fx${grande ? ' grande' : ''}">${fig}</span>`;
+}
+
 function previa(i: ItemVisual, grande = false): string {
   if (i.tipo === 'tabuleiro') return previaTabuleiro(i, grande);
+  if (i.tipo === 'final') return previaEfeito(i, grande);
   if (i.tipo === 'duelo') return previaCampeao(i, grande);
   return `<span class="pv-av${grande ? ' grande' : ''}">${avatarHtml(i.id, i.signo ?? 'aries')}</span>`;
 }
@@ -160,7 +178,7 @@ export function visualHtml(p: Progresso, t: TelaVisual, signo: Signo, perfil: Pe
   if (t.aba === 'gemas' && !loja) t = { ...t, aba: 'avatar' };
   const aba = t.aba;
   if (aba === 'gemas') return molduraHtml(p, t, gemasHtml(t), true);
-  const todos = aba === 'tabuleiro' ? TABULEIROS : aba === 'duelo' ? CAMPEOES : AVATARES;
+  const todos = aba === 'tabuleiro' ? TABULEIROS : aba === 'duelo' ? CAMPEOES : aba === 'final' ? EFEITOS : AVATARES;
   const lista = todos.filter(i => (loja ? !!i.preco : temVisual(p, i.id)));
   const usando = p.visual[aba] || (aba === 'avatar' ? `av-sg-${signo}` : '');
   const sel = (t.sel && lista.some(i => i.id === t.sel) ? itemVisual(t.sel) : undefined)
@@ -203,8 +221,8 @@ export function visualHtml(p: Progresso, t: TelaVisual, signo: Signo, perfil: Pe
 
 /** Título, moedas, abas e atalho (Loja ⇄ Personalizar) em volta do conteúdo. */
 function molduraHtml(p: Progresso, t: TelaVisual, conteudo: string, loja: boolean): string {
-  const lista: (TipoVisual | 'gemas')[] = loja ? ['gemas', 'avatar', 'duelo', 'tabuleiro'] : ['avatar', 'duelo', 'tabuleiro'];
-  const ICONE: Record<string, string> = { gemas: '💎', avatar: '👤', duelo: '👑', tabuleiro: '🎴' };
+  const lista: (TipoVisual | 'gemas')[] = loja ? ['gemas', 'avatar', 'duelo', 'final', 'tabuleiro'] : ['avatar', 'duelo', 'final', 'tabuleiro'];
+  const ICONE: Record<string, string> = { gemas: '💎', avatar: '👤', duelo: '👑', final: '💥', tabuleiro: '🎴' };
   const abas = lista.map(a => `<button class="vs-aba${a === t.aba ? ' on' : ''}${a === 'gemas' ? ' aba-gemas' : ''}" data-act="vis-aba" data-a="${a}" aria-pressed="${a === t.aba}"><span aria-hidden="true">${ICONE[a]}</span> ${a === 'gemas' ? T.vis.gemas : T.vis.abas[a]}</button>`).join('');
   const atalho = loja
     ? `<button class="btn rc vs-atalho" data-act="personalizar">✏️ ${T.vis.personalizar}</button>`

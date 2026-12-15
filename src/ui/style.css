@@ -4072,3 +4072,17 @@ body:has(> .desafio) #app *,#app:has(> .desafio) .hub *{animation-play-state:pau
 .ov.visual .vs-palco .pv-av.grande{height:min(100%,230px);max-height:100%}
 .ov.visual .vs-palco .pv-camp.grande{height:min(100%,260px);max-height:100%}
 .pv-camp.grande video{left:0;bottom:0;width:100%;height:100%;translate:none;object-fit:contain;object-position:50% 100%}
+
+/* ===== Efeitos de Vitória: o efeito do vencedor cai no lado de quem perdeu; o lado só desce e racha quando ele acerta ===== */
+.fx-fim{grid-row:1/4;align-self:center;justify-self:center;width:150%;max-width:none;aspect-ratio:1;object-fit:cover;position:relative;z-index:40;
+  pointer-events:none}
+.fx-fim.fx-p{grid-column:1/4}.fx-fim.fx-e{grid-column:5/8}
+.board.com-fx.desaba-p .plat.mine,.board.com-fx.desaba-p .cell.mine,.board.com-fx.desaba-p .plat.mine .racha,.board.com-fx.desaba-p .cell.mine .unit,
+.board.com-fx.desaba-e .plat.theirs,.board.com-fx.desaba-e .cell.theirs,.board.com-fx.desaba-e .plat.theirs .racha,.board.com-fx.desaba-e .cell.theirs .unit{animation-delay:var(--fx-atraso)}
+/* Loja/Personalizar */
+.pv-fx{position:relative;display:block;width:96px;aspect-ratio:1;border-radius:10px;overflow:hidden;background:#000;box-shadow:inset 0 0 0 1px #fff3}
+.pv-fx img,.pv-fx video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pv-fx .pv-racha{position:absolute;inset:0}.pv-fx .pv-racha img.r{inset:10%;width:80%;height:80%;filter:drop-shadow(0 0 3px #ff9a4a88)}
+.ov.visual .vs-item .pv-fx{width:auto;height:var(--pv-h)}
+.ov.visual .vs-palco:has(.pv-fx.grande){flex:1 1 0;height:auto;min-height:var(--pv-g);display:grid;place-items:center}
+.ov.visual .vs-palco .pv-fx.grande{width:auto;height:min(100%,240px);max-height:100%}

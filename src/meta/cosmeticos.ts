@@ -5,7 +5,7 @@ import { ORDER } from '../data/signos';
 import type { Signo } from '../data/schema';
 import type { Progresso } from './progresso';
 
-export type TipoVisual = 'tabuleiro' | 'avatar' | 'duelo';
+export type TipoVisual = 'tabuleiro' | 'avatar' | 'duelo' | 'final';
 export type Moeda = 'poeira' | 'gemas';
 export type RaridadeVisual = 'c' | 'r' | 'e' | 'l';
 
@@ -29,6 +29,8 @@ export interface ItemVisual {
   /** null = grátis. */
   preco: { m: Moeda; v: number } | null;
   tab?: TemaTabuleiro;
+  /** Efeito de Vitória: quanto tempo (ms) depois do começo do vídeo ele "acerta" o tabuleiro (aí o lado de quem perdeu desce e racha). */
+  atraso?: number;
   /** Avatar ou campeão: criatura (id da carta); avatar sem criatura = medalhão do signo. */
   cid?: string;
   signo?: Signo;
@@ -105,14 +107,27 @@ export const AVATARES: readonly ItemVisual[] = [
   ...ORDER.map((s): ItemVisual => ({ id: `av-sg-${s}`, tipo: 'avatar', n: ['Medalhão', 'Medallion'], r: 'c', preco: p(PRECO_MEDALHAO), signo: s })),
 ];
 
-export const VISUAIS: readonly ItemVisual[] = [...TABULEIROS, ...AVATARES, ...CAMPEOES];
+/**
+ * Efeitos de Vitória: o que cai sobre o lado de quem perdeu no fim da partida (o do vencedor).
+ * O Racho (grátis) é o efeito de sempre; os outros são vídeos (img/efeitos/<id>.webm) e custam Gemas.
+ */
+export const EFEITO_PADRAO = 'fx-racha';
+export const EFEITOS: readonly ItemVisual[] = [
+  { id: EFEITO_PADRAO, tipo: 'final', n: ['Racho Clássico', 'Classic Crack'], r: 'c', preco: null },
+  { id: 'fx-meteoro', tipo: 'final', n: ['Meteoro Estelar', 'Star Meteor'], r: 'e', preco: g(100), atraso: 3000 },
+  { id: 'fx-gelo', tipo: 'final', n: ['Prisão de Gelo', 'Ice Prison'], r: 'e', preco: g(100), atraso: 1300 },
+  { id: 'fx-julgamento', tipo: 'final', n: ['Julgamento Celeste', 'Celestial Judgment'], r: 'l', preco: g(150), atraso: 4200 },
+  { id: 'fx-buraco', tipo: 'final', n: ['Buraco Negro', 'Black Hole'], r: 'l', preco: g(150), atraso: 1200 },
+];
+
+export const VISUAIS: readonly ItemVisual[] = [...TABULEIROS, ...AVATARES, ...CAMPEOES, ...EFEITOS];
 const POR_ID = new Map(VISUAIS.map(i => [i.id, i]));
 export const itemVisual = (id: string): ItemVisual | undefined => POR_ID.get(id);
 
-export const PADRAO: Record<TipoVisual, string> = { tabuleiro: 'tab-classico', avatar: '', duelo: CAMPEAO_AUTO };
+export const PADRAO: Record<TipoVisual, string> = { tabuleiro: 'tab-classico', avatar: '', duelo: CAMPEAO_AUTO, final: EFEITO_PADRAO };
 
 /** O que o jogador tem e está usando. avatar '' = medalhão do signo do deck. */
-export interface EstadoVisual { tem: string[]; tabuleiro: string; avatar: string; duelo: string }
+export interface EstadoVisual { tem: string[]; tabuleiro: string; avatar: string; duelo: string; final: string }
 export const visualPadrao = (): EstadoVisual => ({ tem: [], ...PADRAO });
 
 /** Confere o que veio salvo (itens que não existem mais saem). */
@@ -126,6 +141,7 @@ export function normalizarVisual(raw: unknown): EstadoVisual {
   if (typeof r.avatar === 'string' && r.avatar.startsWith('av-sg-') && POR_ID.has(r.avatar) && !v.tem.includes(r.avatar)) v.tem.push(r.avatar);
   if (ok(r.tabuleiro, 'tabuleiro')) v.tabuleiro = r.tabuleiro!;
   if (ok(r.duelo, 'duelo')) v.duelo = r.duelo!;
+  if (ok(r.final, 'final')) v.final = r.final!;
   if (r.avatar === '' || ok(r.avatar, 'avatar')) v.avatar = r.avatar ?? '';
   return v;
 }
@@ -169,6 +185,12 @@ export function usarVisual(p0: Progresso, id: string): Progresso {
 }
 
 /** Tabuleiro de um jogador da arena (bot): quase metade usa o clássico; os outros, um dos que estão à venda. */
+/** Efeito de Vitória de um jogador da arena (bot): metade usa o Racho; os outros, um dos que estão à venda. */
+export function efeitoDoBot(sorte: number): string {
+  const pagos = EFEITOS.filter(e => e.preco);
+  return sorte < 0.5 ? EFEITO_PADRAO : pagos[Math.floor(((sorte - 0.5) / 0.5) * pagos.length) % pagos.length].id;
+}
+
 export function tabuleiroDoBot(sorte: number): string {
   const pagos = TABULEIROS.filter(t => t.preco);
   return sorte < 0.45 ? 'tab-classico' : pagos[Math.floor(((sorte - 0.45) / 0.55) * pagos.length) % pagos.length].id;
