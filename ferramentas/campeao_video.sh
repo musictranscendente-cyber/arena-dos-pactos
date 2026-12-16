@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Transforma o vídeo de apresentação de um campeão (Grok, fundo verde ou magenta) na animação da tela de VS.
 # Uso:  bash ferramentas/campeao_video.sh <video.mp4> <id-da-carta>   (fundo verde ou magenta: a cor é lida do canto do vídeo)
-# Opções: CRF=41 (arquivo menor), BORDA=60 (suaviza o que foi cortado pela borda do vídeo), SIM=0.25 (apaga também fundo que clareou), BLEND=0.15 (brilho da borda mais transparente), DESPILL=0 (não neutraliza o verde da borda)
+# Opções: DEST=src/ui/img/emotes ALTURA=240 (emoticons), CRF=41 (arquivo menor), BORDA=60 (suaviza o que foi cortado pela borda do vídeo), SIM=0.25 (apaga também fundo que clareou), BLEND=0.15 (brilho da borda mais transparente), DESPILL=0 (não neutraliza o verde da borda)
 # Gera: src/ui/img/campeoes/<id>.webm  (vídeo VP9 com fundo transparente, em loop, 480 px de altura, sem som)
 set -euo pipefail
 VIDEO="$1"; ID="$2"
-ALTURA=${ALTURA:-480}; CRF=${CRF:-36}
+ALTURA=${ALTURA:-480}; CRF=${CRF:-36}; DEST=${DEST:-src/ui/img/campeoes}
 TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
 # cor do fundo: a do canto do primeiro quadro (o Grok não usa o verde exato)
 ffmpeg -v error -y -i "$VIDEO" -frames:v 1 "$TMP/q.png"
@@ -30,7 +30,7 @@ if [ "${BORDA:-0}" -gt 0 ]; then
   read -r VW VH <<<"$(identify -format '%w %h' "$TMP/q.png")"
   X=0; W=$VW; H=$((Y + H)); Y=0
 fi
-mkdir -p src/ui/img/campeoes
+mkdir -p "$DEST"
 ffmpeg -v error -y -i "$VIDEO" -vf "$FILTRO,crop=$W:$H:$X:$Y,scale=-2:$ALTURA:flags=lanczos,format=yuva420p" \
-  -c:v libvpx-vp9 -b:v 0 -crf $CRF -row-mt 1 -an "src/ui/img/campeoes/$ID.webm"
-echo "src/ui/img/campeoes/$ID.webm  (cor $HEX, recorte ${W}x${H}+$X+$Y)  $(du -h "src/ui/img/campeoes/$ID.webm" | cut -f1)"
+  -c:v libvpx-vp9 -b:v 0 -crf $CRF -row-mt 1 -an "$DEST/$ID.webm"
+echo "$DEST/$ID.webm  (cor $HEX, recorte ${W}x${H}+$X+$Y)  $(du -h "$DEST/$ID.webm" | cut -f1)"

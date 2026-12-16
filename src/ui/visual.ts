@@ -141,8 +141,13 @@ function previaEfeito(i: ItemVisual, grande = false): string {
   return `<span class="pv-fx${grande ? ' grande' : ''}">${fig}</span>`;
 }
 
-/** Emoticon: o balão com o emoji (os básicos). */
+/** Emoticons animados: vídeo com fundo transparente (img/emotes/<id>.webm). */
+const VIDEOS_EMOTE = Object.fromEntries(Object.entries(import.meta.glob('./img/emotes/*.webm', { eager: true, import: 'default', query: '?url' }) as Record<string, string>)
+  .map(([k, v]) => [k.replace(/^.*\/|\.webm$/g, ''), v]));
+/** Emoticon: o personagem animado (os comprados) ou o emoji (os básicos). */
 export function emoteHtml(i: ItemVisual, cls = ''): string {
+  const v = VIDEOS_EMOTE[i.id];
+  if (v) return `<span class="emo anim ${cls}"><video src="${v}" autoplay muted loop playsinline disablepictureinpicture preload="auto" aria-hidden="true"></video></span>`;
   return `<span class="emo ${cls}"><b aria-hidden="true">${i.emoji ?? '💬'}</b></span>`;
 }
 

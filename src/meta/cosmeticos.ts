@@ -134,6 +134,13 @@ export const EMOTES: readonly ItemVisual[] = [
   { id: 'em-uau', tipo: 'emote', n: ['Uau!', 'Wow!'], r: 'c', preco: null, emoji: '😮' },
   { id: 'em-grr', tipo: 'emote', n: ['Grrr!', 'Grrr!'], r: 'c', preco: null, emoji: '😤' },
   { id: 'em-gg', tipo: 'emote', n: ['Bom jogo!', 'Good game!'], r: 'c', preco: null, emoji: '🤝' },
+  // animados (vídeo em img/emotes/<id>.webm), com personagens do jogo
+  { id: 'em-carneiro', tipo: 'emote', n: ['Vitória!', 'Victory!'], r: 'e', preco: g(50), emoji: '🐏' },
+  { id: 'em-caranguejo', tipo: 'emote', n: ['Buááá!', 'Waaah!'], r: 'e', preco: g(50), emoji: '😭' },
+  { id: 'em-leao', tipo: 'emote', n: ['Tranquilo', 'Too cool'], r: 'e', preco: g(50), emoji: '😎' },
+  { id: 'em-tempestade', tipo: 'emote', n: ['Que raiva!', 'So mad!'], r: 'e', preco: g(50), emoji: '😡' },
+  { id: 'em-peixes', tipo: 'emote', n: ['Amei!', 'Love it!'], r: 'e', preco: g(50), emoji: '😍' },
+  { id: 'em-escorpiao', tipo: 'emote', n: ['Muahaha!', 'Mwahaha!'], r: 'e', preco: g(50), emoji: '😈' },
 ];
 export const EMOTES_BASICOS: readonly string[] = EMOTES.filter(e => !e.preco).map(e => e.id);
 
