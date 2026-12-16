@@ -93,10 +93,11 @@ b{font-weight:800}
 /* animações de combate */
 /* ataque em dois tempos: prepara (recua) e avança; depois segura o golpe enquanto o dano aparece e volta.
    Quem ataca de longe (.ranged) quase não sai do lugar: o projétil é que viaja. */
-.cell.atk .unit{--dir:1;--reach:30%;animation:windup .74s linear forwards;will-change:transform}
-.cell.strike .unit{--dir:1;--reach:30%;animation:recover .62s linear;will-change:transform}
-.cell.atk .unit.foe,.cell.strike .unit.foe{--dir:-1}
-.cell.ranged .unit{--reach:5%}
+.unit .golpe{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.cell.atk .unit .golpe{--dir:1;--reach:30%;animation:windup .74s linear forwards;will-change:transform}
+.cell.strike .unit .golpe{--dir:1;--reach:30%;animation:recover .62s linear;will-change:transform}
+.cell.atk .unit.foe .golpe,.cell.strike .unit.foe .golpe{--dir:-1}
+.cell.ranged .unit .golpe{--reach:5%}
 /* ordem de profundidade: a fileira de baixo (mais perto) fica sempre na frente; quem ataca só passa à frente
    dos vizinhos da MESMA fileira */
 .cell{z-index:calc(var(--z,1) * 10 + var(--zd,0))}
@@ -339,7 +340,7 @@ body.rot.land #app{height:auto}
   .impacto,.vinheta,.morte-onda,.morte-alma{display:none}
   @keyframes fade{to{opacity:0}}
   .card.sel{transform:none}
-  .cell.atk .unit,.cell.strike .unit,.hit,.cell.ok,.btn.go:not(:disabled),.fig.has-art .art.parado,.unit .fig .emo,.unit .fig{animation:none}
+  .cell.atk .unit .golpe,.cell.strike .unit .golpe,.hit,.cell.ok,.btn.go:not(:disabled),.fig.has-art .art.parado,.unit .fig .emo,.unit .fig{animation:none}
 }
 .land .pips{display:none}
 

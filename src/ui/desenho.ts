@@ -239,7 +239,8 @@ function cellHtml(v: View, side: Side, l: number, d: number): string {
     inner = `<div class="unit ${side === 'e' ? 'foe' : ''} r-${c.r}${esc ? ' com-arte' : ''}" style="--rc:${RACES[c.race].c}${esc ? `;--s:${esc}` : ''}">`
       + '<span class="aura"></span>'
       + (u.pending ? '<span class="pnd">⏳</span>' : '')
-      + figHtml(c, u.cid, pose, u.uid)
+      // só a figura avança no ataque (o golpe): ataque, vida e habilidades ficam parados no lugar
+      + `<span class="golpe">${figHtml(c, u.cid, pose, u.uid)}</span>`
       + (fichas.length ? `<span class="kws">${fichas.join('')}</span>` : '')
       + `<b class="a${compara(atk, c.type === 'unit' ? c.atk : atk)}">${atk}</b><b class="h${compara(u.hp, c.type === 'unit' ? c.hp : u.hp)}">${u.hp}</b></div>`;
   }
