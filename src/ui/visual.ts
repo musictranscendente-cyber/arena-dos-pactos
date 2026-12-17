@@ -251,13 +251,13 @@ export function visualHtml(p: Progresso, t: TelaVisual, signo: Signo, perfil: Pe
 /** Título, moedas, abas e atalho (Loja ⇄ Personalizar) em volta do conteúdo. */
 function molduraHtml(p: Progresso, t: TelaVisual, conteudo: string, loja: boolean): string {
   const lista: (TipoVisual | 'gemas')[] = loja ? ['gemas', 'avatar', 'duelo', 'final', 'emote', 'tabuleiro'] : ['avatar', 'duelo', 'final', 'emote', 'tabuleiro'];
-  const ICONE: Record<string, string> = { gemas: '💎', avatar: '👤', duelo: '👑', final: '💥', emote: '💬', tabuleiro: '🎴' };
+  const ICONE: Record<string, string> = { gemas: ic('gema'), avatar: ic('avatar'), duelo: ic('campeao'), final: ic('finalizacao'), emote: ic('emoticons'), tabuleiro: ic('tabuleiros') };
   const abas = lista.map(a => `<button class="vs-aba${a === t.aba ? ' on' : ''}${a === 'gemas' ? ' aba-gemas' : ''}" data-act="vis-aba" data-a="${a}" aria-pressed="${a === t.aba}"><span aria-hidden="true">${ICONE[a]}</span> ${a === 'gemas' ? T.vis.gemas : T.vis.abas[a]}</button>`).join('');
   const atalho = loja
-    ? `<button class="btn rc vs-atalho" data-act="personalizar">✏️ ${T.vis.personalizar}</button>`
-    : `<button class="btn rc vs-atalho" data-act="loja">🛒 ${T.vis.irLoja}</button>`;
+    ? `<button class="btn rc vs-atalho" data-act="personalizar">${ic('editar', 'ic-bt')}${T.vis.personalizar}</button>`
+    : `<button class="btn rc vs-atalho" data-act="loja">${ic('loja', 'ic-bt')}${T.vis.irLoja}</button>`;
   return `<div class="ov visual cosmo-fundo ${loja ? 'modo-loja' : 'modo-meus'}"><div class="panel wide vs-painel">`
-    + `<div class="gtop vs-topo"><h2 class="titulo-faixa"><span class="vs-tit-ic" aria-hidden="true">${loja ? '🛒' : '✏️'}</span>${loja ? T.vis.titulo : T.vis.personalizar}</h2>${moedasHtml(p)}<button class="m-fecha" data-act="fechar" aria-label="${T.sair}">✕</button></div>`
+    + `<div class="gtop vs-topo"><h2 class="titulo-faixa"><span class="vs-tit-ic" aria-hidden="true">${ic(loja ? 'loja' : 'editar')}</span>${loja ? T.vis.titulo : T.vis.personalizar}</h2>${moedasHtml(p)}<button class="m-fecha" data-act="fechar" aria-label="${T.sair}">✕</button></div>`
     + `<div class="vs-abas">${abas}${atalho}</div>${conteudo}</div></div>`;
 }
 

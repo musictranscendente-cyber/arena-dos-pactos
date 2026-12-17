@@ -33,7 +33,7 @@ export function tempoAteMeiaNoite(agora: Date): string {
 }
 
 const ICONE_MISSAO: Record<string, string> = {
-  vitoria: '🏆', partida: '🎮', invocar: '⚔️', magia: '📖', queimar: '🔥', danoHeroi: '💥', abater: '💀', fase: '🗺️', compartilhar: '📤',
+  vitoria: ic('trofeu'), partida: ic('batalha'), invocar: ic('ataque'), magia: ic('regras'), queimar: ic('queimar'), danoHeroi: ic('finalizacao'), abater: ic('derrota'), fase: ic('campanha'), compartilhar: ic('compartilhar'),
 };
 
 export function missoesHtml(p: Progresso, dia: string, tm: TelaMissoes = { ajuda: false, trocar: null }, agora = new Date()): string {
@@ -62,7 +62,7 @@ export function missoesHtml(p: Progresso, dia: string, tm: TelaMissoes = { ajuda
       : `<span class="ms-estado bloq" title="${T.trocaUsada}">🔒 ${T.trocaUsada}</span>`;
     const conf = tm.trocar === m.id && !md.coletada && !p.missoes.trocou
       ? `<div class="ms-conf" role="alertdialog"><p>${T.trocarPergunta}</p><span><button class="btn rc mini" data-act="mtrocar-nao">${T.cancelar}</button><button class="btn go mini" data-act="mtrocar-ok" data-id="${m.id}">${T.confirmar}</button></span></div>` : '';
-    return `<div class="ms-m${md.coletada ? ' ok resgatada' : ok ? ' ok pronta' : ''}${comp ? ' comp' : ''}"><span class="ms-ic" aria-hidden="true">${ICONE_MISSAO[m.tipo] ?? '⭐'}</span>`
+    return `<div class="ms-m${md.coletada ? ' ok resgatada' : ok ? ' ok pronta' : ''}${comp ? ' comp' : ''}"><span class="ms-ic" aria-hidden="true">${ICONE_MISSAO[m.tipo] ?? ic('pontos')}</span>`
       + `<div class="ms-txt"><b>${T.missaoTexto[m.id]?.(m.alvo) ?? m.id}</b>`
       + `<span class="ms-barra" role="progressbar" aria-valuemin="0" aria-valuemax="${m.alvo}" aria-valuenow="${feita}"><i style="width:${pct}%"></i><em>${feita}/${m.alvo}</em></span></div>`
       + `<span class="ms-premio">+${m.poeira} ${ic('poeira')}</span><span class="ms-acao">${acao}</span>${conf}</div>`;

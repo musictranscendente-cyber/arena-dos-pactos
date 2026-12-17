@@ -4177,3 +4177,25 @@ body:has(> .desafio) #app *,#app:has(> .desafio) .hub *{animation-play-state:pau
 .pv-emo .emo.anim img{width:100%;height:100%}
 /* vídeo sem controles nem ícone de play do navegador */
 video::-webkit-media-controls,video::-webkit-media-controls-start-playback-button,video::-webkit-media-controls-overlay-play-button{display:none!important;-webkit-appearance:none}
+
+/* ícones desenhados da Ranqueada: emblemas das ligas e coroas do pódio */
+.liga-img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 3px 4px #000a);pointer-events:none}
+.liga-img.ic{display:inline-block;width:auto;height:1.4em;vertical-align:-.38em}
+.rk-emblema.com-img,.ov.ranking .rk-emblema.com-img{background:none;border:0;border-radius:0;box-shadow:none;padding:0}
+.ov.ranking .rk-emblema.com-img{width:clamp(80px,24vmin,140px);height:clamp(80px,24vmin,140px)}
+.rk-premio .rk-emblema.com-img{width:120px;height:120px;margin:0 auto}
+.rk-liga .liga-img{width:24px;height:24px}
+.rk-l.p1 .rk-pos::before,.rk-l.p2 .rk-pos::before,.rk-l.p3 .rk-pos::before{content:none}
+.rk-pos .rk-coroa{height:1.35em;margin-right:3px;vertical-align:-.35em}
+.rk-meus i .ic{height:1.2em}
+@media (max-height:420px){.ov.ranking .rk-emblema.com-img{width:76px;height:76px}}
+/* ícones desenhados nos botões e abas */
+.vs-aba .ic,.cfg-aba .ic{height:1.45em;vertical-align:-.4em}
+.ms-ic .ic{height:1.35em}
+.cfg-lapis .ic{height:1.4em;vertical-align:-.35em}
+.rotbtn .ic{height:1.25em}
+.hub-som .ic{height:1.5em;vertical-align:0}
+.vs-tit-ic .ic,.rg-tit-ic .ic,.cfg-ic .ic,.rk-taca .ic{height:1.2em;vertical-align:-.25em}
+.cfg-v2 .cfg-aba span .ic{height:20px;max-width:24px;vertical-align:middle}
+/* habilidades sempre atrás da criatura: as do rival (que olham para a esquerda) ficam do lado direito */
+.unit.foe .kws,.land .unit.foe .kws{left:auto;right:5px;justify-content:flex-end}

@@ -902,7 +902,7 @@ function desenhar(): void {
 /** Botões da tela final na campanha: próxima fase (se venceu) ou tentar de novo, e voltar ao mapa. */
 function botoesFim(m: Match): string | undefined {
   if (ultimo?.modo === 'ranqueada') {
-    return `<button class="btn go" data-act="rk-de-novo">⚔️ ${T.rank.proximaPartida}</button><span class="fim2-linha"><button class="btn rc fim2-roxo" data-act="rk-ver">🏆 ${T.rank.verRanking}</button><button class="btn rc fim2-menu" data-act="menu">🏠 ${T.menuPrincipal}</button></span>`;
+    return `<button class="btn go" data-act="rk-de-novo">${ic('jogar-rank', 'ic-bt')}${T.rank.proximaPartida}</button><span class="fim2-linha"><button class="btn rc fim2-roxo" data-act="rk-ver">${ic('trofeu', 'ic-bt')}${T.rank.verRanking}</button><button class="btn rc fim2-menu" data-act="menu">${ic('inicio', 'ic-bt')}${T.menuPrincipal}</button></span>`;
   }
   if (ultimo?.modo !== 'campanha') return undefined;
   const prox = m.g.result === 'p' && ultimo.fase < FASES;
@@ -912,7 +912,7 @@ function botoesFim(m: Match): string | undefined {
   return concluido + (prox ? `<button class="btn go" data-act="proxfase">${T.proximaFaseN(ultimo.fase + 1)}</button>`
     : m.concluiu && seguinte ? `<button class="btn go" data-act="proxmundo" data-r="${seguinte}">${T.proximoMundo(RACES[seguinte].n)}</button>`
     : `<button class="btn go" data-act="again">${m.g.result === 'p' ? T.revanche : T.tentarDeNovo}</button>`)
-    + `<span class="fim2-linha"><button class="btn rc" data-act="mapa">${T.mapa}</button><button class="btn rc fim2-menu" data-act="menu">🏠 ${T.menuPrincipal}</button></span>`;
+    + `<span class="fim2-linha"><button class="btn rc" data-act="mapa">${T.mapa}</button><button class="btn rc fim2-menu" data-act="menu">${ic('inicio', 'ic-bt')}${T.menuPrincipal}</button></span>`;
 }
 
 /** Magias sem alvo já preparadas nesta rodada (aparecem paradas ao lado do campo até a Batalha). */

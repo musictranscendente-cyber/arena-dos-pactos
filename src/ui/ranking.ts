@@ -7,7 +7,7 @@ import type { DeckMontado } from '../engine';
 import { LIGAS, ligaDe, type Classificacao, type Linha, type Rival } from '../meta/ranking';
 import type { PremioTemporada, SituacaoRanking } from '../services/ranking';
 import { figuraJogador } from './desafio';
-import { sg as sgImg } from './icones';
+import { ic, ligaImg, sg as sgImg } from './icones';
 import { campeaoFig, criatura, nomeDeckMontado } from './menu';
 import { avatarHtml, campeaoCid } from './visual';
 
@@ -17,12 +17,12 @@ const esc = (s: string) => s.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 export const nomeLiga = (i: number) => T.rank.ligas[LIGAS[i].id];
 /** Ícone + nome da liga ("🌙 Lua"). */
 export const ligaNome = (i: number) => `${LIGAS[i].i} ${nomeLiga(i)}`;
-export const ligaHtml = (i: number) => `<span class="rk-liga l-${LIGAS[i].id}" title="${T.rank.liga(nomeLiga(i))}">${LIGAS[i].i}</span>`;
+export const ligaHtml = (i: number) => `<span class="rk-liga l-${LIGAS[i].id}" title="${T.rank.liga(nomeLiga(i))}">${ligaImg(LIGAS[i].id)}</span>`;
 
 function linhaHtml(l: Linha, pos: number): string {
   return `<li class="rk-l${l.eu ? ' eu' : ''}${pos <= 3 ? ` p${pos}` : ''}" style="--rc:${RACES[l.signo].c}">`
-    + `<b class="rk-pos">${num(pos)}</b><i class="rk-sg">${avatarHtml(l.avatar, l.signo)}</i>`
-    + `<span class="rk-nome">${l.eu ? `${esc(l.nome)} <small>(${T.rank.voce})</small>` : esc(l.nome)}${l.trofeus ? ` <small class="rk-trofeu">🏆${l.trofeus > 1 ? l.trofeus : ''}</small>` : ''}</span>`
+    + `<b class="rk-pos">${pos <= 3 ? ic(`top${pos}` as 'top1', 'rk-coroa') : ''}${num(pos)}</b><i class="rk-sg">${avatarHtml(l.avatar, l.signo)}</i>`
+    + `<span class="rk-nome">${l.eu ? `${esc(l.nome)} <small>(${T.rank.voce})</small>` : esc(l.nome)}${l.trofeus ? ` <small class="rk-trofeu">${ic('trofeu')}${l.trofeus > 1 ? l.trofeus : ''}</small>` : ''}</span>`
     + `${ligaHtml(ligaDe(l.pontos))}<b class="rk-pts">${num(l.pontos)}</b></li>`;
 }
 
@@ -32,8 +32,8 @@ export type AcessoRanking = 'sim' | 'conta' | 'indisponivel';
 export function rankingHtml(sit: SituacaoRanking, cls: Classificacao | null, acesso: AcessoRanking, moedas = ''): string {
   const t = sit.temporada, r = RACES[t.signo];
   const dias = Math.max(1, Math.ceil((t.fim - Date.now()) / 86400_000));
-  const topo = `<div class="gtop rk-topo"><h2 class="titulo-faixa"><span class="rk-taca" aria-hidden="true">🏆</span>${T.rank.titulo}</h2>`
-    + `<small class="rk-temp">${sgImg(t.signo)} ${T.rank.temporada(r.n)} · ${T.rank.termina(dias)}</small>`
+  const topo = `<div class="gtop rk-topo"><h2 class="titulo-faixa"><span class="rk-taca" aria-hidden="true">${ic('trofeu')}</span>${T.rank.titulo}</h2>`
+    + `<small class="rk-temp">${sgImg(t.signo)} ${T.rank.temporada(r.n)} · ${ic('temporada')} ${T.rank.termina(dias)}</small>`
     + `<span class="rk-topo-dir">${moedas}<button class="m-fecha" data-act="fechar" aria-label="${T.sair}">✕</button></span></div>`;
   let eu: string;
   if (acesso === 'indisponivel') eu = `<p class="rk-aviso">${T.rank.indisponivel}</p>`;
@@ -43,20 +43,20 @@ export function rankingHtml(sit: SituacaoRanking, cls: Classificacao | null, ace
   else {
     const m = sit.meu, li = ligaDe(m.pontos), prox = LIGAS[li + 1];
     const pct = prox ? Math.round(100 * (m.pontos - LIGAS[li].min) / (prox.min - LIGAS[li].min)) : 100;
-    eu = `<div class="rk-emblema l-${LIGAS[li].id}"><span>${LIGAS[li].i}</span></div>`
+    eu = `<div class="rk-emblema com-img l-${LIGAS[li].id}">${ligaImg(LIGAS[li].id)}</div>`
       + `<b class="rk-ligaNome">${T.rank.liga(nomeLiga(li))}</b>`
-      + `<div class="rk-meus"><span><i aria-hidden="true">🏅</i><small>${T.rank.posicao}</small><b>#${num(cls.posicao)}</b></span><span><i aria-hidden="true">⭐</i><small>${T.rank.pontos}</small><b>${num(m.pontos)}</b></span></div>`
+      + `<div class="rk-meus"><span><i aria-hidden="true">${ic('posicao')}</i><small>${T.rank.posicao}</small><b>#${num(cls.posicao)}</b></span><span><i aria-hidden="true">${ic('pontos')}</i><small>${T.rank.pontos}</small><b>${num(m.pontos)}</b></span></div>`
       + `<div class="rk-barra"><i style="width:${pct}%"></i></div>`
       + `<small class="rk-falta">${prox ? T.rank.proxima(prox.min - m.pontos, nomeLiga(li + 1)) : T.rank.topo}</small>`
-      + `<small class="rk-vd">${T.rank.vd(m.vitorias, m.derrotas)}${m.seguidas >= 2 ? ` · ${T.rank.sequencia(m.seguidas)}` : ''}</small>`
-      + `<button class="btn go rk-jogar" data-act="rk-jogar"><span aria-hidden="true">⚔️</span> ${T.rank.jogar}</button>`;
+      + `<small class="rk-vd">${T.rank.vd(m.vitorias, m.derrotas)}${m.seguidas >= 2 ? ` · ${T.rank.sequencia(m.seguidas).replace('🔥', ic('sequencia'))}` : ''}</small>`
+      + `<button class="btn go rk-jogar" data-act="rk-jogar">${ic('jogar-rank', 'ic-bt')} ${T.rank.jogar}</button>`;
   }
   const lista = cls ? cls.top.map((l, i) => linhaHtml(l, i + 1)).join('') : '';
   const fixo = cls?.eu && cls.posicao > cls.top.length
     ? `<ol class="rk-lista rk-fixo">${linhaHtml(cls.eu!, cls.posicao)}</ol>`
     : '';
   // achar a própria posição rápido: dentro do Top 100, um botão rola a lista até a sua linha
-  const minha = cls?.eu && cls.posicao <= cls.top.length ? `<button class="rk-minha" data-act="rk-minha">📍 ${T.rank.minhaPosicao}</button>` : '';
+  const minha = cls?.eu && cls.posicao <= cls.top.length ? `<button class="rk-minha" data-act="rk-minha">${ic('minha-posicao')} ${T.rank.minhaPosicao}</button>` : '';
   return `<div class="ov ranking cosmo-fundo"><div class="panel wide rk-painel painel-cosmico" style="--rc:${r.c}">${topo}`
     + `<div class="rk-corpo"><div class="rk-eu">${eu}<p class="rk-regras">${T.rank.regras}</p></div>`
     + `<div class="rk-direita"><div class="rk-lista-topo"><b class="rk-lista-tit">${T.rank.rankingTemporada}</b>${minha}</div><ol class="rk-lista">${lista}</ol>${fixo}</div></div></div></div>`;
@@ -100,22 +100,22 @@ export function vsRankHtml(deck: DeckMontado, rival: Rival, meus: number, tempo:
   const roda = ORDER.map((k, i) => `<i style="--a:${i * 30}deg">${RACES[k].g}</i>`).join('');
   return `<div class="desafio t-rank vs2${saindo ? ' sai' : ''}" data-act="desafio-ir" style="--rc:${RACES[rival.signo].c};--rj:${RACES[a].c};--tempo:${tempo}ms" role="dialog" aria-label="${T.rank.achou}">`
     + '<div class="vs2-fundo" aria-hidden="true"></div><div class="df-raios"></div><div class="vs2-chao" aria-hidden="true"></div>'
-    + `<div class="df-topo"><span class="vs2-logo" role="img" aria-label="Cosmic Citadel"></span><small class="vs2-modo"><span aria-hidden="true">🏆</span>${T.rank.titulo}</small><b>${T.rank.achou}</b></div>`
+    + `<div class="df-topo"><span class="vs2-logo" role="img" aria-label="Cosmic Citadel"></span><small class="vs2-modo">${ic('trofeu')}${T.rank.titulo}</small><b>${T.rank.achou}</b></div>`
     + `<div class="df-lado df-voce"><div class="df-fig">${fj ? (comprado ? campeaoFig(fj, 'df-img') : criatura(fj, 'df-img')) : ''}</div>`
     + `<span class="df-sg">${sg(a)}${b !== a ? sg(b) : ''}</span><b class="vs2-nome">${esc(nome || T.voce)}</b>`
-    + `<small class="vs2-info"><span>${LIGAS[lm].i} ${num(meus)} ${T.rank.pontos}</span><span>${nomeDeckMontado(deck)}</span></small></div>`
+    + `<small class="vs2-info"><span>${ligaImg(LIGAS[lm].id, 'ic')} ${num(meus)} ${T.rank.pontos}</span><span>${nomeDeckMontado(deck)}</span></small></div>`
     + `<div class="df-vs"><span class="vs2-feixe" aria-hidden="true"></span><span class="vs2-roda" aria-hidden="true">${roda}</span><span class="vs2-orbe">VS</span></div>`
     + `<div class="df-lado df-rival"><div class="df-fig">${fr ? campeaoFig(fr, 'df-img', true) : sgImg(rival.signo, 'df-emoji')}</div>`
     + `<span class="df-sg">${sg(rival.signo)}${rival.signo2 !== rival.signo ? sg(rival.signo2) : ''}</span><b class="vs2-nome">${esc(rival.nome)}</b>`
-    + `<small class="vs2-info"><span>${LIGAS[li].i} ${T.rank.liga(nomeLiga(li))}</span><span>${num(rival.pontos)} ${T.rank.pontos}</span></small></div>`
+    + `<small class="vs2-info"><span>${ligaImg(LIGAS[li].id, 'ic')} ${T.rank.liga(nomeLiga(li))}</span><span>${num(rival.pontos)} ${T.rank.pontos}</span></small></div>`
     + `<div class="df-dica"><i aria-hidden="true">◆◆</i>${T.toqueParaLutar}<i aria-hidden="true">◆◆</i></div><div class="df-barra"><i></i></div></div>`;
 }
 
 /** Janela do prêmio de fim de temporada. */
 export function premioTemporadaHtml(p: PremioTemporada): string {
   return `<div class="ov rk-premio"><div class="panel"><h2>${T.rank.premioTemporada(RACES[p.signo].n)}</h2>`
-    + `<div class="rk-emblema l-${LIGAS[p.liga].id}"><span>${p.top10 ? '🏆' : LIGAS[p.liga].i}</span></div>`
+    + `<div class="rk-emblema com-img l-${LIGAS[p.liga].id}">${ligaImg(p.top10 ? 'top10' : LIGAS[p.liga].id)}</div>`
     + `<p>${T.rank.premioLiga(ligaNome(p.liga))}</p>${p.top10 ? `<p class="rk-top10">${T.rank.premioTop10}</p>` : ''}`
-    + `<p class="fim-premio"><b>+${num(p.poeira)} ✨${p.gemas ? ` · +${p.gemas} 💎` : ''}</b></p>`
+    + `<p class="fim-premio"><b>+${num(p.poeira)} ${ic('poeira')}${p.gemas ? ` · +${p.gemas} ${ic('gema')}` : ''}</b></p>`
     + `<button class="btn go" data-act="rk-premio-ok">OK</button></div></div>`;
 }

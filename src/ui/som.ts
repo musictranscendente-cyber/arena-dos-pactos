@@ -4,6 +4,8 @@
 // O navegador só deixa tocar depois do primeiro toque do jogador (desbloquear()).
 // Música e efeitos ligam/desligam separados (guardado no aparelho).
 
+import { ic } from './icones';
+
 export type Efeito =
   | 'clique' | 'selecionar' | 'carta' | 'comprar' | 'voltar' | 'ataque' | 'golpe' | 'heroi' | 'morte'
   | 'magia' | 'buff' | 'escudo' | 'bloqueio' | 'cura' | 'veneno' | 'ferrao' | 'empurrao' | 'ilusao'
@@ -40,7 +42,7 @@ export function prefsSom(): Prefs { return { ...prefs }; }
 
 /** Ícone do botão de som: 🔊 tudo, 🔉 só um dos dois, 🔇 nada. */
 export function iconeSom(): string {
-  return prefs.musica && prefs.efeitos ? '🔊' : prefs.musica || prefs.efeitos ? '🔉' : '🔇';
+  return ic(prefs.musica || prefs.efeitos ? 'som' : 'mudo');
 }
 
 export function alternarSom(qual: keyof Prefs): void {

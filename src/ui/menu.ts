@@ -133,7 +133,7 @@ export function hubHtml(now: Date, deck: DeckMontado | null, prog: Progresso, al
     + `<div class="hub-titulo" role="img" aria-label="${T.titulo}"></div>`
     // canto de cima à direita: perfil, evento da temporada e o som
     + `<div class="hub-col dir"><div class="hub-perfil perfil-v3"><button class="medal medal-bt" data-act="config" aria-label="${T.config}" title="${T.config}">${avatarHtml(prog.visual.avatar, avatar)}<i class="medal-eng" aria-hidden="true"><svg viewBox="0 0 24 24"><defs><linearGradient id="eng-ouro" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3c4"/><stop offset=".5" stop-color="#f2c75a"/><stop offset="1" stop-color="#b9801f"/></linearGradient></defs><path fill="url(#eng-ouro)" stroke="#4a2c0a" stroke-width=".8" d="M13.7 2.6l.5 2.3a7.5 7.5 0 0 1 1.8.8l2-1.3 2.4 2.4-1.3 2a7.5 7.5 0 0 1 .8 1.8l2.3.5v3.4l-2.3.5a7.5 7.5 0 0 1-.8 1.8l1.3 2-2.4 2.4-2-1.3a7.5 7.5 0 0 1-1.8.8l-.5 2.3h-3.4l-.5-2.3a7.5 7.5 0 0 1-1.8-.8l-2 1.3-2.4-2.4 1.3-2a7.5 7.5 0 0 1-.8-1.8l-2.3-.5v-3.4l2.3-.5a7.5 7.5 0 0 1 .8-1.8l-1.3-2 2.4-2.4 2 1.3a7.5 7.5 0 0 1 1.8-.8l.5-2.3z"/><circle cx="12" cy="12" r="3.2" fill="#2a1660" stroke="#4a2c0a" stroke-width=".8"/></svg></i></button>`
-    + `<div class="hub-nome"><span class="hub-nome-linha"><b>${nome ? esc(nome) : T.invocador}</b><button class="hub-edit" data-act="personalizar" aria-label="${T.vis.personalizar}" title="${T.vis.personalizar}">✏️ ${T.vis.personalizar}</button></span><small>${deck ? nomeDeckMontado(deck) : T.semDeck}</small>`
+    + `<div class="hub-nome"><span class="hub-nome-linha"><b>${nome ? esc(nome) : T.invocador}</b><button class="hub-edit" data-act="personalizar" aria-label="${T.vis.personalizar}" title="${T.vis.personalizar}">${ic('editar', 'ic-bt')}${T.vis.personalizar}</button></span><small>${deck ? nomeDeckMontado(deck) : T.semDeck}</small>`
     + `<span class="hub-linha"><span class="hub-stats"><span title="${T.estrelasCampanha}">${ic('trofeu')}<b>${estrelasTotais}★</b></span><span title="${T.cartasNaColecao}">${ic('carta')}<b>${cartasTem}/360</b></span></span>`
     + `${moedasHtml(prog)}</span></div></div>`
     + `<button class="hub-som" data-act="som" aria-label="${T.som}" title="${T.som}">${iconeSom()}</button></div>`
@@ -182,7 +182,7 @@ function tabuleiroExplicado(): string {
 export function regrasHtml(teste: boolean, dev = false): string {
   const ICONES = ['⚔️', '🃏', '↕️', '💥', '💧', '❤️'];
   const regras = T.regras.slice(1).map((x, i) => `<li class="rg-regra"><span class="rg-ic" aria-hidden="true">${ICONES[i] ?? '✦'}</span><p><b>${T.regrasTitulos[i] ?? ''}:</b> ${x}</p></li>`).join('');
-  return `<div class="ov regras regras2 cosmo-fundo"><div class="panel wide painel-cosmico"><div class="gtop rg-topo"><h2 class="titulo-faixa"><span class="rg-tit-ic" aria-hidden="true">📖</span>${T.comoJogar}</h2>`
+  return `<div class="ov regras regras2 cosmo-fundo"><div class="panel wide painel-cosmico"><div class="gtop rg-topo"><h2 class="titulo-faixa"><span class="rg-tit-ic" aria-hidden="true">${ic('regras')}</span>${T.comoJogar}</h2>`
     + `<span class="rg-topo-bts"><button class="btn rc rg-tut" data-act="rever-tut">${T.reverTutorial}</button><button class="btn rc rg-voltar" data-act="fechar">⬅ ${T.voltar}</button></span></div>`
     + `<div class="acts2 regras-bts">`
     // Modo teste só para o desenvolvedor (jogadores não veem)
@@ -244,7 +244,7 @@ function meusDecksHtml(m: Montagem, decks: (DeckMontado | null)[], ativo: number
     const nomeTxt = d.nome?.trim() ? esc(d.nome.trim()) : (a === b ? RACES[a].n : `${RACES[a].n} + ${RACES[b].n}`);
     const confirma = m.apagar === i
       ? `<div class="md-confirma" role="alertdialog"><p>${T.excluirDeck(T.deckN(i + 1), nomeTxt)}</p>`
-        + `<span class="md-bts"><button class="btn rc apaga" data-act="mapagar" data-i="${i}">🗑️ ${T.excluir}</button><button class="btn rc" data-act="mcancelar">${T.vis.nao}</button></span></div>`
+        + `<span class="md-bts"><button class="btn rc apaga" data-act="mapagar" data-i="${i}">${ic('descartar', 'ic-bt')}${T.excluir}</button><button class="btn rc" data-act="mcancelar">${T.vis.nao}</button></span></div>`
       : '';
     return `<div class="md-slot${em ? ' ativo' : ''}" style="--rc:${RACES[a].c};--rc2:${RACES[b].c};--i:${i}">`
       + `<b class="md-titulo">${T.deckN(i + 1)}</b>`
@@ -254,7 +254,7 @@ function meusDecksHtml(m: Montagem, decks: (DeckMontado | null)[], ativo: number
       + lequeDeck(d)
       + (confirma || `<span class="md-bts">`
         + (em ? `<button class="btn rc md-emuso" disabled>✓ ${T.emUso}</button>` : `<button class="btn go" data-act="musar" data-i="${i}">▶ ${T.usarDeck}</button>`)
-        + `<button class="btn rc" data-act="mespaco" data-i="${i}">✏️ ${T.editar}</button>`
+        + `<button class="btn rc" data-act="mespaco" data-i="${i}">${ic('editar', 'ic-bt')}${T.editar}</button>`
         + `<button class="btn rc apaga md-lixo" data-act="mapagar" data-i="${i}" aria-label="${T.excluir} ${T.deckN(i + 1)}" title="${T.excluir}">🗑️</button></span>`)
       + '</div>';
   }).join('');

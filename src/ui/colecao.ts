@@ -179,10 +179,10 @@ export function colecaoHtml(p: Progresso, t: TelaColecao, deck: readonly string[
 /** Atributos que mudam entre dois níveis da mesma carta (ataque/vida da criatura ou o valor da magia). */
 function atributosHtml(id: string): string {
   const c = card(id);
-  if (c.type === 'unit') return `<span class="c-at"><i>⚔️</i>${c.atk}</span><span class="c-at"><i>❤️</i>${c.hp}</span>`;
+  if (c.type === 'unit') return `<span class="c-at"><i>${ic('ataque')}</i>${c.atk}</span><span class="c-at"><i>${ic('vida')}</i>${c.hp}</span>`;
   // magia: mostra o que muda com o nível (efeito, bônus do fortalecer ou o custo)
-  const custo = `<span class="c-at"><i>💧</i>${c.cost}</span>`;
-  if (c.sp === 'buff') return `<span class="c-at"><i>⚔️</i>+${c.a}</span><span class="c-at"><i>❤️</i>+${c.h}</span>`;
+  const custo = `<span class="c-at"><i>${ic('mana')}</i>${c.cost}</span>`;
+  if (c.sp === 'buff') return `<span class="c-at"><i>${ic('ataque')}</i>+${c.a}</span><span class="c-at"><i>${ic('vida')}</i>+${c.h}</span>`;
   if (c.sp === 'shield' || c.sp === 'poison' || c.sp === 'draw') return custo;
   return 'v' in c && typeof c.v === 'number' ? `<span class="c-at"><i>✨</i>${c.v}</span>` : custo;
 }

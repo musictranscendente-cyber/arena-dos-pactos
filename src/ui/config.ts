@@ -1,4 +1,5 @@
 // Janela de Configurações (abre tocando no medalhão do perfil): conta/nuvem, nome, som, tela e ajuda.
+import { ic } from './icones';
 import { IDIOMA, IDIOMAS, LOCALE } from '../data/idioma';
 import { T } from '../data/textos';
 import { emailConta, listarBackups, logado, nuvemAtiva, situacaoNuvem } from '../services/nuvem';
@@ -19,8 +20,8 @@ const chave = (on: boolean) => `<b class="cfg-chave${on ? ' on' : ''}" aria-hidd
 
 export type AbaConfig = 'geral' | 'conta' | 'som' | 'tela' | 'idioma' | 'recuperar' | 'suporte';
 const ABAS: readonly { id: AbaConfig; i: string }[] = [
-  { id: 'geral', i: '⚙️' }, { id: 'conta', i: '👤' }, { id: 'som', i: '🎵' },
-  { id: 'tela', i: '📱' }, { id: 'idioma', i: '🌐' }, { id: 'recuperar', i: '☁️' }, { id: 'suporte', i: '🎧' },
+  { id: 'geral', i: ic('config') }, { id: 'conta', i: ic('avatar') }, { id: 'som', i: ic('musica') },
+  { id: 'tela', i: '📱' }, { id: 'idioma', i: ic('idioma') }, { id: 'recuperar', i: '☁️' }, { id: 'suporte', i: '🎧' },
 ];
 const SITE = 'https://musictranscendente-cyber.github.io/arena-dos-pactos/';
 const PLAY = 'https://play.google.com/store/apps/details?id=com.cosmiccitadel.game';
@@ -81,7 +82,7 @@ function recuperarHtml(t: TelaConfig): string {
 
 function suporteHtml(): string {
   return '<div class="cfg-bts">'
-    + `<button class="btn rc" data-act="regras">📖 ${T.comoJogar}</button><button class="btn rc" data-act="rever-tut">${T.reverTutorial}</button></div>`
+    + `<button class="btn rc" data-act="regras">${ic('regras', 'ic-bt')}${T.comoJogar}</button><button class="btn rc" data-act="rever-tut">${T.reverTutorial}</button></div>`
     + `<p class="cfg-dica">${T.cfgSuporteTexto}</p>`
     + `<div class="cfg-bts"><a class="btn rc" href="${PLAY}" target="_blank" rel="noopener">✉️ ${T.cfgFaleConosco}</a>`
     + `<a class="btn rc" href="${SITE}privacidade.html" target="_blank" rel="noopener">🔒 ${T.cfgPrivacidade}</a></div>`
@@ -97,17 +98,17 @@ export function configHtml(perfil: Perfil, aviso: string, t: TelaConfig = { aba:
   const abas = ABAS;
   const partes: Record<Exclude<AbaConfig, 'geral'>, () => string> = {
     // conta e perfil juntos: o nome de invocador logo abaixo do login
-    conta: () => (semConta ? '' : bloco('conta', '👤', T.cfgConta, contaHtml(t))) + bloco('perfil', '🛡️', T.cfgPerfil, `<label class="cfg-campo" for="cfg-nome"><small>${T.cfgNome}</small></label>${campoNomeHtml(perfil, nome)}`),
-    som: () => bloco('som', '🔊', T.cfgSom, somHtml()),
+    conta: () => (semConta ? '' : bloco('conta', ic('avatar'), T.cfgConta, contaHtml(t))) + bloco('perfil', ic('escudo'), T.cfgPerfil, `<label class="cfg-campo" for="cfg-nome"><small>${T.cfgNome}</small></label>${campoNomeHtml(perfil, nome)}`),
+    som: () => bloco('som', ic('som'), T.cfgSom, somHtml()),
     tela: () => bloco('tela', '📱', T.cfgTela, telaHtml()),
-    idioma: () => bloco('idioma', '🌐', T.cfgIdioma, idiomaHtml()),
+    idioma: () => bloco('idioma', ic('idioma'), T.cfgIdioma, idiomaHtml()),
     recuperar: () => bloco('recuperar', '☁️', T.cfgRecuperar, recuperarHtml(t)),
     suporte: () => bloco('suporte', '🎧', T.cfgSuporte, suporteHtml()),
   };
   const ordem = Object.keys(partes) as Exclude<AbaConfig, 'geral'>[];
   const conteudo = t.aba === 'geral' ? ordem.map(k => partes[k]()).join('') : partes[t.aba]();
   const nav = abas.map(a => `<button class="cfg-aba${a.id === t.aba ? ' on' : ''}" data-act="cfg-aba" data-a="${a.id}" aria-pressed="${a.id === t.aba}"><span aria-hidden="true">${a.i}</span><b>${T.cfgAbas[a.id]}</b></button>`).join('');
-  return `<div class="ov config cfg-v2 cosmo-fundo"><div class="panel wide"><div class="gtop cfg-topo"><h2><span class="cfg-ic" aria-hidden="true">⚙️</span>${T.config}</h2><button class="m-fecha" data-act="fechar" aria-label="${T.fechar}">✕</button></div>`
+  return `<div class="ov config cfg-v2 cosmo-fundo"><div class="panel wide"><div class="gtop cfg-topo"><h2><span class="cfg-ic" aria-hidden="true">${ic('config')}</span>${T.config}</h2><button class="m-fecha" data-act="fechar" aria-label="${T.fechar}">✕</button></div>`
     + `<div class="cfg-corpo"><nav class="cfg-nav" aria-label="${T.config}">${nav}</nav>`
     + `<div class="cfg-conteudo">${aviso ? `<p class="cfg-aviso" role="status">${aviso}</p>` : ''}<div class="cfg-grade${t.aba === 'geral' ? '' : ' uma'} aba-${t.aba}">${conteudo}</div></div></div></div></div>`;
 }

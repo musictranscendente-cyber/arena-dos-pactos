@@ -421,7 +421,7 @@ export function startHtml(now: Date): string {
     + `<div class="cn-topo"><h2 class="titulo-faixa"><span class="cn-ic" aria-hidden="true">${ic('carta')}</span>${T.conhecerDecks}</h2>`
     // tudo cabe numa tela só: as 360 cartas e Como jogar ficam no alto, os 12 signos ocupam o resto
     + `<span class="cn-acoes"><button class="btn cn-360" data-act="gal" data-r="${cur}"><span aria-hidden="true">${ic('carta')}</span>${T.verCartas}</button>`
-    + `<button class="btn rc cn-como" data-act="regras">📖 ${T.comoJogar}</button>`
+    + `<button class="btn rc cn-como" data-act="regras">${ic('regras', 'ic-bt')}${T.comoJogar}</button>`
     + `<button class="btn rc cn-voltar" data-act="hub">↩ ${T.voltar}</button></span></div>`
     + `<p class="cn-instr"><i aria-hidden="true">✦</i>${T.escolhaSigno}<i aria-hidden="true">✦</i></p>`
     + `<div class="cn-rolar"><div class="signs2">${signs}</div></div></div></div>`;
