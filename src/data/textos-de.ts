@@ -455,6 +455,8 @@ export const T_DE: TextosPT = {
   shareRodape: 'Kostenlos bei Google Play',
   shareBt: 'Teilen',
   cvAuto: 'Freundescode eingelöst! Spiel 3 Partien für die Belohnung.',
+  abaSequencia: 'Serie',
+  seqBanner: 'Schaffe 7 Tage in Folge die Tagesbelohnung und gewinne dieses seltene Brett, nicht käuflich.',
   abaDiarias: 'Täglich',
   abaSemanais: 'Wöchentlich',
   abaAmigos: 'Freunde',

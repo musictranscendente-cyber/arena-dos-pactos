@@ -462,6 +462,8 @@ const T_PT = {
   shareRodape: 'Grátis na Google Play',
   shareBt: 'Compartilhar',
   cvAuto: 'Código de amigo aplicado! Jogue 3 partidas para ganhar o prêmio.',
+  abaSequencia: 'Sequência',
+  seqBanner: 'Complete 7 dias seguidos de recompensa diária e ganhe este tabuleiro raro, que não está à venda.',
   abaDiarias: 'Diárias',
   abaSemanais: 'Semanais',
   abaAmigos: 'Amigos',

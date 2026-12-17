@@ -455,6 +455,8 @@ export const T_IT: TextosPT = {
   shareRodape: 'Gratis su Google Play',
   shareBt: 'Condividi',
   cvAuto: 'Codice amico applicato! Gioca 3 partite per ricevere il premio.',
+  abaSequencia: 'Serie',
+  seqBanner: 'Completa 7 giorni di fila di premio giornaliero e vinci questo tabellone raro, non in vendita.',
   abaDiarias: 'Giornaliere',
   abaSemanais: 'Settimanali',
   abaAmigos: 'Amici',

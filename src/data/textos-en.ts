@@ -455,6 +455,8 @@ export const T_EN: TextosPT = {
   shareRodape: 'Free on Google Play',
   shareBt: 'Share',
   cvAuto: 'Friend code applied! Play 3 matches to get the reward.',
+  abaSequencia: 'Streak',
+  seqBanner: 'Complete a 7-day daily reward streak to win this rare board, not for sale.',
   abaDiarias: 'Daily',
   abaSemanais: 'Weekly',
   abaAmigos: 'Friends',

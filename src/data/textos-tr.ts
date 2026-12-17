@@ -453,6 +453,8 @@ export const T_TR: TextosPT = {
   shareRodape: 'Google Play’de ücretsiz',
   shareBt: 'Paylaş',
   cvAuto: 'Arkadaş kodu uygulandı! Ödül için 3 maç oyna.',
+  abaSequencia: 'Seri',
+  seqBanner: '7 gün üst üste günlük ödülü al, satılmayan bu nadir tahtayı kazan.',
   abaDiarias: 'Günlük',
   abaSemanais: 'Haftalık',
   abaAmigos: 'Arkadaşlar',

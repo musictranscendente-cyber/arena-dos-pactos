@@ -249,7 +249,7 @@ export function visualHtml(p: Progresso, t: TelaVisual, signo: Signo, perfil: Pe
       const seq = sel.exclusivo === 'seq7';
       const prog = seq ? T.vis.progSeq(Math.min(7, diasSeguidos(p, diaDe(new Date())))) : T.vis.progConv(Math.min(3, conviteAtual()?.confirmados ?? 0));
       botao = `<p class="vs-excl-info">${seq ? T.vis.excl7Desc : T.vis.exclConvDesc}<em>${prog}</em></p>`
-        + `<button class="btn go vs-excl-ir" data-act="excl-ir" data-a="${seq ? 'dia' : 'amigos'}">${seq ? T.vis.irMissoes : T.vis.irConvidar} →</button>`;
+        + `<button class="btn go vs-excl-ir" data-act="excl-ir" data-a="${seq ? 'seq' : 'amigos'}">${seq ? T.vis.irMissoes : T.vis.irConvidar} →</button>`;
     }
     else botao = `<button class="btn go${falta ? ' sem' : ''}" data-act="vis-comprar" data-id="${sel.id}">${T.vis.comprar} · ${precoHtml(sel)}</button>`;
     // campeão: o signo da criatura (dado real da carta)

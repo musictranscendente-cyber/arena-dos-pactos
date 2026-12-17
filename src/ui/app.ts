@@ -1245,7 +1245,7 @@ function menuClick(a: string | undefined, t: HTMLElement): boolean {
       // exclusivo na Loja/Personalizar: vai direto para a aba das Missões onde se ganha
       emDia();
       dialogo = 'missoes';
-      telaMissoes = { ajuda: false, trocar: null, aba: t.dataset.a === 'amigos' ? 'amigos' : 'dia' };
+      telaMissoes = { ajuda: false, trocar: null, aba: t.dataset.a === 'amigos' ? 'amigos' : 'seq' };
       if (telaMissoes.aba === 'amigos') abrirAmigos();
       render();
       return true;
@@ -2146,7 +2146,7 @@ export function startApp(): void {
     if (M || dialogo !== 'missoes') { diaVisto = hoje(); return; }
     if (hoje() !== diaVisto) { diaVisto = hoje(); render(); return; }
     // só na aba Diárias (nas outras, o mesmo lugar mostra outra coisa)
-    app().querySelectorAll('.aba-dia .ms3-cab .ms-tempo b, .aba-dia .ms-relogio').forEach(el => { el.textContent = tempoAteMeiaNoite(new Date()); });
+    app().querySelectorAll('.aba-dia .ms3-cab .ms-tempo b, .aba-seq .ms-relogio').forEach(el => { el.textContent = tempoAteMeiaNoite(new Date()); });
   }, 20_000);
   // nome do deck: guarda enquanto digita, sem redesenhar (o teclado não fecha)
   app().addEventListener('input', e => {

@@ -4579,3 +4579,28 @@ body.tabe-skin.tabe-arte.tabe-aurora .cell.theirs{background-image:linear-gradie
 .ms-excl-tab em{display:none}
 .ms-excl-tab::after{content:'✦';position:absolute;top:-6px;left:-6px;color:#ffe08a;font-size:12px;text-shadow:0 0 6px #ffcf6a}
 @media (max-height:380px){.ov.visual .vs-det:has(.vs-excl-info) .vs-excl-info{font-size:10px;line-height:1.2}}
+/* Missões: topo com folga da borda */
+.missoes2.ms3>.panel{padding-top:12px!important}
+.missoes2.ms3 .ms-topo{margin-top:0!important;padding-top:2px!important}
+@media (max-height:460px){.missoes2.ms3>.panel{padding-top:10px!important}}
+/* aba Sequência: 7 dias grandes + propaganda do exclusivo */
+.ms4-seq .ms3-dias .ms-dia{padding-top:12px!important;gap:3px!important}
+.missoes2.ms3 .ms4-seq .ms3-dias .ms-dia .ms-arte,body.land .missoes2.ms3 .ms4-seq .ms3-dias .ms-dia .ms-arte{height:clamp(30px,10vmin,52px)!important}
+.ms4-seq .ms3-dias .ms-dia b{font-size:11px!important}
+.ms4-seq .ms3-dias .ms-dia .btn.mini{min-height:24px!important;font-size:12px!important}
+.ms4-aurora{border:2px solid #ffe08a;background:radial-gradient(120% 140% at 0% 50%,#5a3a10,#2a1466 55%,#150a36);box-shadow:0 0 18px #ffcf6a66;animation:excl-pulsa 2.6s ease-in-out infinite}
+.ms4-tab{flex:none;display:grid;grid-template-columns:repeat(3,1fr);gap:2px;padding:3px;border-radius:8px;background:#0b0620cc;width:clamp(56px,17vmin,84px);aspect-ratio:1;box-shadow:0 0 14px #ffcf6a88;transform:perspective(200px) rotateX(18deg)}
+.ms4-tab img{width:100%;height:100%;border-radius:2px;display:block}
+.ms4-selo{font-size:10.5px!important;font-weight:900;letter-spacing:1px;text-transform:uppercase;color:#ffe08a!important}
+.ms4-aurora .ms3-faixa-txt b{font-size:clamp(16px,4vmin,22px)}
+.ms4-barra{position:relative;display:block;height:14px;border-radius:7px;background:#0b0620;box-shadow:inset 0 0 0 1px #e9c77a88;overflow:hidden;margin-top:3px;max-width:320px}
+.ms4-barra i{position:absolute;left:0;top:0;bottom:0;border-radius:7px;background:linear-gradient(90deg,#ffd34d,#ff9f1a);box-shadow:0 0 8px #ffcf6a}
+.ms4-barra em{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;font-size:10.5px;font-weight:900;color:#fff;text-shadow:0 1px 2px #000}
+.ms4-dica{margin:4px 0 0;text-align:center;font-size:13px;color:#ffe29a}
+.ms4-dica .ic{height:18px}
+@media (prefers-reduced-motion:reduce){.ms4-aurora{animation:none}}
+/* Diárias agora só com as missões: 2 colunas, cartões maiores */
+.missoes2.ms3.aba-dia .ms-lista,body.land .missoes2.ms3.aba-dia .ms-lista{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.missoes2.ms3.aba-dia .ms-m{padding:8px 10px!important}
+.missoes2.ms3.aba-dia .ms-txt b{font-size:13.5px!important;white-space:normal}
+.missoes2.ms3.aba-dia .ms-ic{width:36px;height:36px}

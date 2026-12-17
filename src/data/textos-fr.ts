@@ -455,6 +455,8 @@ export const T_FR: TextosPT = {
   shareRodape: 'Gratuit sur Google Play',
   shareBt: 'Partager',
   cvAuto: "Code d'ami appliqué ! Jouez 3 parties pour gagner la récompense.",
+  abaSequencia: 'Série',
+  seqBanner: 'Fais une série de 7 jours de récompense quotidienne et gagne ce plateau rare, introuvable en boutique.',
   abaDiarias: 'Quotidiennes',
   abaSemanais: 'Hebdo',
   abaAmigos: 'Amis',

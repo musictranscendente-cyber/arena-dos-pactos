@@ -102,7 +102,7 @@ function amigosHtml(p: Progresso, a: DadosAmigos): string {
 }
 
 /** Estado da janela: aba, explicação aberta e missão esperando confirmar a troca. */
-export interface TelaMissoes { ajuda: boolean; trocar: string | null; aba?: 'dia' | 'semana' | 'amigos' }
+export interface TelaMissoes { ajuda: boolean; trocar: string | null; aba?: 'seq' | 'dia' | 'semana' | 'amigos' }
 
 /** Dados da aba Amigos (vêm da nuvem). */
 export interface DadosAmigos { estado: 'conta' | 'carregando' | 'erro' | 'ok'; meu: MeuConvite | null; msg: string; codigo: string }
@@ -119,8 +119,9 @@ const ICONE_MISSAO: Record<string, string> = {
 };
 
 export function missoesHtml(p: Progresso, dia: string, tm: TelaMissoes = { ajuda: false, trocar: null }, agora = new Date(), amigos: DadosAmigos = { estado: 'conta', meu: null, msg: '', codigo: '' }): string {
-  const aba = tm.aba ?? 'dia';
   const hoje = loginDisponivel(p, dia);
+  // sem aba escolhida: o prêmio do dia esperando abre a Sequência; senão, as missões do dia
+  const aba = tm.aba ?? (hoje ? 'seq' : 'dia');
   // se faltou um dia, a sequência volta ao Dia 1
   const passo = passoLogin(p, dia);
   // dias já resgatados neste ciclo de 7 (depois do 7º, o ciclo recomeça no dia seguinte)
@@ -166,14 +167,21 @@ export function missoesHtml(p: Progresso, dia: string, tm: TelaMissoes = { ajuda
   const bau = `<div class="ms-m ms-bau${bauPronto(p) ? ' pronto ok' : p.missoes.bau ? ' ok resgatada' : ''}"><span class="ms-ic ms-bau-ic" aria-hidden="true">🎁</span><div class="ms-txt"><b>${T.bauDiario}</b><small>${T.bauDesc(BAU_CARTAS, BAU_POEIRA)}</small></div>`
     + `<span class="ms-acao">${bauPronto(p) ? `<button class="btn go mini" data-act="bau">${T.abrirBau}</button>` : p.missoes.bau ? `<span class="ms-estado ok">✓ ${T.resgatada}</span>` : '<span class="ms-estado bloq">🔒</span>'}</span></div>`;
   const ponto = (on: boolean) => (on ? '<i class="ms-aba-ponto" aria-hidden="true"></i>' : '');
-  const abas = `<span class="ms-abas">${([['dia', T.abaDiarias, loginDisponivel(p, dia) || p.missoes.lista.some(pronta) || bauPronto(p)], ['semana', T.abaSemanais, p.semanais.lista.some(prontaSemana) || bauSemanaPronto(p)], ['amigos', T.abaAmigos, !!amigos.meu?.aPagar]] as const)
+  const abas = `<span class="ms-abas">${([['seq', T.abaSequencia, loginDisponivel(p, dia)], ['dia', T.abaDiarias, p.missoes.lista.some(pronta) || bauPronto(p)], ['semana', T.abaSemanais, p.semanais.lista.some(prontaSemana) || bauSemanaPronto(p)], ['amigos', T.abaAmigos, !!amigos.meu?.aPagar]] as const)
     .map(([id, nome, tem]) => `<button class="vs-aba ms-aba${aba === id ? ' on' : ''}" data-act="maba" data-a="${id}" aria-pressed="${aba === id}">${nome}${ponto(tem)}</button>`).join('')}</span>`;
   const topo = `<div class="gtop ms-topo"><h2 class="titulo-faixa"><span class="ms-tit-ic" aria-hidden="true">${ic('missoes')}</span>${T.missoes}</h2>${abas}<span class="m-topo-bts">${moedasHtml(p)}<button class="m-fecha" data-act="fechar" aria-label="${T.sair}">✕</button></span></div>`;
+  // Sequência: os 7 dias em destaque e a propaganda do tabuleiro exclusivo da primeira sequência completa
+  const banner = aurora
+    ? `<section class="ms3-faixa ms4-aurora"><span class="ms4-tab" aria-hidden="true">${`<img src="${casaTabuleiro(aurora.id)}" alt="" draggable="false">`.repeat(9)}</span>`
+      + `<div class="ms3-faixa-txt"><small class="ms4-selo">✦ ${T.vis.exclusivo} · ${T.vis.naoVende}</small><b>${nomeVisual(aurora)}</b><small>${T.seqBanner}</small>`
+      + `<span class="ms4-barra" role="progressbar" aria-valuemin="0" aria-valuemax="7" aria-valuenow="${Math.min(7, seguidos)}"><i style="width:${Math.round(100 * Math.min(7, seguidos) / 7)}%"></i><em>${Math.min(7, seguidos)}/7</em></span></div></section>`
+    : `<p class="ms4-dica">${ic('sequencia')} ${T.naoQuebre}</p>`;
   const corpo = aba === 'semana' ? semanaisHtml(p, agora) : aba === 'amigos' ? amigosHtml(p, amigos)
-    // Diárias: a recompensa de entrar (7 dias numa linha) e, embaixo, as missões do dia
-    : `<section class="ms3-calendario">${cabecalho(ic('premio'), T.calendario, `<span class="ms-fogo">${ic('sequencia')}<b>${T.sequenciaN(seguidos)}</b></span>${aviso}${sino}`)}`
-      + `<div class="ms3-dias">${dias}</div></section>`
-      + cabecalho(ic('pontos'), T.missoesDiarias, `<span class="ms-tempo">⏳ ${T.atualizamEm}: <b>${tempoAteMeiaNoite(agora)}</b></span><button class="ms-info${tm.ajuda ? ' on' : ''}" data-act="majuda" aria-label="${T.comoFunciona}" aria-expanded="${tm.ajuda}">i</button>`)
+    : aba === 'seq'
+      ? `<section class="ms3-calendario ms4-seq">${cabecalho(ic('premio'), T.calendario, `<span class="ms-fogo">${ic('sequencia')}<b>${T.sequenciaN(seguidos)}</b></span>${aviso}${sino}`)}`
+        + `<div class="ms3-dias">${dias}</div></section>${banner}`
+    // Diárias: só as missões do dia e o baú
+    : cabecalho(ic('pontos'), T.missoesDiarias, `<span class="ms-tempo">⏳ ${T.atualizamEm}: <b>${tempoAteMeiaNoite(agora)}</b></span><button class="ms-info${tm.ajuda ? ' on' : ''}" data-act="majuda" aria-label="${T.comoFunciona}" aria-expanded="${tm.ajuda}">i</button>`)
       + (tm.ajuda ? `<p class="ms-ajuda">${T.ajudaMissoes}</p>` : '')
       + `<div class="ms-lista">${lista}${bau}</div>`;
   return `<div class="ov missoes missoes2 ms3 cosmo-fundo aba-${aba}"><div class="panel wide painel-cosmico">${topo}<div class="ms3-corpo">${corpo}</div></div></div>`;

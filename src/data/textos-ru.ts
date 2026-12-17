@@ -462,6 +462,8 @@ export const T_RU: TextosPT = {
   shareRodape: 'Бесплатно в Google Play',
   shareBt: 'Поделиться',
   cvAuto: 'Код друга применён! Сыграйте 3 матча, чтобы получить награду.',
+  abaSequencia: 'Серия',
+  seqBanner: 'Забирайте ежедневную награду 7 дней подряд и получите это редкое поле — его не купить.',
   abaDiarias: 'Ежедневные',
   abaSemanais: 'Недельные',
   abaAmigos: 'Друзья',
