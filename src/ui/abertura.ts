@@ -9,7 +9,9 @@ export function mostrarAbertura(): void {
   try { if (sessionStorage.getItem(CHAVE)) return; sessionStorage.setItem(CHAVE, '1'); } catch { /* sem armazenamento: mostra */ }
   const tela = document.createElement('div');
   tela.id = 'abertura';
-  tela.innerHTML = '<video muted autoplay playsinline preload="auto">'
+  // poster transparente: o Android não mostra o botão de "play" cinza enquanto o vídeo carrega;
+  // o vídeo só aparece quando começa a tocar (até lá, fundo escuro)
+  tela.innerHTML = '<video muted autoplay playsinline preload="auto" disablepictureinpicture poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7">'
     + '<source src="./abertura.webm" type="video/webm"><source src="./abertura.mp4" type="video/mp4"></video>'
     + `<button class="ab-som" type="button" aria-label="${T.aberturaSom}">🔇</button>`
     + `<button class="ab-pular" type="button">${T.aberturaPular} ▶</button>`;
@@ -24,6 +26,7 @@ export function mostrarAbertura(): void {
     video.pause();
     setTimeout(() => tela.remove(), 600);
   };
+  video.addEventListener('playing', () => tela.classList.add('tocando'), { once: true });
   video.addEventListener('ended', fechar);
   // erro na última fonte = nenhum formato funcionou
   video.querySelector('source:last-child')!.addEventListener('error', fechar);

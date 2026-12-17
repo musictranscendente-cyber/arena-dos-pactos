@@ -16,7 +16,7 @@ import arteTorneio from './img/hub/torneio-arte.webp';
 import arteMontar from './img/hub/montar-arte.webp';
 import arteRapida from './img/hub/rapida-arte.webp';
 import arteRanqueada from './img/hub/ranqueada-arte.webp';
-import icVisual from './img/hub/visual-ic.webp';
+import icVisual from './img/hub/loja-ic.webp';
 import { avatarHtml } from './visual';
 import { temporadaDe } from '../meta/ranking';
 
@@ -127,7 +127,7 @@ export function hubHtml(now: Date, deck: DeckMontado | null, prog: Progresso, al
     + `<nav class="hub-atalhos" aria-label="${T.menuPrincipal}">`
     + `<button class="hub-bt hub-bt-arte" data-act="colecao"><img src="${icColecao}" alt="" draggable="false"><b>${T.colecao}</b></button>`
     + `<button class="hub-bt hub-bt-arte" data-act="pacotes"><img src="${icPacotes}" alt="" draggable="false"><b>${T.pacotes}</b></button>`
-    + `<button class="hub-bt hub-bt-arte" data-act="loja"><img src="${icVisual}" alt="" draggable="false"><b>${T.vis.botao}</b></button>`
+    + `<button class="hub-bt hub-bt-arte hub-loja" data-act="loja"><img src="${icVisual}" alt="" draggable="false"><b>${T.vis.botao}</b></button>`
     + `<button class="hub-bt hub-bt-arte${alerta ? ' alerta' : ''}" data-act="missoes"><img src="${icMissoes}" alt="" draggable="false"><b>${T.missoes}</b>${alerta ? `<i class="hub-alerta" aria-label="${T.temPremio}">!</i>` : ''}</button>`
     + `<button class="hub-bt hub-bt-arte" data-act="regras"><img src="${icRegras}" alt="" draggable="false"><b>${T.comoJogar}</b></button></nav>`
     + `<div class="hub-titulo" role="img" aria-label="${T.titulo}"></div>`

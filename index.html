@@ -49,6 +49,8 @@
 #abertura{position:fixed;inset:0;z-index:10000;background:#000;transition:opacity .5s ease}
 #abertura.sai{opacity:0;pointer-events:none}
 #abertura video{width:100%;height:100%;object-fit:cover;display:block}
+#abertura video{opacity:0;transition:opacity .25s ease}#abertura.tocando video{opacity:1}
+#abertura video::-webkit-media-controls,#abertura video::-webkit-media-controls-start-playback-button,#abertura video::-webkit-media-controls-overlay-play-button{display:none!important;-webkit-appearance:none}
 #abertura button{position:absolute;bottom:4%;border:1px solid #ffffff55;border-radius:999px;background:#0008;color:#fff;
   font:800 clamp(13px,2.4vmin,18px)/1 'Alegreya Sans',sans-serif;padding:.6em 1.1em;cursor:pointer;backdrop-filter:blur(4px)}
 #abertura .ab-pular{right:3%}

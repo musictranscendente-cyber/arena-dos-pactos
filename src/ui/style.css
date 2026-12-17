@@ -4302,3 +4302,7 @@ body.land .missoes2 .ms-topo{margin:-8px 0 4px;background:none}
 .missoes2 .ms-lista>.btn{align-self:flex-start;min-width:180px}
 .cv-meta .btn,.cv-bts .btn,.cv-usar .btn{font-size:13px;padding:5px 14px;min-height:0;line-height:1.1}
 @media (max-height:420px){.ms-convite .ms-lado-arte{height:38px}.ms-convite>small{font-size:10.5px}.cv-premios{font-size:11px;flex-direction:row;flex-wrap:wrap;justify-content:center;column-gap:10px}.cv-codigo{margin-top:0;gap:6px}.cv-usar{margin-top:2px}.cv-in{padding:3px 6px}}
+/* Loja no menu: o baú de gemas, com um brilho pulsando para chamar atenção */
+.hub-v2 .hub-loja img{width:auto;height:min(17cqh,66px);margin:0 auto;animation:loja-brilho 2.6s ease-in-out infinite}
+@keyframes loja-brilho{0%,100%{filter:drop-shadow(0 0 2px #ffd34d66)}50%{filter:drop-shadow(0 0 9px #ffd34d) drop-shadow(0 0 16px #7fb6ff)}}
+@media (prefers-reduced-motion:reduce){.hub-v2 .hub-loja img{animation:none}}
