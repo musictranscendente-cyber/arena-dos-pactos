@@ -40,7 +40,8 @@ import { cartasDisponiveis } from '../engine';
 import { campanhaHtml, type TelaCampanha } from './campanha';
 import { desafioHtml, TEMPO_DESAFIO } from './desafio';
 import { deckDaFase, fase as dadosFase, FASES, estrelas, faseLiberada, mundoAtual, mundoLiberado, MUNDOS, nivelMedioDeck, vencerFase } from '../meta/campanha';
-import { abrirBau, BAU_POEIRA, coletar, coletarLogin, garantirDia, loginDisponivel, registrar, trocar, type Contagem } from '../meta/missoes';
+import { abrirBau, BAU_POEIRA, CALENDARIO, coletar, coletarLogin, garantirDia, loginDisponivel, passoLogin, registrar, trocar, type Contagem } from '../meta/missoes';
+import { agendarLembretes, desligarLembrete, lembreteLigado, ligarLembrete } from '../services/lembrete';
 import { missoesHtml, temColeta, tempoAteMeiaNoite, type TelaMissoes } from './missoes';
 import { colecaoHtml, escolherOpcao, inicialHtml, limparFiltros, moedasHtml, pacotesHtml, proximoFiltro, cartasGanhasHtml, revelarHtml, type MenuColecao, type TelaColecao, type TelaPacotes } from './colecao';
 import { classificacaoAtual, carregarRanking, comecarRanqueada, situacaoRanking, terminarRanqueada } from '../services/ranking';
@@ -1187,10 +1188,16 @@ function menuClick(a: string | undefined, t: HTMLElement): boolean {
       const r = coletarLogin(prog, hoje(), new Rng(randomSeed()), prog.inicial ?? undefined);
       if (!r) return true;
       mudarProgresso(r.p);
+      atualizarLembrete();
       tocar('vitoria');
       if (r.cartas.length) revela = revelarHtml(T.calendario, r.cartas, r.novas, [r.premio.poeira ? `+${r.premio.poeira} ✨` : '', r.premio.gemas ? `+${r.premio.gemas} 💎` : ''].filter(Boolean).join(' · '));
       else aviso(`+${r.premio.poeira ?? 0} ✨ · ${T.loginVolte}`);
       render();
+      return true;
+    }
+    case 'lembrete': {
+      if (lembreteLigado()) { void desligarLembrete().then(() => render()); return true; }
+      void ligarLembrete().then(ok => { if (ok) atualizarLembrete(); else aviso(T.lembreteNegado); render(); });
       return true;
     }
     case 'mcoletar': {
@@ -1532,6 +1539,14 @@ let busca: { rival: Rival | null; inicio: number } | null = null;
 let relogioBusca = 0;
 /** Prêmio do fim da temporada, aberto por cima do ranking até tocar em OK. */
 let premioRank: string | null = null;
+
+/** Reagenda o lembrete diário (se ligado): o próximo aviso diz o dia do calendário que está esperando. */
+function atualizarLembrete(): void {
+  const dia = hoje(), coletou = !loginDisponivel(prog, dia);
+  const prox = (coletou ? prog.login.passo % CALENDARIO.length : passoLogin(prog, dia)) + 1;
+  // se o primeiro aviso passar sem resgate, a sequência zera: os seguintes já falam do Dia 1
+  void agendarLembretes(coletou, n => ({ titulo: T.notifTitulo, corpo: T.notifCorpo(n === 0 ? prox : 1) }));
+}
 /** Janela "Recompensas da temporada" aberta na tela da Ranqueada. */
 let recompRank = false;
 
@@ -1901,6 +1916,7 @@ export function startApp(): void {
   // primeiro acesso do dia: já abre as missões com o prêmio do calendário
   emDia();
   if (prog.inicial && loginDisponivel(prog, hoje())) dialogo = 'missoes';
+  atualizarLembrete();
   app().addEventListener('click', onClick);
   // conta na nuvem: atualiza a janela de Configurações; ao entrar, relê o que veio da nuvem
   void iniciarNuvem(() => { if (!M && (dialogo === 'config' || (!logado() && !convidado) || app().querySelector('.entrar'))) render(); }, () => {

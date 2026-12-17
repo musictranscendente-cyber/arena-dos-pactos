@@ -89,22 +89,44 @@ export function abrirBau(p: Progresso, rng: Rng): { p: Progresso; cartas: string
 
 export interface PremioLogin { poeira?: number; gemas?: number; cartas?: { r: 'c' | 'r' | 'e' | 'qualquer'; n: number } }
 
-/** Dia 1..7. Pular um dia não zera: continua de onde parou. */
+/** Dia 1..7, cada dia melhor que o anterior. Se faltar um dia, a sequência volta ao Dia 1. */
 export const CALENDARIO: readonly PremioLogin[] = [
   { poeira: 50 },
-  { cartas: { r: 'c', n: 1 } },
-  { poeira: 100 },
-  { cartas: { r: 'qualquer', n: 3 } },
-  { poeira: 150 },
-  { cartas: { r: 'r', n: 1 } },
-  { cartas: { r: 'e', n: 1 }, gemas: 10 },
+  { poeira: 80, cartas: { r: 'c', n: 1 } },
+  { poeira: 120, cartas: { r: 'qualquer', n: 2 } },
+  { poeira: 150, gemas: 3 },
+  { poeira: 200, cartas: { r: 'r', n: 1 } },
+  { poeira: 250, gemas: 5, cartas: { r: 'qualquer', n: 3 } },
+  { poeira: 400, gemas: 15, cartas: { r: 'e', n: 1 } },
 ];
 
 export const loginDisponivel = (p: Progresso, dia: string) => p.login.dia !== dia;
 
+/** O dia anterior a `dia` ("AAAA-MM-DD"). */
+export function diaAnterior(dia: string): string {
+  const [a, m, d] = dia.split('-').map(Number);
+  const t = new Date(Date.UTC(a, m - 1, d - 1));
+  return t.toISOString().slice(0, 10);
+}
+
+/** Sequência quebrada: o último resgate não foi ontem nem hoje (a próxima volta ao Dia 1). */
+export const sequenciaQuebrada = (p: Progresso, dia: string) =>
+  !!p.login.dia && p.login.passo > 0 && p.login.dia !== dia && p.login.dia !== diaAnterior(dia);
+
+/** Índice (0..6) do próximo dia do calendário a resgatar. */
+export const passoLogin = (p: Progresso, dia: string) => (sequenciaQuebrada(p, dia) ? 0 : p.login.passo);
+
+/** Dias seguidos de resgate (0 se a sequência quebrou). */
+export function diasSeguidos(p: Progresso, dia: string): number {
+  if (!p.login.dia || sequenciaQuebrada(p, dia)) return 0;
+  if (p.login.dia === dia) return p.login.passo === 0 ? CALENDARIO.length : p.login.passo;
+  return p.login.passo;
+}
+
 export function coletarLogin(p: Progresso, dia: string, rng: Rng, signo?: Signo): { p: Progresso; premio: PremioLogin; cartas: string[]; novas: string[] } | null {
   if (!loginDisponivel(p, dia)) return null;
-  const premio = CALENDARIO[p.login.passo % CALENDARIO.length];
+  const passo = passoLogin(p, dia);
+  const premio = CALENDARIO[passo % CALENDARIO.length];
   const cartas: string[] = [];
   if (premio.cartas) {
     for (let i = 0; i < premio.cartas.n; i++) {
@@ -115,7 +137,7 @@ export function coletarLogin(p: Progresso, dia: string, rng: Rng, signo?: Signo)
     ...p,
     poeira: p.poeira + (premio.poeira ?? 0),
     gemas: p.gemas + (premio.gemas ?? 0),
-    login: { dia, passo: (p.login.passo + 1) % CALENDARIO.length },
+    login: { dia, passo: (passo + 1) % CALENDARIO.length },
   };
   const r = darCartas(q, cartas);
   return { p: r.p, premio, cartas, novas: r.novas };

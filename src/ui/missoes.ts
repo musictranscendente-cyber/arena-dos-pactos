@@ -2,9 +2,10 @@
 import { emPortal } from '../services/anuncios';
 import { T } from '../data/textos';
 import {
-  bauPronto, BAU_CARTAS, BAU_POEIRA, CALENDARIO, COMPARTILHAR, loginDisponivel, missao, pronta, type PremioLogin,
+  bauPronto, BAU_CARTAS, BAU_POEIRA, CALENDARIO, COMPARTILHAR, diasSeguidos, loginDisponivel, missao, passoLogin, pronta, type PremioLogin,
 } from '../meta/missoes';
 import type { Progresso } from '../meta/progresso';
+import { lembreteDisponivel, lembreteLigado } from '../services/lembrete';
 import { moedasHtml } from './colecao';
 import { DIAS_LOGIN, ic } from './icones';
 
@@ -38,16 +39,27 @@ const ICONE_MISSAO: Record<string, string> = {
 
 export function missoesHtml(p: Progresso, dia: string, tm: TelaMissoes = { ajuda: false, trocar: null }, agora = new Date()): string {
   const hoje = loginDisponivel(p, dia);
+  // se faltou um dia, a sequência volta ao Dia 1
+  const passo = passoLogin(p, dia);
   // dias já resgatados neste ciclo de 7 (depois do 7º, o ciclo recomeça no dia seguinte)
-  const feitos = !hoje && p.login.passo === 0 ? CALENDARIO.length : p.login.passo;
+  const feitos = hoje ? passo : p.login.passo === 0 ? CALENDARIO.length : p.login.passo;
+  const proximo = hoje ? passo + 1 : p.login.passo % CALENDARIO.length;
   const dias = CALENDARIO.map((pr, i) => {
-    const feito = i < feitos && !(hoje && i >= p.login.passo);
-    const atual = i === p.login.passo && hoje;
+    const feito = i < feitos && !(hoje && i >= passo);
+    const atual = i === passo && hoje;
+    const amanha = i === proximo && !(feitos === CALENDARIO.length && hoje);
     const estado = atual ? `<button class="btn go mini" data-act="login">${T.resgatar}</button>`
       : feito ? `<i class="ms-check" aria-label="${T.resgatada}">✓</i>` : `<i class="ms-cadeado" title="${T.bloqueadoAte(i + 1)}" aria-label="${T.bloqueadoAte(i + 1)}">🔒</i>`;
-    return `<div class="ms-dia${atual ? ' atual' : ''}${feito ? ' feito' : ''}${!atual && !feito ? ' bloq' : ''}${i === CALENDARIO.length - 1 ? ' final' : ''}">`
-      + `<small>${T.diaN(i + 1)}</small><img class="ms-arte" src="${DIAS_LOGIN[i]}" alt="" draggable="false"><b>${premioTexto(pr)}</b>${estado}<span class="ms-no" aria-hidden="true">★</span></div>`;
+    const tag = atual ? `<em class="ms-tag hoje">${T.hojeTag}</em>` : amanha ? `<em class="ms-tag amanha">${T.amanha}</em>` : '';
+    return `<div class="ms-dia${atual ? ' atual' : ''}${feito ? ' feito' : ''}${amanha ? ' prox' : ''}${!atual && !feito ? ' bloq' : ''}${i === CALENDARIO.length - 1 ? ' final' : ''}">`
+      + `${tag}<small>${T.diaN(i + 1)}</small><img class="ms-arte" src="${DIAS_LOGIN[i]}" alt="" draggable="false"><b>${premioTexto(pr)}</b>${estado}<span class="ms-no" aria-hidden="true">★</span></div>`;
   }).join('');
+  // sequência, contador para o próximo prêmio e o lembrete (só no app)
+  const seguidos = diasSeguidos(p, dia);
+  const aviso = hoje ? `<span class="ms-seq-txt">${T.naoQuebre}</span>`
+    : `<span class="ms-seq-txt"><b>${ic('temporada')} ${T.volteAmanha(proximo + 1)}</b> · ${premioTexto(CALENDARIO[proximo])} <em class="ms-relogio">${tempoAteMeiaNoite(agora)}</em></span>`;
+  const sino = lembreteDisponivel() ? `<button class="ms-sino${lembreteLigado() ? ' on' : ''}" data-act="lembrete" aria-pressed="${lembreteLigado()}">🔔 ${lembreteLigado() ? T.lembreteLigado : T.lembrar}</button>` : '';
+  const seq = `<div class="ms-seq"><span class="ms-fogo">${ic('sequencia')}<b>${T.sequenciaN(seguidos)}</b></span>${aviso}${sino}</div>`;
   const pctTrilha = Math.round((Math.max(0, feitos - 0.5) / (CALENDARIO.length - 1)) * 100);
   const lista = p.missoes.lista.map(md => {
     const m = missao(md.id);
@@ -72,7 +84,7 @@ export function missoesHtml(p: Progresso, dia: string, tm: TelaMissoes = { ajuda
   return `<div class="ov missoes missoes2 cosmo-fundo"><div class="panel wide painel-cosmico"><div class="gtop ms-topo"><h2 class="titulo-faixa"><span class="ms-tit-ic" aria-hidden="true">📜</span>${T.missoes}</h2><span class="m-topo-bts">${moedasHtml(p)}`
     + `<button class="m-fecha" data-act="fechar" aria-label="${T.sair}">✕</button></span></div>`
     + `<div class="ms-trilha-caixa"><div class="ms-prog"><small>${T.progressoDiario}</small><b>★ ${feitos}/${CALENDARIO.length}</b></div>`
-    + `<div class="ms-rolar-dias"><div class="ms-dias" style="--pct:${pctTrilha}%">${dias}<span class="ms-linha" aria-hidden="true"><i></i></span></div></div></div>`
+    + `<div class="ms-rolar-dias"><div class="ms-dias" style="--pct:${pctTrilha}%">${dias}<span class="ms-linha" aria-hidden="true"><i></i></span></div></div>${seq}</div>`
     + `<div class="ms-cab"><h3 class="ms-h"><span aria-hidden="true">🎯</span>${T.missoesDiarias}</h3><span class="ms-tempo">⏳ ${T.atualizamEm}: <b>${tempoAteMeiaNoite(agora)}</b></span>`
     + `<button class="ms-info${tm.ajuda ? ' on' : ''}" data-act="majuda" aria-label="${T.comoFunciona}" aria-expanded="${tm.ajuda}">i</button></div>`
     + (tm.ajuda ? `<p class="ms-ajuda">${T.ajudaMissoes}</p>` : '')

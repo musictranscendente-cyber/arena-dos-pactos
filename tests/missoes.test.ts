@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { Rng } from '../src/engine/rng';
 import {
-  abrirBau, bauPronto, CALENDARIO, coletar, coletarLogin, COMPARTILHAR, garantirDia, missao, POR_DIA, registrar, trocar,
+  abrirBau, bauPronto, CALENDARIO, coletar, coletarLogin, COMPARTILHAR, diaAnterior, diasSeguidos, garantirDia, missao, passoLogin, POR_DIA, registrar, sequenciaQuebrada, trocar,
 } from '../src/meta/missoes';
 import { novoProgresso } from '../src/meta/progresso';
 
@@ -36,15 +36,36 @@ describe('missões diárias', () => {
 });
 
 describe('calendário de 7 dias', () => {
-  it('um prêmio por dia; pular dia não zera; volta ao dia 1 depois do 7', () => {
+  it('um prêmio por dia seguido; volta ao dia 1 depois do 7', () => {
     let p = novoProgresso();
     for (let i = 0; i < 7; i++) {
-      const r = coletarLogin(p, `2026-10-${10 + i * 2}`, new Rng(i))!;
+      const dia = `2026-10-${10 + i}`;
+      expect(diasSeguidos(p, dia)).toBe(i);
+      const r = coletarLogin(p, dia, new Rng(i))!;
       expect(r.premio).toBe(CALENDARIO[i]);
-      expect(coletarLogin(r.p, `2026-10-${10 + i * 2}`, new Rng(i))).toBeNull();
+      expect(coletarLogin(r.p, dia, new Rng(i))).toBeNull();
       p = r.p;
     }
     expect(p.login.passo).toBe(0);
-    expect(p.gemas).toBe(10);
+    expect(diasSeguidos(p, '2026-10-16')).toBe(7);
+    expect(p.gemas).toBe(CALENDARIO.reduce((s, c) => s + (c.gemas ?? 0), 0));
+  });
+  it('cada dia vale mais Poeira que o anterior', () => {
+    for (let i = 1; i < CALENDARIO.length; i++) expect(CALENDARIO[i].poeira!).toBeGreaterThan(CALENDARIO[i - 1].poeira!);
+  });
+  it('faltar um dia quebra a sequência: volta ao dia 1', () => {
+    let p = novoProgresso();
+    p = coletarLogin(p, '2026-10-30', new Rng(1))!.p;
+    p = coletarLogin(p, '2026-10-31', new Rng(2))!.p;
+    expect(passoLogin(p, '2026-11-01')).toBe(2); // virada de mês conta como dia seguido
+    expect(sequenciaQuebrada(p, '2026-11-02')).toBe(true);
+    expect(diasSeguidos(p, '2026-11-02')).toBe(0);
+    const r = coletarLogin(p, '2026-11-02', new Rng(3))!;
+    expect(r.premio).toBe(CALENDARIO[0]);
+    expect(r.p.login.passo).toBe(1);
+  });
+  it('diaAnterior atravessa mês e ano', () => {
+    expect(diaAnterior('2027-01-01')).toBe('2026-12-31');
+    expect(diaAnterior('2028-03-01')).toBe('2028-02-29');
   });
 });
