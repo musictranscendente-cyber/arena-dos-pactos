@@ -454,8 +454,8 @@ export function endHtml(s: GameState, premio?: string, botoes?: string, cartas?:
     // o foco é o jogador: só o seu lado e o que você ganhou (ou perdeu) em destaque
     + `<div class="fim2-duelo fim2-so-eu">${ladoFim(s.p, eu)}</div>`
     + (p ? `<p class="fim2-msg">${p}</p>` : '')
-    + (premio ? `<div class="fim2-ganho"><small>${T.premio}</small><b class="fim-premio">${premio}</b></div>` : '')
-    + `<div class="fim2-stats"><span>⏳ ${T.rodadasJogadas(s.round)}</span></div>`
+    // prêmio em destaque; as rodadas ficam numa linha pequena dentro da mesma caixa
+    + `<div class="fim2-ganho">${premio ? `<small>${T.premio}</small><b class="fim-premio">${premio}</b>` : ''}<em>⏳ ${T.rodadasJogadas(s.round)}</em></div>`
     + (cartas ? `<div class="rv-cartas fim-cartas">${cartas}</div>` : '')
     + extra
     + `<div class="acts2 fim2-bts">${botoes ?? `<button class="btn go" data-act="again">${T.revanche}</button><button class="btn rc" data-act="menu">${T.menuPrincipal}</button>`}</div></div></div>`;
