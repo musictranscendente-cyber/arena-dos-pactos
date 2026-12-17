@@ -4199,3 +4199,6 @@ video::-webkit-media-controls,video::-webkit-media-controls-start-playback-butto
 .cfg-v2 .cfg-aba span .ic{height:20px;max-width:24px;vertical-align:middle}
 /* habilidades sempre atrás da criatura: as do rival (que olham para a esquerda) ficam do lado direito */
 .unit.foe .kws,.land .unit.foe .kws{left:auto;right:5px;justify-content:flex-end}
+/* topo das Missões e do Como Jogar: o fundo do título não cobre mais a faixa lateral da moldura (ela vai de cima a baixo) */
+.missoes2 .ms-topo,.regras2 .rg-topo{margin-left:0;margin-right:0;padding-left:0;padding-right:0}
+body.land .missoes2 .ms-topo{margin:-8px 0 4px;background:none}
