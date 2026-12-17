@@ -574,7 +574,7 @@ const T_PT = {
     personalizar: 'Personalizar',
     irLoja: 'Ir para a Loja',
     disponivel: 'Disponível',
-    comprado: 'Comprado',
+    comprado: 'Adquirido',
     usarAgora: 'Usar agora',
     tudoComprado: 'Você já comprou tudo desta aba! ✨',
     nadaAinda: 'Você ainda não tem itens desta aba. Veja na Loja!',

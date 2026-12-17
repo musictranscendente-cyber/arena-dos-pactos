@@ -39,15 +39,19 @@ function premioConviteTxt(pr: PremioConvite): string {
   return partes.join(' ');
 }
 
-/** Aba Semanais: o Baú Semanal à esquerda e as 4 missões da semana à direita. */
+/** Uma faixa larga no topo da aba: arte, título e explicação à esquerda, o resto à direita. */
+const faixa = (cls: string, arte: string, tit: string, desc: string, direita: string) =>
+  `<section class="ms3-faixa ${cls}"><img class="ms3-arte" src="${arte}" alt="" draggable="false"><div class="ms3-faixa-txt"><b>${tit}</b><small>${desc}</small></div><div class="ms3-faixa-dir">${direita}</div></section>`;
+const cabecalho = (icone: string, tit: string, extra = '') => `<div class="ms3-cab"><h3 class="ms-h">${icone}${tit}</h3>${extra}</div>`;
+
+/** Aba Semanais: o Baú Semanal numa faixa e, embaixo, as 4 missões da semana. */
 function semanaisHtml(p: Progresso, agora: Date): string {
   const min = minutosAteSegunda(agora), d = Math.floor(min / 1440), h = Math.floor((min % 1440) / 60);
   const feitas = p.semanais.lista.filter(x => x.coletada).length, total = p.semanais.lista.length;
   const pronto = bauSemanaPronto(p);
-  const lado = `<div class="ms-lado ms-bau-sem${pronto ? ' pronto' : ''}"><img class="ms-lado-arte" src="${DIAS_LOGIN[6]}" alt="" draggable="false"><b class="ms-lado-tit">${T.bauSemana}</b>`
-    + `<small>${T.bauSemanaDesc(BAU_SEMANA_POEIRA)}</small><span class="ms-pontos">${p.semanais.lista.map(x => `<i class="${x.coletada ? 'on' : ''}"></i>`).join('')}<em>${feitas}/${total}</em></span>`
-    + (pronto ? `<button class="btn go" data-act="sbau">${T.abrirBau}</button>` : p.semanais.bau ? `<span class="ms-estado ok">✓ ${T.resgatada}</span>` : '')
-    + `<span class="ms-tempo">${ic('temporada')} ${T.novasEm}: <b>${T.tempoDH(d, h)}</b></span></div>`;
+  const acaoBau = pronto ? `<button class="btn go mini" data-act="sbau">${T.abrirBau}</button>` : p.semanais.bau ? `<span class="ms-estado ok">✓ ${T.resgatada}</span>` : '';
+  const topo = faixa(`ms3-bau${pronto ? ' pronto' : ''}`, DIAS_LOGIN[6], T.bauSemana, T.bauSemanaDesc(BAU_SEMANA_POEIRA),
+    `<span class="ms-pontos">${p.semanais.lista.map(x => `<i class="${x.coletada ? 'on' : ''}"></i>`).join('')}<em>${feitas}/${total}</em></span>${acaoBau}`);
   const lista = p.semanais.lista.map(md => {
     const m = missaoSemana(md.id);
     if (!m) return '';
@@ -59,32 +63,32 @@ function semanaisHtml(p: Progresso, agora: Date): string {
       + `<span class="ms-barra" role="progressbar" aria-valuemin="0" aria-valuemax="${m.alvo}" aria-valuenow="${feita}"><i style="width:${pct}%"></i><em>${feita}/${m.alvo}</em></span></div>`
       + `<span class="ms-premio">+${m.poeira} ${ic('poeira')} +${m.gemas} ${ic('gema')}</span><span class="ms-acao">${acao}</span></div>`;
   }).join('');
-  return lado + `<div class="ms-cab"><h3 class="ms-h">${ic('trofeu')}${T.missoesSemana}</h3></div><div class="ms-lista">${lista}</div>`;
+  return topo + cabecalho(ic('trofeu'), T.missoesSemana, `<span class="ms-tempo">${ic('temporada')} ${T.novasEm}: <b>${T.tempoDH(d, h)}</b></span>`) + `<div class="ms-lista">${lista}</div>`;
 }
 
-/** Aba Amigos: código para convidar, prêmios, metas e o campo para usar o código de um amigo. */
+/** Aba Amigos: faixa com os prêmios, linha do código (convidar / usar código de amigo) e as metas. */
 function amigosHtml(p: Progresso, a: DadosAmigos): string {
-  const topo = `<div class="ms-lado ms-convite"><img class="ms-lado-arte" src="${bauUrl}" alt="" draggable="false"><b class="ms-lado-tit">${T.cvTitulo}</b><small>${T.cvDesc(PARTIDAS_CONVITE)}</small>`
-    + `<span class="cv-premios"><span>${T.cvVoceGanha}: <b>${premioConviteTxt(PREMIO_PADRINHO)}</b></span><span>${T.cvAmigoGanha}: <b>${premioConviteTxt(PREMIO_CONVIDADO)}</b></span></span>`;
+  const premios = `<span class="cv-premios"><span>${T.cvVoceGanha}: <b>${premioConviteTxt(PREMIO_PADRINHO)}</b></span><span>${T.cvAmigoGanha}: <b>${premioConviteTxt(PREMIO_CONVIDADO)}</b></span></span>`;
+  const topo = faixa('ms3-convite', bauUrl, T.cvTitulo, T.cvDesc(PARTIDAS_CONVITE), premios);
   if (a.estado !== 'ok' || !a.meu) {
     const txt = a.estado === 'conta' ? T.cvPrecisaConta : a.estado === 'erro' ? T.cvErro : T.cvCarregando;
     const bt = a.estado === 'conta' ? `<button class="btn go mini" data-act="config">${T.rank.entrar}</button>` : a.estado === 'erro' ? `<button class="btn rc mini" data-act="cv-recarregar">${T.rank.tentar}</button>` : '';
-    return topo + '</div>' + `<div class="ms-cab"><h3 class="ms-h">${ic('premio')}${T.abaAmigos}</h3></div><div class="ms-lista"><p class="cv-aviso">${txt}</p>${bt}</div>`;
+    return topo + `<div class="ms3-linha cv-aviso-linha"><p class="cv-aviso">${txt}</p>${bt}</div>`;
   }
   const m = a.meu;
-  const codigo = `<div class="cv-codigo"><small>${T.cvSeuCodigo}</small><b>${m.codigo}</b><span class="cv-bts"><button class="btn go mini" data-act="cv-convidar">${T.cvConvidar}</button>`
-    + `<button class="btn rc mini cv-pegar${m.aPagar ? ' tem' : ''}" data-act="cv-pegar">${T.cvPegar}${m.aPagar ? ` <em>${m.aPagar}</em>` : ''}</button></span></div>`;
-  const metas = METAS_CONVITE.map((mt, i) => {
-    const feita = p.convite.metas.includes(i), pronta = !feita && m.confirmados >= mt.amigos;
-    return `<div class="cv-meta${feita ? ' feita' : ''}${pronta ? ' pronta' : ''}"><b>${T.cvAmigosN(mt.amigos)}</b><span>${premioConviteTxt(mt.premio)}</span>${feita ? '<i class="ms-check">✓</i>' : pronta ? `<button class="btn go mini" data-act="cv-pegar">${T.resgatar}</button>` : ''}</div>`;
-  }).join('');
   // quem foi convidado: campo para o código (contas novas) ou como está o convite
   const usar = p.convite.ganhou || m.confirmei ? `<p class="cv-status ok">✓ ${T.cvGanhou}</p>`
     : p.convite.usou || m.usei ? `<p class="cv-status">✓ ${T.cvUsado} · ${T.cvFaltam(Math.max(1, PARTIDAS_CONVITE - p.convite.partidas))}</p>`
     : `<div class="cv-usar"><small>${T.cvTemCodigo}</small><span><input id="cv-cod" class="cv-in" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="${T.cvDigite}" value="${a.codigo.replace(/[^A-Z0-9]/gi, '')}"><button class="btn rc mini" data-act="cv-usar">${T.cvUsar}</button></span></div>`;
-  return topo + codigo + usar + (a.msg ? `<p class="cv-msg">${a.msg}</p>` : '') + '</div>'
-    + `<div class="ms-cab"><h3 class="ms-h">${ic('premio')}${T.abaAmigos}</h3><span class="ms-tempo"><b>${T.cvConfirmados(m.confirmados)}</b>${m.pendentes ? ` · ${T.cvJogando(m.pendentes)}` : ''}</span></div>`
-    + `<div class="ms-lista cv-metas">${metas}</div>`;
+  const linha = `<div class="ms3-linha"><div class="cv-codigo"><small>${T.cvSeuCodigo}</small><b>${m.codigo}</b><button class="btn go mini" data-act="cv-convidar">${T.cvConvidar}</button>`
+    + `<button class="btn rc mini cv-pegar${m.aPagar ? ' tem' : ''}" data-act="cv-pegar">${T.cvPegar}${m.aPagar ? ` <em>${m.aPagar}</em>` : ''}</button></div>${usar}</div>`
+    + (a.msg ? `<p class="cv-msg">${a.msg}</p>` : '');
+  const metas = METAS_CONVITE.map((mt, i) => {
+    const feita = p.convite.metas.includes(i), pronta = !feita && m.confirmados >= mt.amigos;
+    return `<div class="cv-meta${feita ? ' feita' : ''}${pronta ? ' pronta' : ''}"><b>${T.cvAmigosN(mt.amigos)}</b><span>${premioConviteTxt(mt.premio)}</span>${feita ? '<i class="ms-check">✓</i>' : pronta ? `<button class="btn go mini" data-act="cv-pegar">${T.resgatar}</button>` : ''}</div>`;
+  }).join('');
+  return topo + linha + cabecalho(ic('premio'), T.abaAmigos, `<span class="ms-tempo"><b>${T.cvConfirmados(m.confirmados)}</b>${m.pendentes ? ` · ${T.cvJogando(m.pendentes)}` : ''}</span>`)
+    + `<div class="cv-metas">${metas}</div>`;
 }
 
 /** Estado da janela: aba, explicação aberta e missão esperando confirmar a troca. */
@@ -120,15 +124,13 @@ export function missoesHtml(p: Progresso, dia: string, tm: TelaMissoes = { ajuda
       : feito ? `<i class="ms-check" aria-label="${T.resgatada}">✓</i>` : `<i class="ms-cadeado" title="${T.bloqueadoAte(i + 1)}" aria-label="${T.bloqueadoAte(i + 1)}">🔒</i>`;
     const tag = atual ? `<em class="ms-tag hoje">${T.hojeTag}</em>` : amanha ? `<em class="ms-tag amanha">${T.amanha}</em>` : '';
     return `<div class="ms-dia${atual ? ' atual' : ''}${feito ? ' feito' : ''}${amanha ? ' prox' : ''}${!atual && !feito ? ' bloq' : ''}${i === CALENDARIO.length - 1 ? ' final' : ''}">`
-      + `${tag}<small>${T.diaN(i + 1)}</small><img class="ms-arte" src="${DIAS_LOGIN[i]}" alt="" draggable="false"><b>${premioTexto(pr)}</b>${estado}<span class="ms-no" aria-hidden="true">★</span></div>`;
+      + `${tag}<small>${T.diaN(i + 1)}</small><img class="ms-arte" src="${DIAS_LOGIN[i]}" alt="" draggable="false"><b>${premioTexto(pr)}</b>${estado}</div>`;
   }).join('');
   // sequência, contador para o próximo prêmio e o lembrete (só no app)
   const seguidos = diasSeguidos(p, dia);
   const aviso = hoje ? `<span class="ms-seq-txt">${T.naoQuebre}</span>`
-    : `<span class="ms-seq-txt"><b>${ic('temporada')} ${T.volteAmanha(proximo + 1)}</b> · ${premioTexto(CALENDARIO[proximo])} <em class="ms-relogio">${tempoAteMeiaNoite(agora)}</em></span>`;
+    : `<span class="ms-seq-txt">${ic('temporada')} <b>${T.volteAmanha(proximo + 1)}</b> <em class="ms-relogio">${tempoAteMeiaNoite(agora)}</em></span>`;
   const sino = lembreteDisponivel() ? `<button class="ms-sino${lembreteLigado() ? ' on' : ''}" data-act="lembrete" aria-pressed="${lembreteLigado()}">🔔 ${lembreteLigado() ? T.lembreteLigado : T.lembrar}</button>` : '';
-  const seq = `<div class="ms-seq"><span class="ms-fogo">${ic('sequencia')}<b>${T.sequenciaN(seguidos)}</b></span>${aviso}${sino}</div>`;
-  const pctTrilha = Math.round((Math.max(0, feitos - 0.5) / (CALENDARIO.length - 1)) * 100);
   const lista = p.missoes.lista.map(md => {
     const m = missao(md.id);
     // nos sites de jogos não há link para fora: a missão de compartilhar não aparece
@@ -153,12 +155,12 @@ export function missoesHtml(p: Progresso, dia: string, tm: TelaMissoes = { ajuda
   const abas = `<span class="ms-abas">${([['dia', T.abaDiarias, loginDisponivel(p, dia) || p.missoes.lista.some(pronta) || bauPronto(p)], ['semana', T.abaSemanais, p.semanais.lista.some(prontaSemana) || bauSemanaPronto(p)], ['amigos', T.abaAmigos, !!amigos.meu?.aPagar]] as const)
     .map(([id, nome, tem]) => `<button class="vs-aba ms-aba${aba === id ? ' on' : ''}" data-act="maba" data-a="${id}" aria-pressed="${aba === id}">${nome}${ponto(tem)}</button>`).join('')}</span>`;
   const topo = `<div class="gtop ms-topo"><h2 class="titulo-faixa"><span class="ms-tit-ic" aria-hidden="true">${ic('missoes')}</span>${T.missoes}</h2>${abas}<span class="m-topo-bts">${moedasHtml(p)}<button class="m-fecha" data-act="fechar" aria-label="${T.sair}">✕</button></span></div>`;
-  if (aba !== 'dia') return `<div class="ov missoes missoes2 cosmo-fundo aba-${aba}"><div class="panel wide painel-cosmico">${topo}${aba === 'semana' ? semanaisHtml(p, agora) : amigosHtml(p, amigos)}</div></div>`;
-  return `<div class="ov missoes missoes2 cosmo-fundo aba-dia"><div class="panel wide painel-cosmico">${topo}`
-    + `<div class="ms-trilha-caixa"><div class="ms-prog"><small>${T.progressoDiario}</small><b>★ ${feitos}/${CALENDARIO.length}</b></div>`
-    + `<div class="ms-rolar-dias"><div class="ms-dias" style="--pct:${pctTrilha}%">${dias}<span class="ms-linha" aria-hidden="true"><i></i></span></div></div>${seq}</div>`
-    + `<div class="ms-cab"><h3 class="ms-h"><span aria-hidden="true">🎯</span>${T.missoesDiarias}</h3><span class="ms-tempo">⏳ ${T.atualizamEm}: <b>${tempoAteMeiaNoite(agora)}</b></span>`
-    + `<button class="ms-info${tm.ajuda ? ' on' : ''}" data-act="majuda" aria-label="${T.comoFunciona}" aria-expanded="${tm.ajuda}">i</button></div>`
-    + (tm.ajuda ? `<p class="ms-ajuda">${T.ajudaMissoes}</p>` : '')
-    + `<div class="ms-lista">${lista}${bau}</div></div></div>`;
+  const corpo = aba === 'semana' ? semanaisHtml(p, agora) : aba === 'amigos' ? amigosHtml(p, amigos)
+    // Diárias: a recompensa de entrar (7 dias numa linha) e, embaixo, as missões do dia
+    : `<section class="ms3-calendario">${cabecalho(ic('premio'), T.calendario, `<span class="ms-fogo">${ic('sequencia')}<b>${T.sequenciaN(seguidos)}</b></span>`)}`
+      + `<div class="ms3-dias">${dias}</div><div class="ms3-seq">${aviso}${sino}</div></section>`
+      + cabecalho(ic('pontos'), T.missoesDiarias, `<span class="ms-tempo">⏳ ${T.atualizamEm}: <b>${tempoAteMeiaNoite(agora)}</b></span><button class="ms-info${tm.ajuda ? ' on' : ''}" data-act="majuda" aria-label="${T.comoFunciona}" aria-expanded="${tm.ajuda}">i</button>`)
+      + (tm.ajuda ? `<p class="ms-ajuda">${T.ajudaMissoes}</p>` : '')
+      + `<div class="ms-lista">${lista}${bau}</div>`;
+  return `<div class="ov missoes missoes2 ms3 cosmo-fundo aba-${aba}"><div class="panel wide painel-cosmico">${topo}<div class="ms3-corpo">${corpo}</div></div></div>`;
 }

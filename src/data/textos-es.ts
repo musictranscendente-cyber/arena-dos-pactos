@@ -567,7 +567,7 @@ export const T_ES: TextosPT = {
     personalizar: 'Personalizar',
     irLoja: 'Ir a la Tienda',
     disponivel: 'Disponible',
-    comprado: 'Comprado',
+    comprado: 'Adquirido',
     usarAgora: 'Usar ahora',
     tudoComprado: '¡Ya tienes todo en esta pestaña! ✨',
     nadaAinda: 'Aún no tienes objetos en esta pestaña. ¡Mira la Tienda!',

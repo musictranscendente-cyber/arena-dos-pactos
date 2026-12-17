@@ -567,7 +567,7 @@ export const T_DE: TextosPT = {
     personalizar: 'Anpassen',
     irLoja: 'Zum Shop',
     disponivel: 'Verfügbar',
-    comprado: 'Gekauft',
+    comprado: 'Im Besitz',
     usarAgora: 'Jetzt ausrüsten',
     tudoComprado: 'Du besitzt schon alles in diesem Reiter! ✨',
     nadaAinda: 'Du hast in diesem Reiter noch keine Gegenstände. Schau in den Shop!',

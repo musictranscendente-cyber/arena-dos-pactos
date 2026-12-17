@@ -4306,3 +4306,55 @@ body.land .missoes2 .ms-topo{margin:-8px 0 4px;background:none}
 .hub-v2 .hub-loja img{width:auto;height:min(17cqh,66px);margin:0 auto;animation:loja-brilho 2.6s ease-in-out infinite}
 @keyframes loja-brilho{0%,100%{filter:drop-shadow(0 0 2px #ffd34d66)}50%{filter:drop-shadow(0 0 9px #ffd34d) drop-shadow(0 0 16px #7fb6ff)}}
 @media (prefers-reduced-motion:reduce){.hub-v2 .hub-loja img{animation:none}}
+/* ===== Missões (v3): uma coluna só, faixas separadas e fáceis de ler ===== */
+.missoes2.ms3>.panel,body.land .missoes2.ms3>.panel{display:flex;flex-direction:column;height:100%;overflow:hidden}
+.ms3-corpo{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:8px;padding:2px 2px 6px}
+.ms3-cab{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:2px 0 0}
+.ms3-cab .ms-h{font-size:clamp(16px,3.6vmin,22px)}
+.ms3-cab .ms-tempo{margin-left:auto}
+.ms3-cab .ms-fogo{margin-left:auto}
+/* Diárias: recompensa de entrar */
+.ms3-calendario{display:flex;flex-direction:column;gap:6px;padding:8px 10px 10px;border-radius:16px;border:2px solid #f6d27a99;background:radial-gradient(120% 90% at 50% 0%,#3a1f80,#150a36 75%)}
+.ms3-dias{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;padding-top:8px}
+.ms3 .ms3-dias .ms-dia{min-height:0;padding:12px 3px 6px;justify-content:flex-start;gap:3px}
+.ms3 .ms3-dias .ms-dia .ms-arte{width:auto;height:clamp(26px,7vmin,42px);min-width:0}
+.ms3 .ms3-dias .ms-dia b{font-size:11px;line-height:1.15}
+.ms3 .ms3-dias .ms-dia .btn.mini{min-height:24px;font-size:11.5px;padding:0 8px;margin-top:auto}
+.ms3 .ms3-dias .ms-dia .ms-check,.ms3 .ms3-dias .ms-dia .ms-cadeado{margin-top:auto}
+.ms3 .ms3-dias .ms-dia.final{grid-column:auto}
+.ms3-seq{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12.5px;color:#d9cff7}
+.ms3-seq .ms-seq-txt{flex:1;min-width:0}
+.ms3-seq .ms-seq-txt .ic{height:16px}
+/* faixa larga (Baú Semanal, convite) */
+.ms3-faixa{display:flex;align-items:center;gap:12px;padding:8px 14px;border-radius:16px;border:2px solid #f6d27a99;background:linear-gradient(90deg,#4a2a9a,#1d0f4a 60%,#150a36)}
+.ms3-arte{height:clamp(40px,11vmin,64px);width:auto;flex:none;filter:drop-shadow(0 3px 6px #000a)}
+.ms3-faixa-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.ms3-faixa-txt b{font-family:var(--fonte-titulo);font-size:clamp(15px,3.4vmin,20px);color:#ffe29a;text-shadow:0 2px 0 #000}
+.ms3-faixa-txt small{font-size:12px;line-height:1.3;color:#d9cff7}
+.ms3-faixa-dir{flex:none;display:flex;align-items:center;gap:10px}
+.ms3-bau.pronto{border-color:#7dff9a;box-shadow:0 0 16px #7dff9a66}
+.ms3-convite .cv-premios{text-align:right;font-size:12.5px}
+/* linha do código */
+.ms3-linha{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:8px 14px;border-radius:14px;border:1.5px solid #e9c77a66;background:linear-gradient(180deg,#2a1660,#120a30)}
+.ms3-linha .cv-codigo{margin:0;justify-content:flex-start}
+.ms3-linha .cv-usar{flex-direction:row;align-items:center;gap:8px;margin:0 0 0 auto}
+.ms3-linha .cv-status{margin:0 0 0 auto}
+.ms3 .cv-metas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.ms3 .cv-meta{min-height:70px}
+.cv-aviso-linha .cv-aviso{flex:1;margin:0}
+@media (max-height:420px){
+  .ms3-corpo{gap:6px}
+  .ms3-calendario{padding:6px 8px 8px;gap:4px}
+  .ms3 .ms3-dias .ms-dia{padding:10px 2px 4px}
+  .ms3 .ms3-dias .ms-dia b{font-size:10px}
+  .ms3-faixa{padding:6px 10px;gap:10px}
+  .ms3-faixa-txt small{font-size:11px}
+  .ms3-linha{padding:6px 10px;gap:8px}
+  .ms3 .cv-meta{min-height:56px;padding:6px}
+}
+@media (max-width:700px){.ms3 .cv-metas{grid-template-columns:repeat(2,minmax(0,1fr))}.ms3-faixa{flex-wrap:wrap}.ms3-faixa-dir{width:100%;justify-content:flex-end}}
+body.land .missoes2.ms3 .ms3-dias .ms-dia,body.land .missoes2.ms3 .ms3-dias .ms-dia.final,body.sem-giro .ov.missoes.ms3 .ms3-dias .ms-dia{grid-column:auto!important;grid-row:auto!important}
+.ms3 .ms3-dias{grid-auto-rows:auto;align-items:stretch}
+.ms3 .ms3-linha .btn,.ms3 .ms3-faixa .btn,.ms3 .cv-meta .btn{font-size:13px!important;padding:5px 14px!important;min-height:0!important;line-height:1.1;width:auto}
+.ms3 .ms3-dias .ms-dia{min-height:0!important;height:auto!important}.ms3-calendario,.ms3-corpo>*{flex:none}
+.missoes2.ms3 .ms3-dias .ms-dia .ms-arte,body.land .missoes2.ms3 .ms3-dias .ms-dia .ms-arte{height:clamp(32px,9vmin,44px)!important;width:auto!important;min-width:0}

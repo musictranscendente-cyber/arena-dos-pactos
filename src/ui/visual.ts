@@ -206,10 +206,12 @@ export function visualHtml(p: Progresso, t: TelaVisual, signo: Signo, perfil: Pe
   const itens = lista.map(i => {
     const tem = temVisual(p, i.id), uso = emUso(i.id);
     // botão do próprio cartão (na Loja e no Personalizar): Usar no que já é seu; senão, Usando ou o preço
-    const acao = uso ? `<span class="vs-tag usando">✓ ${T.vis.usando}</span>`
+    // Loja: o que já é seu aparece só como Adquirido (usar e tirar ficam no Personalizar)
+    const acao = tem && loja ? `<span class="vs-tag comprado">✓ ${T.vis.comprado}</span>`
+      : uso ? `<span class="vs-tag usando">✓ ${T.vis.usando}</span>`
       : tem ? `<button class="vs-tag usar" data-act="vis-usar" data-id="${i.id}">${T.vis.usar}</button>`
       : `<span class="vs-tag preco">${precoHtml(i)}</span>`;
-    return `<div class="vs-item r-${i.r}${sel && i.id === sel.id ? ' sel' : ''}${uso ? ' usando' : ''}${tem && loja ? ' comprado' : ''}" data-act="vis-item" data-id="${i.id}" role="button" tabindex="0" aria-pressed="${!!sel && i.id === sel.id}" style="--rr:${RARITY[i.r].col};--vb:${corBrilho(i)}">`
+    return `<div class="vs-item r-${i.r}${sel && i.id === sel.id ? ' sel' : ''}${uso && !loja ? ' usando' : ''}${tem && loja ? ' comprado' : ''}" data-act="vis-item" data-id="${i.id}" role="button" tabindex="0" aria-pressed="${!!sel && i.id === sel.id}" style="--rr:${RARITY[i.r].col};--vb:${corBrilho(i)}">`
 
       + `<span class="vs-prev">${previa(i)}</span><small class="vs-nome">${nomeVisual(i)}</small>${acao}</div>`;
   }).join('');
@@ -221,18 +223,17 @@ export function visualHtml(p: Progresso, t: TelaVisual, signo: Signo, perfil: Pe
     const cheio = emotes && !uso && p.visual.emotes.length >= MAX_EMOTES;
     let botao: string;
     // emoticon escolhido: o botão tira da lista (sempre fica pelo menos 1); lista cheia: avisa que é preciso tirar outro
-    if (emotes && uso && tem) botao = `<button class="btn rc" data-act="vis-usar" data-id="${sel.id}"${p.visual.emotes.length <= 1 ? ' disabled' : ''}>✕ ${T.vis.tirar}</button>`;
+    if (loja && tem) botao = `<button class="btn go vs-usando" disabled>✓ ${T.vis.comprado}</button>`;
+    else if (emotes && uso && tem) botao = `<button class="btn rc" data-act="vis-usar" data-id="${sel.id}"${p.visual.emotes.length <= 1 ? ' disabled' : ''}>✕ ${T.vis.tirar}</button>`;
     else if (cheio && tem) botao = `<button class="btn go" disabled>${T.vis.cheio(MAX_EMOTES)}</button>`;
     else if (uso) botao = `<button class="btn go vs-usando" disabled>✓ ${T.vis.usando}</button>`;
     else if (tem) botao = `<button class="btn go" data-act="vis-usar" data-id="${sel.id}">${loja ? T.vis.usarAgora : T.vis.usar}</button>`;
     else botao = `<button class="btn go${falta ? ' sem' : ''}" data-act="vis-comprar" data-id="${sel.id}">${T.vis.comprar} · ${precoHtml(sel)}</button>`;
     // campeão: o signo da criatura (dado real da carta)
     const info = sel.cid && CARDS[sel.cid] ? `<small class="vs-info">${sgImg(CARDS[sel.cid].race)} ${RACES[CARDS[sel.cid].race].n}</small>` : '';
-    const estado = uso ? ['usando', T.vis.usando] : tem ? ['comprado', T.vis.comprado] : ['disponivel', T.vis.disponivel];
-    det = `<div class="vs-det" style="--rr:${RARITY[sel.r].col};--vb:${corBrilho(sel)}"><span class="vs-palco${uso ? ' em-uso' : ''}">${previa(sel, true)}</span>`
+    det = `<div class="vs-det" style="--rr:${RARITY[sel.r].col};--vb:${corBrilho(sel)}"><span class="vs-palco${uso && !loja ? ' em-uso' : ''}">${previa(sel, true)}</span>`
       + `<b class="vs-det-nome">${nomeVisual(sel)}</b><small class="vs-rar">${RARITY[sel.r].n} · ${T.vis.tipo[sel.tipo]}</small>${info}`
       // só a situação que o botão não diz: "Comprado" na Loja (o botão mostra Usar agora); no Personalizar tudo já é seu
-      + (loja && estado[0] === 'comprado' ? `<span class="vs-estado comprado">✓ ${estado[1]}</span>` : '')
       + `${botao}${t.msg ? `<p class="vs-msg">${t.msg}</p>` : ''}`
       + (emotes ? `<small class="vs-emo-conta">${T.vis.escolhidos(p.visual.emotes.length, MAX_EMOTES)}</small>` : '')
       + (loja ? `<p class="vs-dica">${T.vis.dica}</p>` : '') + '</div>';
