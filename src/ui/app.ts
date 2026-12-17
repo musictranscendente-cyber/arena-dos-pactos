@@ -1135,7 +1135,10 @@ function menuClick(a: string | undefined, t: HTMLElement): boolean {
     case 'ranqueada': case 'rk-recarregar': abrirRanking(); return true;
     case 'loja': case 'personalizar':
       telaVisual = { modo: a === 'loja' ? 'loja' : 'meus', aba: telaVisual.aba, sel: null, confirmar: false, msg: '' }; nomeRascunho = null;
-      dialogo = 'visual'; precarregarVisuais(); render(); return true;
+      dialogo = 'visual'; precarregarVisuais(); render();
+      // amigos confirmados (para mostrar quanto falta no avatar exclusivo)
+      if (logado() && !conviteAtual()) void carregarConvite().then(() => { if (dialogo === 'visual') render(); });
+      return true;
     case 'vis-aba': {
       telaVisual = { ...telaVisual, aba: t.dataset.a as TelaVisual['aba'], sel: null, confirmar: false, msg: '' };
       render();
@@ -1238,6 +1241,15 @@ function menuClick(a: string | undefined, t: HTMLElement): boolean {
       return true;
     }
     case 'cv-pegar': void pegarPremiosConvite(); return true;
+    case 'excl-ir': {
+      // exclusivo na Loja/Personalizar: vai direto para a aba das Missões onde se ganha
+      emDia();
+      dialogo = 'missoes';
+      telaMissoes = { ajuda: false, trocar: null, aba: t.dataset.a === 'amigos' ? 'amigos' : 'dia' };
+      if (telaMissoes.aba === 'amigos') abrirAmigos();
+      render();
+      return true;
+    }
     case 'excl-usar': {
       mudarProgresso(usarVisual(prog, t.dataset.id!));
       aplicarTabuleiro(prog.visual.tabuleiro);
@@ -1582,15 +1594,18 @@ function ultimaFaseLivre(): void {
 
 /** Compartilha o link do jogo (WhatsApp etc.); sem compartilhamento no aparelho, copia o link. Conta a missão. */
 async function compartilhar(): Promise<void> {
-  const url = location.origin + location.pathname;
+  // no app o endereço da página é "localhost": o link é sempre o da Play Store (com o código de convite, se tiver)
+  const cod = conviteAtual()?.codigo;
+  const url = linkConvite(cod);
+  const texto = cod ? T.cvMensagem(cod, url) : `${T.compartilharTexto} ${url}`;
   let ok = false;
   if (navigator.share) {
-    try { await navigator.share({ title: T.compartilharTitulo, text: T.compartilharTexto, url }); ok = true; } catch { /* cancelou */ }
+    try { await navigator.share({ title: T.compartilharTitulo, text: texto }); ok = true; } catch { /* cancelou */ }
   } else {
     // sem o compartilhamento do aparelho (computador): abre o WhatsApp com a mensagem pronta
-    ok = !!window.open(`https://wa.me/?text=${encodeURIComponent(`${T.compartilharTexto} ${url}`)}`, '_blank', 'noopener');
+    ok = !!window.open(`https://wa.me/?text=${encodeURIComponent(texto)}`, '_blank', 'noopener');
     if (!ok) {
-      try { await navigator.clipboard.writeText(`${T.compartilharTexto} ${url}`); ok = true; aviso(T.linkCopiado); } catch { /* sem permissão */ }
+      try { await navigator.clipboard.writeText(texto); ok = true; aviso(T.linkCopiado); } catch { /* sem permissão */ }
     }
   }
   if (!ok) return;

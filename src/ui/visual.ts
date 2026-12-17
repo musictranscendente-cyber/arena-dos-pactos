@@ -13,6 +13,9 @@ import type { Progresso } from '../meta/progresso';
 import { moedasHtml } from './colecao';
 import { pacoteDisponivel, PACOTES, precoDe, situacaoPagamento } from '../services/pagamento';
 import { ic, sg as sgImg } from './icones';
+import { conviteAtual } from '../services/convites';
+import { diasSeguidos } from '../meta/missoes';
+import { diaDe } from '../meta/progresso';
 import { campoNomeHtml } from './nome';
 import { campeaoFig } from './menu';
 import type { Perfil } from '../services/perfil';
@@ -241,7 +244,13 @@ export function visualHtml(p: Progresso, t: TelaVisual, signo: Signo, perfil: Pe
     else if (cheio && tem) botao = `<button class="btn go" disabled>${T.vis.cheio(MAX_EMOTES)}</button>`;
     else if (uso) botao = `<button class="btn go vs-usando" disabled>✓ ${T.vis.usando}</button>`;
     else if (tem) botao = `<button class="btn go" data-act="vis-usar" data-id="${sel.id}">${loja ? T.vis.usarAgora : T.vis.usar}</button>`;
-    else if (sel.exclusivo) botao = `<button class="btn go vs-excl-bt" disabled>🔒 ${sel.exclusivo === 'seq7' ? T.vis.comoSeq7 : T.vis.comoConvite3}</button>`;
+    else if (sel.exclusivo) {
+      // como ganhar: explicação, quanto já tem e um atalho para a aba certa das Missões
+      const seq = sel.exclusivo === 'seq7';
+      const prog = seq ? T.vis.progSeq(Math.min(7, diasSeguidos(p, diaDe(new Date())))) : T.vis.progConv(Math.min(3, conviteAtual()?.confirmados ?? 0));
+      botao = `<p class="vs-excl-info">${seq ? T.vis.excl7Desc : T.vis.exclConvDesc}<em>${prog}</em></p>`
+        + `<button class="btn go vs-excl-ir" data-act="excl-ir" data-a="${seq ? 'dia' : 'amigos'}">${seq ? T.vis.irMissoes : T.vis.irConvidar} →</button>`;
+    }
     else botao = `<button class="btn go${falta ? ' sem' : ''}" data-act="vis-comprar" data-id="${sel.id}">${T.vis.comprar} · ${precoHtml(sel)}</button>`;
     // campeão: o signo da criatura (dado real da carta)
     const info = sel.cid && CARDS[sel.cid] ? `<small class="vs-info">${sgImg(CARDS[sel.cid].race)} ${RACES[CARDS[sel.cid].race].n}</small>` : '';

@@ -4540,3 +4540,39 @@ body.tabe-skin.tabe-arte.tabe-aurora .cell.theirs{background-image:linear-gradie
 /* avatar em vídeo: ocupa só o círculo do avatar (igual à imagem), sem crescer pelo tamanho do vídeo */
 .av.av-video{overflow:hidden}
 .av.av-video video{position:absolute;inset:0;width:100%!important;height:100%!important;max-width:100%;max-height:100%;object-fit:cover;border-radius:50%}
+/* exclusivo: como ganhar + atalho para as Missões */
+.vs-excl-info{margin:2px 0 4px;font-size:11.5px;line-height:1.3;color:#e9dcff;text-align:center;display:flex;flex-direction:column;gap:3px}
+.vs-excl-info b{color:#ffe29a;font-size:13px}
+.vs-excl-info em{font-style:normal;font-weight:900;color:#7dff9a}
+.vs-excl-ir{min-height:34px!important;font-size:14px!important}
+@media (max-height:420px){.vs-excl-info{font-size:10.5px;gap:1px}.vs-excl-info b{font-size:12px}.vs-excl-ir{min-height:30px!important;font-size:13px!important}}
+/* Missões: exclusivos em destaque (Dia 7 → Aurora Eterna; 3 amigos → Embaixador Cósmico) */
+.ms3 .ms3-dias .ms-dia.final:has(.ms-excl-tab){border-color:#ffe08a!important;box-shadow:0 0 0 1px #fff6,0 0 18px #ffcf6aaa,inset 0 0 16px #ffcf6a44!important;animation:excl-pulsa 2.4s ease-in-out infinite}
+@keyframes excl-pulsa{0%,100%{box-shadow:0 0 0 1px #fff6,0 0 12px #ffcf6a88,inset 0 0 12px #ffcf6a33}50%{box-shadow:0 0 0 1px #fff9,0 0 24px #ffcf6aee,inset 0 0 18px #ffcf6a66}}
+.ms-excl-tab{display:flex;align-items:center;gap:4px;padding:1px 6px 1px 2px;border-radius:8px;background:linear-gradient(90deg,#5a3a10,#2a1660);border:1px solid #ffe08a;box-shadow:0 0 8px #ffcf6a88}
+.ms-excl-tab img{width:20px;height:20px;border-radius:4px}
+.ms-excl-tab em{font-style:normal;font-size:9.5px;font-weight:900;color:#ffe29a;white-space:nowrap;text-shadow:0 1px 0 #000}
+.ms3 .cv-meta.com-excl{border:2px solid #ffe08a;background:radial-gradient(120% 120% at 50% 0%,#5a3a10,#1d0f4a 70%);box-shadow:0 0 16px #ffcf6a77;animation:excl-pulsa 2.4s ease-in-out infinite}
+.cv-excl{display:flex;align-items:center;gap:5px}
+.cv-excl .av{width:34px!important;height:34px!important;flex:none}
+.cv-excl em{font-style:normal;font-size:10px;font-weight:900;letter-spacing:1px;color:#ffe08a;text-transform:uppercase}
+.cv-meta strong{color:#ffe29a}
+@media (prefers-reduced-motion:reduce){.ms3 .ms3-dias .ms-dia.final:has(.ms-excl-tab),.ms3 .cv-meta.com-excl{animation:none}}
+.ms3 .ms3-dias .ms-dia.final{overflow:visible}
+.ms-excl-tab{position:absolute;top:-11px;right:-4px;z-index:3;flex-direction:column;gap:0;padding:2px 3px;border-radius:8px}
+.ms-excl-tab img{width:26px;height:26px}
+.ms-excl-tab em{font-size:8px;letter-spacing:.5px;text-transform:uppercase}
+.cv-excl .av{width:28px!important;height:28px!important}
+.ms3 .cv-meta.com-excl{padding-top:4px;padding-bottom:4px}
+.ms-excl-tab{top:-13px;right:-10px;padding:1px 2px}.ms-excl-tab img{width:20px;height:20px}.ms-excl-tab em{font-size:7.5px}
+/* exclusivo: prévia menor para caber a explicação e o botão */
+.ov.visual .vs-det:has(.vs-excl-info) .vs-palco{min-height:0!important;max-height:72px;flex:0 0 auto!important}
+.ov.visual .vs-det:has(.vs-excl-info) .vs-palco .pv-av.grande{height:68px!important;width:68px!important}
+.ov.visual .vs-det:has(.vs-excl-info) .vs-palco .pv-arte.grande{height:68px;width:68px}
+.ov.visual .vs-det:has(.vs-excl-info){gap:2px}
+.ov.visual .vs-det:has(.vs-excl-info) .vs-det-nome{min-height:0;flex:none;-webkit-line-clamp:1;font-size:14px}
+.ov.visual .vs-det:has(.vs-excl-info)>*{flex-shrink:0}
+.ov.visual .vs-det:has(.vs-excl-info) .vs-palco{max-height:58px}
+.ov.visual .vs-det:has(.vs-excl-info) .pv-arte.grande{width:54px!important;height:54px!important;gap:1px!important;padding:2px!important}
+.ov.visual .vs-det:has(.vs-excl-info) .pv-av.grande{width:56px!important;height:56px!important}
+.ov.visual .vs-det:has(.vs-excl-info) .vs-excl-info{font-size:10.5px}

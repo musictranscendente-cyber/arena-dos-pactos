@@ -11,6 +11,14 @@ import { METAS_CONVITE, PARTIDAS_CONVITE, PREMIO_CONVIDADO, PREMIO_PADRINHO, typ
 import { moedasHtml } from './colecao';
 import { DIAS_LOGIN, ic } from './icones';
 import bauUrl from './img/hub/pacotes-ic.webp';
+import { itemVisual, temVisual } from '../meta/cosmeticos';
+import { avatarHtml, casaTabuleiro, nomeVisual, temArteExclusiva } from './visual';
+
+/** Prêmio exclusivo ainda por conquistar (com arte no jogo): aparece em destaque nas Missões para dar vontade. */
+function exclusivoPendente(p: Progresso, id: string) {
+  const i = itemVisual(id);
+  return i && temArteExclusiva(i) && !temVisual(p, id) ? i : undefined;
+}
 
 function premioTexto(pr: PremioLogin): string {
   const partes: string[] = [];
@@ -82,9 +90,12 @@ function amigosHtml(p: Progresso, a: DadosAmigos): string {
     : `<div class="cv-usar" title="${T.cvTemCodigo}"><small>${T.cvTemCodigo}</small><input id="cv-cod" class="cv-in" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="${T.cvDigite}" aria-label="${T.cvTemCodigo}" value="${a.codigo.replace(/[^A-Z0-9]/gi, '')}"><button class="btn rc mini" data-act="cv-usar">${T.cvUsar}</button></div>`;
   const linha = `<div class="ms3-linha"><div class="cv-codigo"><small>${T.cvSeuCodigo}</small><b>${m.codigo}</b><button class="btn go mini" data-act="cv-convidar">${T.cvConvidar}</button>`
     + `<button class="btn rc mini cv-pegar${m.aPagar ? ' tem' : ''}" data-act="cv-pegar">${T.cvPegar}${m.aPagar ? ` <em>${m.aPagar}</em>` : ''}</button></div>${usar}</div>`;
+  const embaixador = exclusivoPendente(p, 'av-embaixador');
   const metas = METAS_CONVITE.map((mt, i) => {
     const feita = p.convite.metas.includes(i), pronta = !feita && m.confirmados >= mt.amigos;
-    return `<div class="cv-meta${feita ? ' feita' : ''}${pronta ? ' pronta' : ''}"><b>${T.cvAmigosN(mt.amigos)}</b><span>${premioConviteTxt(mt.premio)}</span>${feita ? '<i class="ms-check">✓</i>' : pronta ? `<button class="btn go mini" data-act="cv-pegar">${T.resgatar}</button>` : ''}</div>`;
+    // meta de 3 amigos: + o avatar exclusivo animado (bem visível)
+    const excl = mt.amigos === 3 ? embaixador : undefined;
+    return `<div class="cv-meta${feita ? ' feita' : ''}${pronta ? ' pronta' : ''}${excl ? ' com-excl' : ''}">${excl ? `<span class="cv-excl">${avatarHtml(excl.id, 'aries', 'cv-excl-av', true)}<em>✦ ${T.vis.exclusivo}</em></span>` : ''}<b>${T.cvAmigosN(mt.amigos)}</b><span>${premioConviteTxt(mt.premio)}${excl ? ` + <strong>${nomeVisual(excl)}</strong>` : ''}</span>${feita ? '<i class="ms-check">✓</i>' : pronta ? `<button class="btn go mini" data-act="cv-pegar">${T.resgatar}</button>` : ''}</div>`;
   }).join('');
   return topo + linha + cabecalho(ic('premio'), T.abaAmigos, `<span class="ms-tempo"><b>${T.cvConfirmados(m.confirmados)}</b>${m.pendentes ? ` · ${T.cvJogando(m.pendentes)}` : ''}</span>`)
     + `<div class="cv-metas">${metas}</div>`;
@@ -115,6 +126,7 @@ export function missoesHtml(p: Progresso, dia: string, tm: TelaMissoes = { ajuda
   // dias já resgatados neste ciclo de 7 (depois do 7º, o ciclo recomeça no dia seguinte)
   const feitos = hoje ? passo : p.login.passo === 0 ? CALENDARIO.length : p.login.passo;
   const proximo = hoje ? passo + 1 : p.login.passo % CALENDARIO.length;
+  const aurora = exclusivoPendente(p, 'tab-aurora');
   const dias = CALENDARIO.map((pr, i) => {
     const feito = i < feitos && !(hoje && i >= passo);
     const atual = i === passo && hoje;
@@ -123,7 +135,10 @@ export function missoesHtml(p: Progresso, dia: string, tm: TelaMissoes = { ajuda
       : feito ? `<i class="ms-check" aria-label="${T.resgatada}">✓</i>` : `<i class="ms-cadeado" title="${T.bloqueadoAte(i + 1)}" aria-label="${T.bloqueadoAte(i + 1)}">🔒</i>`;
     const tag = atual ? `<em class="ms-tag hoje">${T.hojeTag}</em>` : amanha ? `<em class="ms-tag amanha">${T.amanha}</em>` : '';
     return `<div class="ms-dia${atual ? ' atual' : ''}${feito ? ' feito' : ''}${amanha ? ' prox' : ''}${!atual && !feito ? ' bloq' : ''}${i === CALENDARIO.length - 1 ? ' final' : ''}">`
-      + `${tag}<small>${T.diaN(i + 1)}</small><img class="ms-arte" src="${DIAS_LOGIN[i]}" alt="" draggable="false"><b>${premioTexto(pr)}</b>${estado}</div>`;
+      + `${tag}<small>${T.diaN(i + 1)}</small><img class="ms-arte" src="${DIAS_LOGIN[i]}" alt="" draggable="false"><b>${premioTexto(pr)}</b>`
+      // Dia 7 da primeira sequência: + o tabuleiro exclusivo Aurora Eterna (bem visível)
+      + (i === CALENDARIO.length - 1 && aurora ? `<span class="ms-excl-tab" title="${nomeVisual(aurora)}"><img src="${casaTabuleiro(aurora.id)}" alt="" draggable="false"><em>✦ ${T.vis.exclusivo}</em></span>` : '')
+      + `${estado}</div>`;
   }).join('');
   // sequência, contador para o próximo prêmio e o lembrete (só no app)
   const seguidos = diasSeguidos(p, dia);
