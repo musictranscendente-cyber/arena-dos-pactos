@@ -109,5 +109,5 @@ export function configHtml(perfil: Perfil, aviso: string, t: TelaConfig = { aba:
   const nav = abas.map(a => `<button class="cfg-aba${a.id === t.aba ? ' on' : ''}" data-act="cfg-aba" data-a="${a.id}" aria-pressed="${a.id === t.aba}"><span aria-hidden="true">${a.i}</span><b>${T.cfgAbas[a.id]}</b></button>`).join('');
   return `<div class="ov config cfg-v2 cosmo-fundo"><div class="panel wide"><div class="gtop cfg-topo"><h2><span class="cfg-ic" aria-hidden="true">⚙️</span>${T.config}</h2><button class="m-fecha" data-act="fechar" aria-label="${T.fechar}">✕</button></div>`
     + `<div class="cfg-corpo"><nav class="cfg-nav" aria-label="${T.config}">${nav}</nav>`
-    + `<div class="cfg-conteudo">${aviso ? `<p class="cfg-aviso" role="status">${aviso}</p>` : ''}<div class="cfg-grade${t.aba === 'geral' ? '' : ' uma'}">${conteudo}</div></div></div></div></div>`;
+    + `<div class="cfg-conteudo">${aviso ? `<p class="cfg-aviso" role="status">${aviso}</p>` : ''}<div class="cfg-grade${t.aba === 'geral' ? '' : ' uma'} aba-${t.aba}">${conteudo}</div></div></div></div></div>`;
 }

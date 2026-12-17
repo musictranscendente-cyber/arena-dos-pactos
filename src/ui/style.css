@@ -2964,7 +2964,7 @@ body.tab-skin.batalha .plat.mine::after,body.tabe-skin.batalha .plat.theirs::aft
 .sign2.temporada{border-color:#ffe28a;box-shadow:inset 0 0 0 1px #fff8,inset 0 0 26px #ffcf6a88,0 0 16px #ffcf6a,0 0 40px #ff9a3c88,0 6px 12px #000a}
 .sign2 .s2-selo{position:absolute;top:-14px;left:50%;translate:-50% 0;z-index:5;white-space:nowrap;padding:2px 14px;border-radius:8px;font-family:var(--fonte-titulo);font-size:clamp(10px,2.8cqh,14px);
   color:#3a1d00;background:linear-gradient(180deg,#fff3c4,#f2c75a 55%,#c08a2a);border:1.5px solid #4a2c0a;box-shadow:0 0 12px #ffcf6a,0 2px 4px #000a}
-.sign2.temporada .s2-med{top:14px}
+
 /* escolha: o cartão tocado brilha; os outros apagam */
 .signs2.com-escolha .sign2:not(.escolhido){opacity:.35;filter:grayscale(.5)}
 .sign2.escolhido{transform:scale(1.07);z-index:6;box-shadow:inset 0 0 0 2px #fff,inset 0 0 40px var(--glow),0 0 26px var(--glow),0 0 70px var(--glow)}
@@ -2978,6 +2978,8 @@ body.tab-skin.batalha .plat.mine::after,body.tabe-skin.batalha .plat.theirs::aft
 .conhecer2 .cn-regras ul{margin:6px 0;padding-left:20px;font-size:13px;line-height:1.4}
 @keyframes s2-entra{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
 @keyframes s2-pulsa{0%,100%{opacity:.6}50%{opacity:1}}
+/* pulsar de botões e emblemas: brilha mais e menos, sem nunca ficar apagado (o s2-pulsa é só para luzes de fundo) */
+@keyframes s2-aceso{0%,100%{filter:brightness(1)}50%{filter:brightness(1.18)}}
 @keyframes s2-sobe{from{transform:translateY(0)}to{transform:translateY(-100%)}}
 @keyframes s2-reflexo{0%,70%{background-position:120% 0}100%{background-position:-60% 0}}
 /* celular em pé sem girar e telas estreitas: 3 colunas e rolagem vertical */
@@ -3168,7 +3170,7 @@ body.tab-skin.batalha .plat.mine::after,body.tabe-skin.batalha .plat.theirs::aft
 .ov.ranking .rk-eu{border-radius:16px;padding:10px 10px 12px;border:2px solid #e9c77acc;
   background:radial-gradient(100% 60% at 50% 0%,color-mix(in srgb,var(--lc,#7a4fd6) 45%,transparent),transparent 65%),linear-gradient(180deg,#24125a,#0f0826);box-shadow:inset 0 0 0 1px #fff3,inset 0 0 26px #b96aff44,0 0 16px #b96aff66}
 .ov.ranking .rk-emblema{width:clamp(70px,20vmin,120px);height:clamp(70px,20vmin,120px);font-size:clamp(36px,11vmin,64px);border:3px solid #f6d27a;
-  box-shadow:0 0 0 3px #4a2c0a,0 0 22px var(--lc),0 0 50px color-mix(in srgb,var(--lc) 60%,transparent),inset 0 -8px 14px #0007;animation:s2-pulsa 3s ease-in-out infinite}
+  box-shadow:0 0 0 3px #4a2c0a,0 0 22px var(--lc),0 0 50px color-mix(in srgb,var(--lc) 60%,transparent),inset 0 -8px 14px #0007;animation:s2-aceso 3s ease-in-out infinite}
 .ov.ranking .rk-ligaNome{padding:3px 18px;border-radius:10px;border:1.5px solid #f6d27a;background:linear-gradient(180deg,#3a1d80,#150a36);text-shadow:0 2px 0 #000,0 0 10px #ffcf6a;box-shadow:0 0 10px #ffcf6a55}
 .ov.ranking .rk-meus span{position:relative;border:1.5px solid #e9c77a88;background:linear-gradient(180deg,#2a1660,#120a30);box-shadow:inset 0 0 12px #b96aff33}
 .ov.ranking .rk-meus span i{font-style:normal;position:absolute;left:8px;top:50%;translate:0 -50%;font-size:18px;filter:drop-shadow(0 0 6px #ffcf6a)}
@@ -3291,7 +3293,7 @@ body.tab-skin.batalha .plat.mine::after,body.tabe-skin.batalha .plat.theirs::aft
 .pacotes2 .pk-faixa::after{content:'';position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,#ffffff2e 45%,transparent 60%);background-size:250% 100%;animation:s2-reflexo 4.5s ease-in-out infinite;pointer-events:none}
 .pacotes2 .pk-faixa .pk-estrela{filter:drop-shadow(0 0 10px #ffd76a) drop-shadow(0 0 22px #ffb84d)}
 .pacotes2 .pk-faixa-preco{color:#ffe7a3;text-shadow:0 0 10px #ffcf6a}
-.pacotes2 .pk-faixa-bt{box-shadow:0 0 14px #ffcf6aaa;animation:s2-pulsa 2.4s ease-in-out infinite}
+.pacotes2 .pk-faixa-bt{box-shadow:0 0 14px #ffcf6aaa;animation:s2-aceso 2.4s ease-in-out infinite}
 .pacotes2 .pk-sub-signo{display:flex;align-items:center;justify-content:center;gap:10px;color:#f3eaff;text-align:center}
 .pacotes2 .pk-sub-signo i{font-style:normal;color:#f6d27a;font-size:.8em;text-shadow:0 0 6px #ffcf6a}
 .pacotes2 .pk-grade{grid-template-columns:repeat(6,minmax(0,1fr))}
@@ -3567,7 +3569,7 @@ body.tab-skin.batalha .plat.mine::after,body.tabe-skin.batalha .plat.theirs::aft
   transform:translate(-50%,-50%) rotate(var(--a)) translateY(calc(max(110px,34vmin) * -.41)) rotate(calc(-1 * var(--a)))}
 .vs2-orbe{position:relative;width:52%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;
   font-family:var(--fonte-titulo);font-weight:900;font-size:max(26px,11vmin);line-height:1;color:#ffd76a;
-  background:radial-gradient(circle at 50% 40%,#6a3ad0,#1a0a40 70%);border:3px solid #f6d27a;box-shadow:0 0 0 2px #4a2a0a,0 0 26px #ffcf6acc,0 0 50px #b96aff,inset 0 0 20px #b96aff;animation:s2-pulsa 2s ease-in-out infinite}
+  background:radial-gradient(circle at 50% 40%,#6a3ad0,#1a0a40 70%);border:3px solid #f6d27a;box-shadow:0 0 0 2px #4a2a0a,0 0 26px #ffcf6acc,0 0 50px #b96aff,inset 0 0 20px #b96aff;animation:s2-aceso 2s ease-in-out infinite}
 .vs2-orbe{-webkit-text-fill-color:transparent;background-clip:padding-box,text;-webkit-background-clip:padding-box,text}
 .vs2-orbe{background:radial-gradient(circle at 50% 40%,#6a3ad0,#1a0a40 70%) padding-box;-webkit-text-fill-color:#ffd76a;text-shadow:0 3px 0 #5a2d00,0 0 14px #ffcf6a,0 0 28px #ff9a3c}
 /* rodapé */
@@ -3889,7 +3891,7 @@ body.tabe-skin.tabe-arte .cell.theirs{background:var(--tabe-casa) center/100% 10
 .ov.visual .gm-pac.p1{border-color:#8ae0ff}
 .ov.visual .gm-pac.p2{border-color:#c88aff;background:radial-gradient(90% 60% at 50% 30%,#a05ae066,transparent 70%),linear-gradient(180deg,#3a2290,#170c4a 80%);box-shadow:inset 0 0 0 1px #fff4,inset 0 0 24px #a05ae055,0 0 16px #a05ae088,0 6px 12px #000a}
 .ov.visual .gm-pac.melhor{border-color:#ffe08a;background:radial-gradient(90% 60% at 50% 30%,#ffcf6a66,transparent 70%),linear-gradient(180deg,#6a2ab0,#2a0e5a 80%);
-  box-shadow:inset 0 0 0 1px #fff6,inset 0 0 30px #ffcf6a55,0 0 22px #ffcf6aaa,0 0 50px #ff9a3c55,0 6px 12px #000a;animation:s2-pulsa 2.6s ease-in-out infinite}
+  box-shadow:inset 0 0 0 1px #fff6,inset 0 0 30px #ffcf6a55,0 0 22px #ffcf6aaa,0 0 50px #ff9a3c55,0 6px 12px #000a;animation:s2-aceso 2.6s ease-in-out infinite}
 .ov.visual .gm-pac:not(:disabled):hover{transform:translateY(-4px) scale(1.02)}
 .gm-luz{position:absolute;left:50%;top:38%;width:80%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;pointer-events:none;background:radial-gradient(closest-side,#bfe6ff88,transparent 70%);animation:s2-pulsa 3s ease-in-out infinite}
 .gm-pac.melhor .gm-luz{background:radial-gradient(closest-side,#ffe7a3aa,transparent 70%)}
@@ -4153,3 +4155,20 @@ body:has(> .desafio) #app *,#app:has(> .desafio) .hub *{animation-play-state:pau
 
 /* balão e painel de emoticons sempre por cima de tudo (o retrato tremendo ao levar dano não pode jogar o balão para trás do tabuleiro) */
 .hud:has(.emo-balao),.hud:has(.chat-painel){position:relative;z-index:90}
+
+/* ===== molduras: sem losangos no meio da borda (ficavam meio cortados no alto e embaixo) e com folga para a moldura inteira aparecer ===== */
+.ov>.panel::before,.ov>.panel::after{display:none}
+.ov.cosmo-fundo{padding-top:max(9px,env(safe-area-inset-top));padding-bottom:max(9px,env(safe-area-inset-bottom));padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right))}
+/* Missões do dia: pronta para resgatar fica acesa e parada (sem piscar nem apagar); resgatada fica um pouco mais calma */
+.missoes2 .ms-m.ok.pronta{opacity:1;animation:none;border-color:#7dff8e;background:linear-gradient(90deg,#24703ef0,#123a26f0);box-shadow:0 0 0 1px #b6ffc044 inset,0 0 12px #3dff5a55}
+.missoes2 .ms-m.ok.pronta .ms-resgatar{filter:none;opacity:1}
+.missoes2 .ms-m.resgatada{opacity:.75}
+/* trilha: o dia de hoje fica aceso e parado (o pulsar de opacidade deixava o card e o Resgatar apagados) */
+.missoes2 .ms-dia.atual{animation:none;opacity:1}
+
+/* Conhecer os Decks: o selo Temporada fica no canto de cima do cartão (o medalhão do signo continua no lugar, fora da criatura) */
+.sign2 .s2-selo{top:7px;left:7px;translate:none;rotate:-6deg;padding:1px 7px;border-radius:6px;font-size:clamp(8px,2.1cqh,12px);letter-spacing:.3px}
+/* Configurações > Conta: conta e perfil lado a lado, para caber numa tela só */
+.cfg-v2 .cfg-grade.uma.aba-conta{grid-template-columns:repeat(2,minmax(0,1fr));max-width:none;align-items:stretch}
+.cfg-v2 .cfg-grade.aba-conta .cfg-conectado{overflow-wrap:anywhere}
+@media (max-width:560px){body:not(.rot) .cfg-v2 .cfg-grade.uma.aba-conta{grid-template-columns:1fr}}
