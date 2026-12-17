@@ -4,10 +4,11 @@ import { LOCALE } from '../data/idioma';
 import { ORDER, RACES } from '../data/signos';
 import { T } from '../data/textos';
 import type { DeckMontado } from '../engine';
-import { LIGAS, ligaDe, type Classificacao, type Linha, type Rival } from '../meta/ranking';
+import { BONUS_MAX, BONUS_SEQUENCIA, DERROTA, EMPATE, GEMAS_TOP10, LIGAS, PREMIO_LIGA, VITORIA, ligaDe, type Classificacao, type Linha, type Rival } from '../meta/ranking';
 import type { PremioTemporada, SituacaoRanking } from '../services/ranking';
 import { figuraJogador } from './desafio';
 import { ic, ligaImg, sg as sgImg } from './icones';
+import bauUrl from './img/hub/pacotes-ic.webp';
 import { campeaoFig, criatura, nomeDeckMontado } from './menu';
 import { avatarHtml, campeaoCid } from './visual';
 
@@ -58,8 +59,27 @@ export function rankingHtml(sit: SituacaoRanking, cls: Classificacao | null, ace
   // achar a própria posição rápido: dentro do Top 100, um botão rola a lista até a sua linha
   const minha = cls?.eu && cls.posicao <= cls.top.length ? `<button class="rk-minha" data-act="rk-minha">${ic('minha-posicao')} ${T.rank.minhaPosicao}</button>` : '';
   return `<div class="ov ranking cosmo-fundo"><div class="panel wide rk-painel painel-cosmico" style="--rc:${r.c}">${topo}`
-    + `<div class="rk-corpo"><div class="rk-eu">${eu}<p class="rk-regras">${T.rank.regras}</p></div>`
+    + `<div class="rk-corpo"><div class="rk-eu">${eu}<button class="rk-recomp-bt" data-act="rk-recomp">${BAU}<span>${T.rank.recompensas}</span></button></div>`
     + `<div class="rk-direita"><div class="rk-lista-topo"><b class="rk-lista-tit">${T.rank.rankingTemporada}</b>${minha}</div><ol class="rk-lista">${lista}</ol>${fixo}</div></div></div></div>`;
+}
+
+const BAU = `<img class="rk-bau" src="${bauUrl}" alt="" draggable="false">`;
+
+/** Janela "Recompensas da temporada": como ganhar pontos e o prêmio de cada liga (a do jogador em destaque). */
+export function recompensasRankHtml(pontos: number | null, dias: number): string {
+  const minha = pontos === null ? -1 : ligaDe(pontos);
+  const linha = (ic2: string, txt: string, v: string, cls = '') => `<li class="${cls}"><span class="rr-ic">${ic2}</span><span class="rr-txt">${txt}</span><b>${v}</b></li>`;
+  const pts = linha(ic('trofeu'), T.rank.ptVitoria, `+${VITORIA}`, 'bom')
+    + linha(ic('posicao'), T.rank.ptRival, `${T.rank.ate} +${BONUS_MAX}`, 'bom')
+    + linha(ic('sequencia'), T.rank.ptSequencia, `+${BONUS_SEQUENCIA}`, 'bom')
+    + linha(ic('escudo'), T.rank.ptEmpate, `+${EMPATE}`)
+    + linha(ic('derrota'), T.rank.ptDerrota, `−${DERROTA}`, 'ruim');
+  const premio = (pz: { poeira: number; gemas: number }) => `${num(pz.poeira)} ${ic('poeira')}${pz.gemas ? ` + ${pz.gemas} ${ic('gema')}` : ''}`;
+  const ligas = LIGAS.map((l, i) => `<li class="rr-liga${i === minha ? ' minha' : ''}">${ligaImg(l.id, 'rr-emb')}<span class="rr-nome"><b>${nomeLiga(i)}</b><small>${num(l.min)} ${T.rank.pontos}${i === minha ? ` · ${T.rank.suaLiga}` : ''}</small></span><span class="rr-premio">${premio(PREMIO_LIGA[i])}</span></li>`).join('')
+    + `<li class="rr-liga top10">${ligaImg('top10', 'rr-emb')}<span class="rr-nome"><b>${T.rank.top10}</b><small>${T.rank.trofeuExtra}</small></span><span class="rr-premio">+${GEMAS_TOP10} ${ic('gema')}</span></li>`;
+  return `<div class="ov rk-recomp cosmo-fundo"><div class="panel wide painel-cosmico"><div class="gtop rr-topo"><h2 class="titulo-faixa">${BAU}${T.rank.recompensas}</h2><button class="m-fecha" data-act="rk-recomp-fechar" aria-label="${T.sair}">✕</button></div>`
+    + `<div class="rr-corpo"><section class="rr-pontos"><h3>${T.rank.comoPontos}</h3><ul>${pts}</ul><p class="rr-nota">${T.rank.nuncaCai}</p><p class="rr-nota">${ic('temporada')} ${T.rank.termina(dias)} · ${T.rank.virada}</p></section>`
+    + `<section class="rr-ligas"><h3>${T.rank.premioFim}</h3><ul>${ligas}</ul></section></div></div></div>`;
 }
 
 /** Tempo decorrido da busca (m:ss). */

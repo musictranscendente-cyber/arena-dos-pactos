@@ -45,7 +45,7 @@ import { missoesHtml, temColeta, tempoAteMeiaNoite, type TelaMissoes } from './m
 import { colecaoHtml, escolherOpcao, inicialHtml, limparFiltros, moedasHtml, pacotesHtml, proximoFiltro, cartasGanhasHtml, revelarHtml, type MenuColecao, type TelaColecao, type TelaPacotes } from './colecao';
 import { classificacaoAtual, carregarRanking, comecarRanqueada, situacaoRanking, terminarRanqueada } from '../services/ranking';
 import { sortearRival, type Rival } from '../meta/ranking';
-import { buscaHtml, tempoBusca, ligaNome, premioTemporadaHtml, rankingHtml, vsRankHtml, type AcessoRanking } from './ranking';
+import { buscaHtml, tempoBusca, ligaNome, premioTemporadaHtml, rankingHtml, recompensasRankHtml, vsRankHtml, type AcessoRanking } from './ranking';
 import { aplicarTabuleiro, avatarHtml, emoteHtml, nomeVisual, precarregarVisuais, videoEfeito, visualHtml, type TelaVisual } from './visual';
 import { comprarVisual, efeitoDoBot, EMOTES_BASICOS, ganharMedalhoes, itemVisual, podeComprar, usarVisual } from '../meta/cosmeticos';
 import { comprarPacote, iniciarPagamentos } from '../services/pagamento';
@@ -840,7 +840,7 @@ function desenhar(): void {
     const dlg = dialogo === 'nivel' ? dificuldadeHtml(deckAtivo(meus), nivel) : dialogo === 'regras' ? regrasHtml(prog.teste, dev)
       : dialogo === 'missoes' ? missoesHtml(prog, hoje(), telaMissoes) : dialogo === 'config' ? configHtml(perfil, avisoCfg, telaCfg, nomeRascunho)
       : dialogo === 'visual' ? visualHtml(prog, telaVisual, signoDoJogador(), perfil, nomeRascunho)
-      : dialogo === 'ranking' ? rankingHtml(situacaoRanking(), situacaoRanking().estado !== 'carregando' && acessoRanking() !== 'indisponivel' ? classificacaoAtual() : null, acessoRanking(), moedasHtml(prog)) + (busca ? buscaHtml(busca.rival, Date.now() - busca.inicio) : '') + (premioRank ?? '') : '';
+      : dialogo === 'ranking' ? rankingHtml(situacaoRanking(), situacaoRanking().estado !== 'carregando' && acessoRanking() !== 'indisponivel' ? classificacaoAtual() : null, acessoRanking(), moedasHtml(prog)) + (recompRank ? recompensasRankHtml(situacaoRanking().meu?.pontos ?? null, Math.max(1, Math.ceil((situacaoRanking().temporada.fim - Date.now()) / 86400_000))) : '') + (busca ? buscaHtml(busca.rival, Date.now() - busca.inicio) : '') + (premioRank ?? '') : '';
     const conteudo = gal ? galleryHtml(gal, galSel)
       : tela === 'montar' && montagem ? montarHtml(montagem, meus.decks, meus.ativo, prog)
       : tela === 'conhecer' ? startHtml(new Date()) + (dialogo === 'regras' ? dlg : '')
@@ -1170,6 +1170,8 @@ function menuClick(a: string | undefined, t: HTMLElement): boolean {
       return true;
     }
     case 'rk-premio-ok': premioRank = null; render(); return true;
+    case 'rk-recomp': recompRank = true; render(); return true;
+    case 'rk-recomp-fechar': recompRank = false; render(); return true;
     case 'missoes': emDia(); dialogo = 'missoes'; telaMissoes = { ajuda: false, trocar: null }; render(); return true;
     case 'majuda': telaMissoes = { ...telaMissoes, ajuda: !telaMissoes.ajuda }; render(); return true;
     case 'mtrocar-nao': telaMissoes = { ...telaMissoes, trocar: null }; render(); return true;
@@ -1530,6 +1532,8 @@ let busca: { rival: Rival | null; inicio: number } | null = null;
 let relogioBusca = 0;
 /** Prêmio do fim da temporada, aberto por cima do ranking até tocar em OK. */
 let premioRank: string | null = null;
+/** Janela "Recompensas da temporada" aberta na tela da Ranqueada. */
+let recompRank = false;
 
 function acessoRanking(): AcessoRanking {
   if (emPortal() || !nuvemAtiva()) return 'indisponivel';
@@ -1540,6 +1544,7 @@ const signoDoJogador = (): Signo => prog.inicial ?? deckAtivo(meus)?.signos[0] ?
 
 /** Abre o ranking e lê a nuvem; na virada de temporada entrega o prêmio. */
 function abrirRanking(): void {
+  recompRank = false;
   dialogo = 'ranking';
   render();
   if (acessoRanking() === 'indisponivel') return;
