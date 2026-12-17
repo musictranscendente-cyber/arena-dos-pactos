@@ -447,13 +447,15 @@ export function endHtml(s: GameState, premio?: string, botoes?: string, cartas?:
   const t = res === 'vit' ? T.vitoria : res === 'emp' ? T.empate : T.derrota;
   // a frase só aparece quando conta algo a mais que os dois lados (desistência ou empate)
   const p = s.surrendered === 'p' ? T.voceDesistiu : s.surrendered === 'e' ? T.rivalDesistiu : res === 'emp' ? T.caíramJuntos : '';
-  const eu = res === 'vit' ? 'venceu' : res === 'emp' ? 'empate' : 'perdeu', ele = res === 'vit' ? 'perdeu' : res === 'emp' ? 'empate' : 'venceu';
+  const eu = res === 'vit' ? 'venceu' : res === 'emp' ? 'empate' : 'perdeu';
   return `<div class="ov fim fim2 fim-${res}${cartas ? ' com-cartas' : ''}"><div class="panel painel-cosmico">`
     + '<span class="fim2-logo" role="img" aria-label="Cosmic Citadel"></span><span class="fim2-part" aria-hidden="true"></span>'
     + `<h2 class="fim2-titulo"><i class="fim2-louro" aria-hidden="true"></i><span>${t}</span><i class="fim2-louro d" aria-hidden="true"></i></h2>`
-    + `<div class="fim2-duelo">${ladoFim(s.p, eu)}<span class="fim2-vs" aria-hidden="true">VS</span>${ladoFim(s.e, ele)}</div>`
+    // o foco é o jogador: só o seu lado e o que você ganhou (ou perdeu) em destaque
+    + `<div class="fim2-duelo fim2-so-eu">${ladoFim(s.p, eu)}</div>`
     + (p ? `<p class="fim2-msg">${p}</p>` : '')
-    + `<div class="fim2-stats"><span>⏳ ${T.rodadasJogadas(s.round)}</span>${premio ? `<span class="fim-premio">${T.premio}: <b>${premio}</b></span>` : ''}</div>`
+    + (premio ? `<div class="fim2-ganho"><small>${T.premio}</small><b class="fim-premio">${premio}</b></div>` : '')
+    + `<div class="fim2-stats"><span>⏳ ${T.rodadasJogadas(s.round)}</span></div>`
     + (cartas ? `<div class="rv-cartas fim-cartas">${cartas}</div>` : '')
     + extra
     + `<div class="acts2 fim2-bts">${botoes ?? `<button class="btn go" data-act="again">${T.revanche}</button><button class="btn rc" data-act="menu">${T.menuPrincipal}</button>`}</div></div></div>`;
