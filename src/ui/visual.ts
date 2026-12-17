@@ -36,8 +36,11 @@ export function nomeVisual(i: ItemVisual): string {
  * Avatar (foto do perfil). `id` vazio ou desconhecido = medalhão do `signo`.
  * Criatura: a arte dela num círculo com a cor do signo.
  */
-export function avatarHtml(id: string | undefined, signo: Signo, cls = ''): string {
+export function avatarHtml(id: string | undefined, signo: Signo, cls = '', animado = false): string {
   const i = id ? itemVisual(id) : undefined;
+  // avatar com vídeo (exclusivo): anima só nos lugares grandes; nos pequenos (ranking, partida) fica a imagem
+  const video = i ? VIDEOS_AV[i.id] : undefined;
+  if (animado && video && RETRATOS[i!.id]) return `<span class="av av-ret av-video${i!.exclusivo ? ' av-exclusivo' : ''} ${cls}"><video src="${video}" poster="${RETRATOS[i!.id]}" autoplay muted loop playsinline disablepictureinpicture preload="auto" aria-hidden="true"></video></span>`;
   if (i?.cid && CARDS[i.cid]) {
     const c = CARDS[i.cid];
     return `<span class="av av-cri ${cls}" style="--avc:${RACES[c.race].c}"><img src="${artUrl(i.cid, c.race, 'parado')}" alt="" draggable="false" loading="lazy"></span>`;
@@ -46,6 +49,9 @@ export function avatarHtml(id: string | undefined, signo: Signo, cls = ''): stri
   if (arte) return `<span class="av av-ret${i?.exclusivo ? ' av-exclusivo' : ''} ${cls}"><img src="${arte}" alt="" draggable="false"></span>`;
   return sgImg(i?.signo ?? signo, cls);
 }
+/** Avatares animados (img/avatares/<id>.webm, em looping). */
+const VIDEOS_AV = Object.fromEntries(Object.entries(import.meta.glob('./img/avatares/*.webm', { eager: true, import: 'default', query: '?url' }) as Record<string, string>)
+  .map(([k, v]) => [k.replace(/^.*\/|\.webm$/g, ''), v]));
 /** Arte própria dos Retratos Celestiais (img/avatares/<id>.webp). */
 const RETRATOS = Object.fromEntries(Object.entries(import.meta.glob('./img/avatares/*.webp', { eager: true, import: 'default' }) as Record<string, string>)
   .map(([k, v]) => [k.replace(/^.*\/|\.webp$/g, ''), v]));
@@ -83,6 +89,8 @@ export function aplicarTabuleiro(id: string, lado: 'p' | 'e' = 'p'): void {
   // casa com arte própria: a imagem substitui o mármore pintado
   const casa = vars ? casaTabuleiro(id) : undefined;
   document.body.classList.toggle(lado === 'p' ? 'tab-arte' : 'tabe-arte', !!casa);
+  // Aurora Eterna (exclusivo): um brilho de aurora passa devagar pelas casas
+  document.body.classList.toggle(lado === 'p' ? 'tab-aurora' : 'tabe-aurora', id === 'tab-aurora');
   if (casa) st.setProperty(pre + 'casa', `url("${casa}")`);
 }
 
@@ -165,7 +173,7 @@ function previa(i: ItemVisual, grande = false): string {
   if (i.tipo === 'emote') return `<span class="pv-emo${grande ? ' grande' : ''}">${emoteHtml(i, '', grande)}</span>`;
   if (i.tipo === 'final') return previaEfeito(i, grande);
   if (i.tipo === 'duelo') return previaCampeao(i, grande);
-  return `<span class="pv-av${grande ? ' grande' : ''}">${avatarHtml(i.id, i.signo ?? 'aries')}</span>`;
+  return `<span class="pv-av${grande ? ' grande' : ''}">${avatarHtml(i.id, i.signo ?? 'aries', '', grande)}</span>`;
 }
 
 const precoHtml = (i: ItemVisual) => !i.preco ? T.vis.gratis

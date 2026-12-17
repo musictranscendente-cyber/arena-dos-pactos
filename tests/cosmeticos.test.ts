@@ -152,3 +152,15 @@ describe('prêmios exclusivos', () => {
     for (let i = 0; i < 50; i++) expect(tabuleiroDoBot(i / 50)).not.toBe('tab-aurora');
   });
 });
+
+describe('exclusivos salvos', () => {
+  it('continuam na lista ao ler o progresso; sem ter, não dá para usar', async () => {
+    const { normalizarVisual, ganharExclusivo, usarVisual } = await import('../src/meta/cosmeticos');
+    const { novoProgresso } = await import('../src/meta/progresso');
+    const p = usarVisual(ganharExclusivo(novoProgresso(), 'seq7').p, 'tab-aurora');
+    const v = normalizarVisual(JSON.parse(JSON.stringify(p.visual)));
+    expect(v.tem).toContain('tab-aurora');
+    expect(v.tabuleiro).toBe('tab-aurora');
+    expect(normalizarVisual({ ...JSON.parse(JSON.stringify(novoProgresso().visual)), avatar: 'av-embaixador' }).avatar).not.toBe('av-embaixador');
+  });
+});

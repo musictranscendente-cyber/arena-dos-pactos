@@ -166,8 +166,9 @@ export function normalizarVisual(raw: unknown): EstadoVisual {
   const v = visualPadrao();
   if (!raw || typeof raw !== 'object') return v;
   const r = raw as Partial<EstadoVisual>;
-  if (Array.isArray(r.tem)) v.tem = [...new Set(r.tem.filter(id => typeof id === 'string' && POR_ID.get(id)?.preco))];
-  const ok = (id: unknown, t: TipoVisual) => typeof id === 'string' && POR_ID.get(id)?.tipo === t && (!POR_ID.get(id)!.preco || v.tem.includes(id));
+  // guarda o que foi comprado e os exclusivos ganhos (os grátis não precisam ficar na lista)
+  if (Array.isArray(r.tem)) v.tem = [...new Set(r.tem.filter(id => typeof id === 'string' && (POR_ID.get(id)?.preco || POR_ID.get(id)?.exclusivo)))];
+  const ok = (id: unknown, t: TipoVisual) => typeof id === 'string' && POR_ID.get(id)?.tipo === t && ((!POR_ID.get(id)!.preco && !POR_ID.get(id)!.exclusivo) || v.tem.includes(id));
   // medalhão que já estava em uso quando todos eram grátis: continua seu
   if (typeof r.avatar === 'string' && r.avatar.startsWith('av-sg-') && POR_ID.has(r.avatar) && !v.tem.includes(r.avatar)) v.tem.push(r.avatar);
   if (ok(r.tabuleiro, 'tabuleiro')) v.tabuleiro = r.tabuleiro!;
