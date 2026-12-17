@@ -188,6 +188,8 @@ export function regrasHtml(teste: boolean, dev = false): string {
     // Modo teste só para o desenvolvedor (jogadores não veem)
     + (dev ? `<button class="btn rc teste${teste ? ' on' : ''}" data-act="teste" aria-pressed="${teste}">${T.modoTeste}: ${teste ? T.ligado : T.desligado}</button>` : '')
     + (dev && teste ? `<button class="btn rc" data-act="teste-poeira">${T.maisPoeira}</button>` : '')
+    // desenvolvedor: liberar os prêmios exclusivos para testar (sem fazer os desafios)
+    + (dev && teste ? '<button class="btn rc" data-act="teste-exclusivos">✦ Exclusivos</button>' : '')
     + '</div>'
     + `<div class="rg-corpo"><div class="rg-esq">${tabuleiroExplicado()}`
     + `<div class="rg-dica"><span class="rg-lampada" aria-hidden="true">💡</span><div><b>${T.dicaRapida}</b><p>${T.regras[0]}</p></div></div></div>`

@@ -1368,6 +1368,7 @@ function menuClick(a: string | undefined, t: HTMLElement): boolean {
       aviso(prog.teste ? T.modoTesteLigado : T.modoTesteDesligado);
       return true;
     case 'teste-poeira': if (prog.teste) { mudarProgresso({ ...prog, poeira: prog.poeira + 1000 }); render(); } return true;
+    case 'teste-exclusivos': if (prog.teste && dev) { dialogo = null; ganhouExclusivo('seq7'); ganhouExclusivo('convite3'); render(); } return true;
     case 'cfiltro': telaColecao = { ...telaColecao, filtro: t.dataset.r as TelaColecao['filtro'], sel: null, msg: '', menu: undefined }; render(); return true;
     case 'cmenu': { const m = t.dataset.m as MenuColecao; telaColecao = { ...telaColecao, menu: telaColecao.menu === m ? undefined : m }; keepScroll(); return true; }
     case 'cmenu-fecha': telaColecao = { ...telaColecao, menu: undefined }; keepScroll(); return true;
