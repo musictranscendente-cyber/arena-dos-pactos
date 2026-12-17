@@ -30,6 +30,8 @@ export interface Progresso {
   semanais: { semana: string; lista: MissaoDia[]; bau: boolean };
   /** Convite de amigos: metas já resgatadas (índices de METAS_CONVITE), se usou um código, partidas depois dele e se já ganhou o prêmio de convidado. */
   convite: { metas: number[]; usou: boolean; partidas: number; ganhou: boolean };
+  /** Último dia (AAAA-MM-DD) em que o jogo foi aberto: quem volta depois de 3 dias ou mais ganha um prêmio. */
+  ultimoDia: string;
   /** Calendário de 7 dias: último dia em que coletou e qual o próximo prêmio (0..6). */
   login: { dia: string; passo: number };
   /** Cartas que acabaram de entrar na coleção e o jogador ainda não viu (mostram "NOVA" piscando). */
@@ -48,6 +50,7 @@ export function novoProgresso(): Progresso {
     missoes: { dia: '', lista: [], trocou: false, bau: false },
     semanais: { semana: '', lista: [], bau: false },
     convite: { metas: [], usou: false, partidas: 0, ganhou: false },
+    ultimoDia: '',
     login: { dia: '', passo: 0 },
     novas: [],
     visual: visualPadrao(),
@@ -97,6 +100,7 @@ export function normalizar(raw: unknown): Progresso {
       usou: r.convite.usou === true, partidas: num(r.convite.partidas), ganhou: r.convite.ganhou === true,
     };
   }
+  if (typeof r.ultimoDia === 'string') p.ultimoDia = r.ultimoDia;
   if (r.login && typeof r.login.dia === 'string') p.login = { dia: r.login.dia, passo: num(r.login.passo) % 7 };
   p.visual = normalizarVisual(r.visual);
   // cenários de duelo da primeira versão foram retirados: devolve o que foi pago

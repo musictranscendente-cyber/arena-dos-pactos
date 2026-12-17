@@ -26,7 +26,7 @@ function plataforma(): string {
   return Capacitor.isNativePlatform() ? 'android' : app ? 'app' : cel ? 'celular' : 'computador';
 }
 
-export function anotar(tipo: 'abriu' | 'partida', dados: Record<string, unknown> = {}): void {
+export function anotar(tipo: 'abriu' | 'partida' | 'marco', dados: Record<string, unknown> = {}): void {
   if (!ligado()) return;
   try {
     void fetch(`${URL}/rest/v1/eventos`, {
@@ -35,4 +35,12 @@ export function anotar(tipo: 'abriu' | 'partida', dados: Record<string, unknown>
       body: JSON.stringify({ aparelho: aparelho(), tipo, dados: { ...dados, plataforma: plataforma() } }),
     }).catch(() => { /* sem internet: deixa para lá */ });
   } catch { /* ignora */ }
+}
+
+/** Marcos do caminho do jogador (para ver onde as pessoas param): só a primeira vez de cada um neste aparelho. */
+export type Marco = 'tutorial' | 'primeira_vitoria' | 'cinco_partidas' | 'convite_usado' | 'convite_confirmado' | 'avaliacao' | 'compartilhou' | 'volta' | 'lembrete' | 'entrou_conta';
+export function marco(nome: Marco, repetir = false): void {
+  const k = `arena-dos-pactos:marco-${nome}`;
+  try { if (!repetir && localStorage.getItem(k)) return; localStorage.setItem(k, '1'); } catch { /* sem armazenamento */ }
+  anotar('marco', { nome });
 }

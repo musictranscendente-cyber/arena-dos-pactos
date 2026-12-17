@@ -1,7 +1,7 @@
 // Controla as telas e a partida contra a IA. Toda regra vem do motor; aqui só desenha e anima.
 import { baixarAtualizacao, temVersaoNova } from '../services/atualizacao';
 import { ehIdioma, IDIOMA, idiomaEscolhido, trocarIdioma } from '../data/idioma';
-import { baseCid, card, cardsOfSign, comNivel, nivelDe } from '../data/cards';
+import { baseCid, card, CARDS, cardsOfSign, comNivel, nivelDe } from '../data/cards';
 import type { Signo } from '../data/schema';
 import { ORDER, RACES } from '../data/signos';
 import { cardText, KW, T } from '../data/textos';
@@ -20,13 +20,18 @@ import arenaFundo from './img/arena-fundo-escuro.webp';
 import { launch, shotsOf } from './projetil';
 import { alternarSom, desbloquear, iconeSom, pausarSom, prefsSom, tocar, trilha, type Efeito } from './som';
 import { reverTutorial, tutorialEntendi, tutorialFimDePartida, tutorialHtml, tutorialNovaPartida, tutorialPendente, tutorialPular } from './tutorial';
-import { ic } from './icones';
+import { ic, ligaUrl } from './icones';
 import { morfar } from './morfar';
 import { configHtml, type TelaConfig } from './config';
 import { entrarEmail, entrarGoogle, iniciarNuvem, logado, nuvemAtiva, restaurarBackup, sair } from '../services/nuvem';
 import { idiomaInicialHtml } from './idiomaInicial';
 import { entrarHtml } from './entrar';
-import { anotar } from '../services/estatisticas';
+import { anotar, marco } from '../services/estatisticas';
+import { contarParaAvaliacao, pedirAvaliacao } from '../services/avaliacao';
+import { convitePendente, lerConviteDaInstalacao, limparConvitePendente } from '../services/convitePendente';
+import { compartilharImagem, desenharConquista, linkConvite } from './compartilharImagem';
+import { PREMIO_VOLTA, registrarAcesso } from '../meta/volta';
+import { artUrl } from '../data/arte';
 import { emPortal, anuncioIntervalo, anuncioRecompensa, avisarCarregou, avisarJogando, iniciarAnuncios, temAnuncios } from '../services/anuncios';
 import { diasParaTrocarNome, lerPerfil, salvarPerfil, trocarNome } from '../services/perfil';
 import { avisoHtml, dificuldadeHtml, hubHtml, montarHtml, regrasHtml, type Montagem } from './menu';
@@ -43,11 +48,11 @@ import { deckDaFase, fase as dadosFase, FASES, estrelas, faseLiberada, mundoAtua
 import { abrirBau, abrirBauSemana, BAU_POEIRA, BAU_SEMANA_POEIRA, CALENDARIO, coletar, coletarLogin, coletarSemana, garantirDia, garantirSemana, loginDisponivel, passoLogin, registrar, trocar, type Contagem } from '../meta/missoes';
 import { contarPartidaConvite, conviteProntoParaConfirmar, darPremio, pegarMetas, premioPadrinho, PREMIO_CONVIDADO } from '../meta/convites';
 import { carregarConvite, confirmarConvite, conviteAtual, estadoConvite, pegarConvites, usarCodigo } from '../services/convites';
-import { agendarLembretes, desligarLembrete, lembreteLigado, ligarLembrete } from '../services/lembrete';
+import { agendarExtras, agendarLembretes, desligarLembrete, lembreteLigado, ligarLembrete } from '../services/lembrete';
 import { missoesHtml, temColeta, tempoAteMeiaNoite, type DadosAmigos, type TelaMissoes } from './missoes';
 import { colecaoHtml, escolherOpcao, inicialHtml, limparFiltros, moedasHtml, pacotesHtml, proximoFiltro, cartasGanhasHtml, revelarHtml, type MenuColecao, type TelaColecao, type TelaPacotes } from './colecao';
 import { classificacaoAtual, carregarRanking, comecarRanqueada, situacaoRanking, terminarRanqueada } from '../services/ranking';
-import { ligaDe, sortearRival, type Rival } from '../meta/ranking';
+import { LIGAS, ligaDe, sortearRival, type Rival } from '../meta/ranking';
 import { buscaHtml, tempoBusca, ligaNome, premioTemporadaHtml, rankingHtml, recompensasRankHtml, vsRankHtml, type AcessoRanking } from './ranking';
 import { aplicarTabuleiro, avatarHtml, emoteHtml, nomeVisual, precarregarVisuais, videoEfeito, visualHtml, type TelaVisual } from './visual';
 import { comprarVisual, efeitoDoBot, EMOTES_BASICOS, ganharMedalhoes, itemVisual, podeComprar, usarVisual } from '../meta/cosmeticos';
@@ -73,6 +78,8 @@ const PAUSE: Record<Frame['kind'], number> = {
 interface Match {
   /** Estado verdadeiro do motor. */
   g: GameState;
+  /** Ranqueada: subiu para esta liga nesta partida (id), para compartilhar. */
+  subiuLiga?: string;
   /** Estado desenhado (durante a animação é a foto do quadro atual). */
   shown: GameState;
   sel: number | null;
@@ -139,7 +146,16 @@ let prog: Progresso = lerProgresso();
 const hoje = () => diaDe(new Date());
 /** Missões do dia sempre em dia (vira à meia-noite). */
 function emDia(): void {
-  const p = garantirSemana(garantirDia(prog, hoje(), new Rng(randomSeed())), hoje(), new Rng(randomSeed()));
+  let p = garantirSemana(garantirDia(prog, hoje(), new Rng(randomSeed())), hoje(), new Rng(randomSeed()));
+  // voltou depois de 3 dias ou mais: presente de boas-vindas
+  const a = registrarAcesso(p, hoje());
+  p = a.p;
+  if (a.volta) {
+    const r = darPremio(p, PREMIO_VOLTA, new Rng(randomSeed()));
+    p = r.p;
+    revela = revelarHtml(T.voltaTitulo, r.cartas, r.novas, `${T.voltaTexto} +${PREMIO_VOLTA.poeira} ✨ · +${PREMIO_VOLTA.gemas} 💎`);
+    marco('volta', true);
+  }
   if (p !== prog) mudarProgresso(p);
 }
 function mudarProgresso(p: Progresso): void { prog = p; salvarProgresso(p); }
@@ -911,7 +927,8 @@ function desenhar(): void {
 /** Botões da tela final na campanha: próxima fase (se venceu) ou tentar de novo, e voltar ao mapa. */
 function botoesFim(m: Match): string | undefined {
   if (ultimo?.modo === 'ranqueada') {
-    return `<button class="btn go" data-act="rk-de-novo">${ic('jogar-rank', 'ic-bt')}${T.rank.proximaPartida}</button><span class="fim2-linha"><button class="btn rc fim2-roxo" data-act="rk-ver">${ic('trofeu', 'ic-bt')}${T.rank.verRanking}</button><button class="btn rc fim2-menu" data-act="menu">${ic('inicio', 'ic-bt')}${T.menuPrincipal}</button></span>`;
+    const share = m.subiuLiga ? `<button class="btn rc fim2-share" data-act="compartilhar-liga">${ic('compartilhar', 'ic-bt')}${T.shareBt}</button>` : '';
+    return `<button class="btn go" data-act="rk-de-novo">${ic('jogar-rank', 'ic-bt')}${T.rank.proximaPartida}</button><span class="fim2-linha">${share}<button class="btn rc fim2-roxo" data-act="rk-ver">${ic('trofeu', 'ic-bt')}${T.rank.verRanking}</button><button class="btn rc fim2-menu" data-act="menu">${ic('inicio', 'ic-bt')}${T.menuPrincipal}</button></span>`;
   }
   if (ultimo?.modo !== 'campanha') return undefined;
   const prox = m.g.result === 'p' && ultimo.fase < FASES;
@@ -977,6 +994,11 @@ function fimDeJogo(m: Match): void {
     rodadas: m.g.round, segundos: Math.round((Date.now() - (m.inicio ?? Date.now())) / 1000), logado: logado(),
   });
   m.premio = premiar(m);
+  // marcos (para medir onde as pessoas param) e a avaliação da Play Store num momento feliz
+  const venceu = m.g.result === 'p' && m.g.surrendered !== 'p';
+  if (ultimo?.modo === 'tutorial') marco('tutorial');
+  if (venceu) marco('primeira_vitoria');
+  if (contarParaAvaliacao(venceu, !!m.subiuLiga)) setTimeout(() => { void pedirAvaliacao().then(ok => { if (ok) marco('avaliacao', true); }); }, DESABA_MS + 2500);
   tutorialFimDePartida();
   m.fxFim = efeitoDoFim(m);
   tocar(m.g.result === 'p' ? 'vitoria' : 'derrota');
@@ -1029,7 +1051,7 @@ function premioDaPartida(m: Match): string | undefined {
     if (!r) return undefined;
     const li = ligaDe(r.e.pontos);
     const partes = [`${r.delta >= 0 ? '+' : '−'}${Math.abs(r.delta)} 🏆`, `${r.e.pontos} ${T.rank.pontos}`];
-    if (r.subiu) partes.push(T.rank.subiuLiga(ligaNome(li)));
+    if (r.subiu) { partes.push(T.rank.subiuLiga(ligaNome(li))); m.subiuLiga = LIGAS[li].id; }
     else if (r.caiu) partes.push(T.rank.caiuLiga(ligaNome(li)));
     return partes.join(' · ');
   }
@@ -1216,6 +1238,12 @@ function menuClick(a: string | undefined, t: HTMLElement): boolean {
       return true;
     }
     case 'cv-pegar': void pegarPremiosConvite(); return true;
+    case 'compartilhar-lenda': {
+      const cid = t.dataset.c ?? '';
+      const c = CARDS[cid] ?? CARDS[baseCid(cid)];
+      if (c) void compartilharConquista(artUrl(baseCid(cid), c.race, 'parado'), T.shareLendaTit(card(cid).name));
+      return true;
+    }
     case 'majuda': telaMissoes = { ...telaMissoes, ajuda: !telaMissoes.ajuda }; render(); return true;
     case 'mtrocar-nao': telaMissoes = { ...telaMissoes, trocar: null }; render(); return true;
     case 'mtrocar-ok': {
@@ -1231,6 +1259,8 @@ function menuClick(a: string | undefined, t: HTMLElement): boolean {
       if (!r) return true;
       mudarProgresso(r.p);
       atualizarLembrete();
+  // convite que veio com a instalação (link da Play Store): guarda e usa quando tiver conta
+  void lerConviteDaInstalacao().then(c => { if (c) { amigosCodigo = c; void tentarConvitePendente(); } });
       tocar('vitoria');
       if (r.cartas.length) revela = revelarHtml(T.calendario, r.cartas, r.novas, [r.premio.poeira ? `+${r.premio.poeira} ✨` : '', r.premio.gemas ? `+${r.premio.gemas} 💎` : ''].filter(Boolean).join(' · '));
       else aviso(`+${r.premio.poeira ?? 0} ✨ · ${T.loginVolte}`);
@@ -1239,7 +1269,7 @@ function menuClick(a: string | undefined, t: HTMLElement): boolean {
     }
     case 'lembrete': {
       if (lembreteLigado()) { void desligarLembrete().then(() => render()); return true; }
-      void ligarLembrete().then(ok => { if (ok) atualizarLembrete(); else aviso(T.lembreteNegado); render(); });
+      void ligarLembrete().then(ok => { if (ok) { atualizarLembrete(); marco('lembrete'); } else aviso(T.lembreteNegado); render(); });
       return true;
     }
     case 'mcoletar': {
@@ -1598,6 +1628,7 @@ async function confirmarSeConvidado(): Promise<void> {
   if (!logado() || !conviteProntoParaConfirmar(prog)) return;
   if (!(await confirmarConvite())) return;
   const r = darPremio({ ...prog, convite: { ...prog.convite, ganhou: true } }, PREMIO_CONVIDADO, new Rng(randomSeed()));
+  marco('convite_confirmado');
   mudarProgresso(r.p);
   if (!M) { revela = revelarHtml(T.cvAmigoPremio, r.cartas, r.novas, `+${PREMIO_CONVIDADO.poeira} ✨ · +${PREMIO_CONVIDADO.gemas} 💎`); render(); }
 }
@@ -1626,12 +1657,34 @@ async function pegarPremiosConvite(): Promise<void> {
   else aviso(partes.join(' · '));
   render();
 }
+/** Conquista com imagem (subiu de liga, tirou lendária): cartão desenhado + código de convite. */
+async function compartilharConquista(arte: string, titulo: string): Promise<void> {
+  const cod = conviteAtual()?.codigo ?? '';
+  try {
+    const png = await desenharConquista({ arte, titulo, sub: cod ? T.shareSub(cod) : T.shareSubSem, rodape: T.shareRodape });
+    const texto = cod ? T.cvMensagem(cod, linkConvite(cod)) : `${T.compartilharTexto} ${linkConvite()}`;
+    if (await compartilharImagem(png, titulo, texto)) marco('compartilhou', true);
+  } catch { /* sem canvas: nada */ }
+}
+/** Código de convite que veio com a instalação: usa sozinho quando o jogador tem conta. */
+async function tentarConvitePendente(): Promise<void> {
+  const cod = convitePendente();
+  if (!cod) return;
+  if (prog.convite.usou) { limparConvitePendente(); return; }
+  if (!logado()) { amigosCodigo = cod; return; }
+  const r = await usarCodigo(cod);
+  if (r === 'ok') {
+    mudarProgresso({ ...prog, convite: { ...prog.convite, usou: true } });
+    marco('convite_usado');
+    aviso(T.cvAuto);
+  }
+  if (r !== 'erro' && r !== 'conta') limparConvitePendente();
+}
 /** Compartilha o código com o link da Play Store. */
 async function convidarAmigos(): Promise<void> {
   const cod = conviteAtual()?.codigo;
   if (!cod) return;
-  const link = 'https://play.google.com/store/apps/details?id=com.cosmiccitadel.game';
-  const texto = T.cvMensagem(cod, link);
+  const texto = T.cvMensagem(cod, linkConvite(cod));
   if (navigator.share) { try { await navigator.share({ title: T.compartilharTitulo, text: texto }); } catch { /* cancelou */ } return; }
   if (!window.open(`https://wa.me/?text=${encodeURIComponent(texto)}`, '_blank', 'noopener')) {
     try { await navigator.clipboard.writeText(texto); aviso(T.linkCopiado); } catch { /* sem permissão */ }
@@ -1643,7 +1696,13 @@ function atualizarLembrete(): void {
   const dia = hoje(), coletou = !loginDisponivel(prog, dia);
   const prox = (coletou ? prog.login.passo % CALENDARIO.length : passoLogin(prog, dia)) + 1;
   // se o primeiro aviso passar sem resgate, a sequência zera: os seguintes já falam do Dia 1
-  void agendarLembretes(coletou, n => ({ titulo: T.notifTitulo, corpo: T.notifCorpo(n === 0 ? prox : 1) }));
+  void agendarLembretes(coletou, n => ({ titulo: T.notifTitulo, corpo: T.notifCorpo(n === 0 ? prox : 1) }))
+    .then(() => agendarExtras({
+      fimTemporada: situacaoRanking().temporada.fim,
+      temporada: { titulo: T.notifTempTit, corpo: T.notifTempCorpo },
+      semana: { titulo: T.notifSemTit, corpo: T.notifSemCorpo },
+      volta: { titulo: T.notifVoltaTit, corpo: T.notifVoltaCorpo },
+    }));
 }
 /** Janela "Recompensas da temporada" aberta na tela da Ranqueada. */
 let recompRank = false;
@@ -1832,6 +1891,11 @@ function onClick(ev: Event): void {
   if ((a === 'again' || a === 'menu' || a === 'mapa' || a === 'proxfase' || a === 'proxmundo') && M?.fim) intervalo();
   // vai direto para a busca (sem mostrar a tabela do ranking no meio)
   if (a === 'rk-de-novo' && M?.fim) { intervalo(); M = null; dialogo = 'ranking'; tela = 'hub'; if (!buscarRival()) render(); return; }
+  if (a === 'compartilhar-liga' && M?.subiuLiga) {
+    const id = M.subiuLiga;
+    void compartilharConquista(ligaUrl(id), T.shareLigaTit(T.rank.ligas[id]));
+    return;
+  }
   if (a === 'rk-ver' && M?.fim) { intervalo(); M = null; tela = 'hub'; abrirRanking(); return; }
   if (a === 'again' && M && ultimo) { revela = M.revelaDepois ?? null; startMatch(ultimo); render(); return; }
   if ((a === 'mapa' || a === 'proxfase' || a === 'proxmundo') && M && ultimo?.modo === 'campanha') {
@@ -2022,6 +2086,8 @@ export function startApp(): void {
   // conta na nuvem: atualiza a janela de Configurações; ao entrar, relê o que veio da nuvem
   void iniciarNuvem(() => { if (!M && (dialogo === 'config' || (!logado() && !convidado) || app().querySelector('.entrar'))) render(); }, () => {
     prog = lerProgresso(); meus = lerDecks(); perfil = lerPerfil(); avisoCfg = T.cfgEntrou;
+    marco('entrou_conta');
+    void tentarConvitePendente();
     if (!M) render();
   });
   // relógio das missões: atualiza o "Atualizam em" e, se virar o dia com a janela aberta, mostra as missões novas

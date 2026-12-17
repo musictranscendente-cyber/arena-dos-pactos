@@ -20,6 +20,8 @@ export const ic = (nome: Icone, cls = '') => `<img class="ic${cls ? ' ' + cls : 
 
 /** Emblema de uma liga da Ranqueada (ou do Top 10). */
 const LIGAS_IMG = import.meta.glob('./img/ligas/*.webp', { eager: true, import: 'default' }) as Record<string, string>;
+/** Endereço do emblema de uma liga. */
+export const ligaUrl = (id: string) => LIGAS_IMG[`./img/ligas/${id}.webp`] ?? '';
 export const ligaImg = (id: string, cls = '') => `<img class="liga-img${cls ? ' ' + cls : ''}" src="${LIGAS_IMG[`./img/ligas/${id}.webp`] ?? ''}" alt="" draggable="false">`;
 
 /** Arte dos 7 dias da recompensa de login. */

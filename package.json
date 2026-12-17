@@ -30,12 +30,16 @@
     "vitest": "^5.0.3"
   },
   "dependencies": {
+    "@capacitor-community/in-app-review": "8.0.0",
     "@capacitor/android": "^8.5.3",
     "@capacitor/app": "^8.1.2",
     "@capacitor/browser": "^8.0.5",
     "@capacitor/core": "^8.5.3",
+    "@capacitor/filesystem": "8.1.5",
     "@capacitor/local-notifications": "8.3.0",
+    "@capacitor/share": "8.0.3",
     "@capawesome/capacitor-app-update": "8.1.0",
+    "@capgo/capacitor-install-referrer": "8.1.17",
     "@capgo/native-purchases": "8.9.16",
     "@supabase/supabase-js": "^2.117.3",
     "zod": "^4.6.5"

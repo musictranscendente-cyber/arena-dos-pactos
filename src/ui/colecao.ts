@@ -327,9 +327,11 @@ export function aberturaPacote(id: Signo | 'estelar'): string {
 }
 
 export function revelarHtml(titulo: string, cartas: readonly string[], novas: readonly string[], extra = '', pacote?: Signo | 'estelar'): string {
+  const lenda = cartas.find(c => CARDS[baseCid(c)]?.r === 'l' || CARDS[c]?.r === 'l');
   return `<div class="ov revela cosmo-fundo${pacote ? ' com-abertura' : ''}">${pacote ? aberturaPacote(pacote) : ''}<div class="panel wide painel-cosmico"><h2 class="titulo-faixa">${titulo}</h2>${extra ? `<p class="rv-extra">${extra}</p>` : ''}<div class="rv-cartas">${cartasGanhasHtml(cartas, novas)}</div>`
     + `<p class="rv-dica">${T.verCartaToque}</p>`
-    + `<button class="btn go" data-act="rv-ok">${T.continuar}</button></div></div>`;
+    // tirou uma lendária: botão para mostrar para os amigos (imagem com o código de convite)
+    + `<div class="rv-bts">${lenda ? `<button class="btn rc rv-share" data-act="compartilhar-lenda" data-c="${lenda}">${ic('compartilhar', 'ic-bt')}${T.shareBt}</button>` : ''}<button class="btn go" data-act="rv-ok">${T.continuar}</button></div></div></div>`;
 }
 
 export { NIVEL_MAX };
