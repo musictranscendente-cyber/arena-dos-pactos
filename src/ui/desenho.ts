@@ -248,6 +248,9 @@ function cellHtml(v: View, side: Side, l: number, d: number): string {
   return `<div class="${cls.join(' ')}" style="grid-row:${l + 1};grid-column:${col};--z:${l + 1};--zd:${d}" id="c-${side}-${l}-${d}" data-act="cell" data-side="${side}" data-l="${l}" data-d="${d}">${inner}${pend ? `<span class="spell-mark">${pend}</span>` : ''}</div>`;
 }
 
+/** Imagem transparente de 1 ponto: o vídeo mostra isso enquanto carrega (sem o "play" cinza do Android). */
+const POSTER_VAZIO = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+
 function boardHtml(v: View): string {
   const { s } = v;
   const pr = RACES[s.p.sign], er = RACES[s.e.sign];
@@ -257,7 +260,7 @@ function boardHtml(v: View): string {
   // efeito do vencedor: o lado de quem perdeu só desce e racha quando o efeito "acerta" (--fx-atraso)
   const fx = v.fim && v.fxFim ? v.fxFim : undefined;
   let h = `<div class="board${fim}${fx ? ' com-fx' : ''}" style="--prc:${pr.c};--erc:${er.c}${fx ? `;--fx-atraso:${fx.atraso}ms` : ''}">`
-    + (fx ? `<video class="fx-fim fx-${fx.lado}" src="${fx.src}" autoplay muted playsinline disablepictureinpicture preload="auto" aria-hidden="true"></video>` : '')
+    + (fx ? `<video class="fx-fim fx-${fx.lado}" src="${fx.src}" poster="${POSTER_VAZIO}" autoplay muted playsinline disablepictureinpicture preload="auto" aria-hidden="true"></video>` : '')
     + `<div class="plat mine" style="--rc:${pr.c};--sgimg:url('${sgUrl(s.p.sign)}')"><i class="racha"></i></div>`
     + `<div class="chasm"></div><div class="plat theirs" style="--rc:${er.c};--sgimg:url('${sgUrl(s.e.sign)}')"><i class="racha"></i></div>`;
   for (let l = 0; l < 3; l++) {

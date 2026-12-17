@@ -103,6 +103,7 @@ export function precarregarVisuais(): void {
     ...AVATARES.flatMap(i => (RETRATOS[i.id] ? [RETRATOS[i.id]] : [])),
     ...TABULEIROS.flatMap(i => { const c = casaTabuleiro(i.id); return c ? [c] : []; }),
     ...EFEITOS.flatMap(i => { const f = fotoEfeito(i.id); return f ? [f] : []; }),
+    ...Object.entries(ARQ_EMOTES).flatMap(([k, u]) => (k.endsWith('.webp') ? [u] : [])),
   ];
   for (const u of urls) { const im = new Image(); im.src = u; void im.decode().catch(() => {}); }
 }
@@ -141,19 +142,23 @@ function previaEfeito(i: ItemVisual, grande = false): string {
   return `<span class="pv-fx${grande ? ' grande' : ''}">${fig}</span>`;
 }
 
-/** Emoticons animados: vídeo com fundo transparente (img/emotes/<id>.webm). */
-const VIDEOS_EMOTE = Object.fromEntries(Object.entries(import.meta.glob('./img/emotes/*.webm', { eager: true, import: 'default', query: '?url' }) as Record<string, string>)
-  .map(([k, v]) => [k.replace(/^.*\/|\.webm$/g, ''), v]));
-/** Emoticon: o personagem animado (os comprados) ou o emoji (os básicos). */
-export function emoteHtml(i: ItemVisual, cls = ''): string {
-  const v = VIDEOS_EMOTE[i.id];
-  if (v) return `<span class="emo anim ${cls}"><video src="${v}" autoplay muted loop playsinline disablepictureinpicture preload="auto" aria-hidden="true"></video></span>`;
+/** Emoticons animados: vídeo com fundo transparente (img/emotes/<id>.webm) e a foto parada (<id>.webp). */
+const ARQ_EMOTES = Object.fromEntries(Object.entries(import.meta.glob('./img/emotes/*.{webm,webp}', { eager: true, import: 'default', query: '?url' }) as Record<string, string>)
+  .map(([k, v]) => [k.replace(/^.*\//, ''), v]));
+/**
+ * Emoticon: o personagem (foto parada; animado só onde pede `animado`: balão da arena e prévia grande) ou o emoji.
+ * Vários vídeos tocando juntos (lista, painel do chat) faziam o celular piscar e mostrar o "play" cinza.
+ */
+export function emoteHtml(i: ItemVisual, cls = '', animado = false): string {
+  const v = ARQ_EMOTES[`${i.id}.webm`], f = ARQ_EMOTES[`${i.id}.webp`];
+  if (v && animado) return `<span class="emo anim ${cls}"><video src="${v}"${f ? ` poster="${f}"` : ''} autoplay muted loop playsinline disablepictureinpicture preload="auto" aria-hidden="true"></video></span>`;
+  if (f) return `<span class="emo anim ${cls}"><img src="${f}" alt="" draggable="false"></span>`;
   return `<span class="emo ${cls}"><b aria-hidden="true">${i.emoji ?? '💬'}</b></span>`;
 }
 
 function previa(i: ItemVisual, grande = false): string {
   if (i.tipo === 'tabuleiro') return previaTabuleiro(i, grande);
-  if (i.tipo === 'emote') return `<span class="pv-emo${grande ? ' grande' : ''}">${emoteHtml(i)}</span>`;
+  if (i.tipo === 'emote') return `<span class="pv-emo${grande ? ' grande' : ''}">${emoteHtml(i, '', grande)}</span>`;
   if (i.tipo === 'final') return previaEfeito(i, grande);
   if (i.tipo === 'duelo') return previaCampeao(i, grande);
   return `<span class="pv-av${grande ? ' grande' : ''}">${avatarHtml(i.id, i.signo ?? 'aries')}</span>`;

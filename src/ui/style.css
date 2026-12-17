@@ -4172,3 +4172,8 @@ body:has(> .desafio) #app *,#app:has(> .desafio) .hub *{animation-play-state:pau
 .cfg-v2 .cfg-grade.uma.aba-conta{grid-template-columns:repeat(2,minmax(0,1fr));max-width:none;align-items:stretch}
 .cfg-v2 .cfg-grade.aba-conta .cfg-conectado{overflow-wrap:anywhere}
 @media (max-width:560px){body:not(.rot) .cfg-v2 .cfg-grade.uma.aba-conta{grid-template-columns:1fr}}
+
+.emo.anim img{width:1.3em;height:1.3em;object-fit:contain;display:block;pointer-events:none}
+.pv-emo .emo.anim img{width:100%;height:100%}
+/* vídeo sem controles nem ícone de play do navegador */
+video::-webkit-media-controls,video::-webkit-media-controls-start-playback-button,video::-webkit-media-controls-overlay-play-button{display:none!important;-webkit-appearance:none}

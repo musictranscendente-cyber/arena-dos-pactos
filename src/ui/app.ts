@@ -1585,7 +1585,7 @@ const EMO_MS = 2600, EMO_ESPERA = 2500;
 /** HTML do balão de um emoticon: o emoji grande e o nome. */
 function balaoEmote(id: string | undefined): string | undefined {
   const i = id ? itemVisual(id) : undefined;
-  return i ? `${emoteHtml(i, 'grande')}<small>${nomeVisual(i)}</small>` : undefined;
+  return i ? `${emoteHtml(i, 'grande', true)}<small>${nomeVisual(i)}</small>` : undefined;
 }
 /** Mostra o emoticon de um lado por um tempo (e o rival às vezes responde). */
 function mandarEmote(m: Match, lado: 'p' | 'e', id: string): void {
