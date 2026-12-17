@@ -3,7 +3,9 @@ import { startApp } from './ui/app';
 import { watchOrient } from './ui/orientacao';
 import { mostrarAbertura } from './ui/abertura';
 import { LOCALE } from './data/idioma';
+import { vigiarErros } from './services/estatisticas';
 
+vigiarErros();
 document.documentElement.lang = LOCALE;
 watchOrient();
 startApp();
