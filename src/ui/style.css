@@ -4499,3 +4499,7 @@ body.land .missoes2.ms3 .ms3-dias .ms-dia,body.land .missoes2.ms3 .ms3-dias .ms-
 }
 /* VS: sem o círculo do zodíaco no chão (aparecia torto, embaixo do adversário) */
 .vs2-chao{display:none!important}
+/* som do menu: menor e discreto */
+.hub-v2 .hub-som{width:min(7cqh,28px);height:min(7cqh,28px);border-width:1px;opacity:.75;background:#1f124899}
+.hub-v2 .hub-som .ic{height:1.1em}
+.hub-v2 .hub-som:hover{opacity:1}
