@@ -4,9 +4,9 @@
 // Pontos de Glória:
 // - vitória: +20, +1 para cada 20 pontos que o rival tem a mais que você (até +10), +5 a partir da 3ª vitória seguida;
 // - derrota (ou desistência): −12; empate: +3;
-// - quem chega a uma liga não cai para a de baixo (os pontos param no piso da liga).
+// - dá para cair de liga; só as ligas Lua e Constelação protegem: quem chega nelas não cai abaixo delas.
 // Temporada = temporada do signo (ex.: Sagitário de 22/11 a 21/12). Na virada, os pontos caem pela metade
-// e cada um ganha um prêmio pela maior liga alcançada (Top 10 ganha também um troféu).
+// e cada um ganha um prêmio pela liga em que terminou (Top 10 ganha também um troféu).
 //
 // Os 100 jogadores da arena (bots) "jogam" sozinhos: a pontuação de cada um sai de uma conta com a data,
 // então todo mundo vê o mesmo ranking sem precisar de servidor. Abaixo deles há uma multidão de jogadores
@@ -81,7 +81,7 @@ export function temporadaPorId(id: string): Temporada | null {
 export interface EstadoRank {
   temporada: string;
   pontos: number;
-  /** Maior liga alcançada nesta temporada (não cai abaixo do piso dela). */
+  /** Maior liga alcançada nesta temporada (define o piso de proteção: Lua ou Constelação). */
   ligaMax: number;
   /** Vitórias seguidas. */
   seguidas: number;
@@ -94,12 +94,21 @@ export interface EstadoRank {
 export const novoEstado = (temporada: string): EstadoRank =>
   ({ temporada, pontos: 0, ligaMax: 0, seguidas: 0, vitorias: 0, derrotas: 0, trofeus: 0 });
 
+/** Ligas que protegem: quem chega nelas não cai mais para baixo delas na temporada (Lua e Constelação). */
+export const LIGAS_PISO: readonly number[] = [2, 4];
+
+/** Menor pontuação possível para quem já alcançou a liga `ligaMax`. */
+export function pisoDe(ligaMax: number): number {
+  const piso = LIGAS_PISO.filter(i => i <= ligaMax).pop();
+  return piso === undefined ? 0 : LIGAS[piso].min;
+}
+
 export const VITORIA = 20, BONUS_MAX = 10, BONUS_SEQUENCIA = 5, DERROTA = 12, EMPATE = 3;
 
 export type Resultado = 'vitoria' | 'derrota' | 'empate';
 
 /** Aplica o resultado de uma partida ranqueada. `rival` = pontos do adversário. */
-export function aplicarResultado(e: EstadoRank, r: Resultado, rival: number): { e: EstadoRank; delta: number; subiu: boolean } {
+export function aplicarResultado(e: EstadoRank, r: Resultado, rival: number): { e: EstadoRank; delta: number; subiu: boolean; caiu: boolean } {
   let delta: number;
   const n = { ...e };
   if (r === 'vitoria') {
@@ -111,16 +120,17 @@ export function aplicarResultado(e: EstadoRank, r: Resultado, rival: number): { 
   } else {
     delta = -DERROTA; n.seguidas = 0; n.derrotas++;
   }
-  // proteção da liga: não cai abaixo do piso da maior liga alcançada
-  n.pontos = Math.max(LIGAS[e.ligaMax].min, e.pontos + delta);
+  // proteção: só não cai abaixo das ligas-piso (Lua, Constelação) já alcançadas
+  n.pontos = Math.max(pisoDe(e.ligaMax), e.pontos + delta);
   delta = n.pontos - e.pontos;
   n.ligaMax = Math.max(e.ligaMax, ligaDe(n.pontos));
-  return { e: n, delta, subiu: n.ligaMax > e.ligaMax };
+  const antes = ligaDe(e.pontos), depois = ligaDe(n.pontos);
+  return { e: n, delta, subiu: depois > antes, caiu: depois < antes };
 }
 
-/** Virada de temporada: prêmio pela liga (e pelo Top 10), pontos pela metade. */
+/** Virada de temporada: prêmio pela liga em que terminou (e pelo Top 10), pontos pela metade. */
 export function virarTemporada(e: EstadoRank, nova: string, posicaoFinal: number): { e: EstadoRank; poeira: number; gemas: number; top10: boolean } {
-  const p = PREMIO_LIGA[e.ligaMax];
+  const p = PREMIO_LIGA[ligaDe(e.pontos)];
   const top10 = posicaoFinal >= 1 && posicaoFinal <= 10 && e.vitorias > 0;
   const pontos = Math.floor(e.pontos / 2);
   return {

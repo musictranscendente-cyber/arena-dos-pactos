@@ -4,7 +4,7 @@ import { LOCALE } from '../data/idioma';
 import { ORDER, RACES } from '../data/signos';
 import { T } from '../data/textos';
 import type { DeckMontado } from '../engine';
-import { BONUS_MAX, BONUS_SEQUENCIA, DERROTA, EMPATE, GEMAS_TOP10, LIGAS, PREMIO_LIGA, VITORIA, ligaDe, type Classificacao, type Linha, type Rival } from '../meta/ranking';
+import { BONUS_MAX, BONUS_SEQUENCIA, DERROTA, EMPATE, GEMAS_TOP10, LIGAS, LIGAS_PISO, PREMIO_LIGA, VITORIA, ligaDe, type Classificacao, type Linha, type Rival } from '../meta/ranking';
 import type { PremioTemporada, SituacaoRanking } from '../services/ranking';
 import { figuraJogador } from './desafio';
 import { ic, ligaImg, sg as sgImg } from './icones';
@@ -75,7 +75,7 @@ export function recompensasRankHtml(pontos: number | null, dias: number): string
     + linha(ic('escudo'), T.rank.ptEmpate, `+${EMPATE}`)
     + linha(ic('derrota'), T.rank.ptDerrota, `−${DERROTA}`, 'ruim');
   const premio = (pz: { poeira: number; gemas: number }) => `${num(pz.poeira)} ${ic('poeira')}${pz.gemas ? ` + ${pz.gemas} ${ic('gema')}` : ''}`;
-  const ligas = LIGAS.map((l, i) => `<li class="rr-liga${i === minha ? ' minha' : ''}">${ligaImg(l.id, 'rr-emb')}<span class="rr-nome"><b>${nomeLiga(i)}</b><small>${num(l.min)} ${T.rank.pontos}${i === minha ? ` · ${T.rank.suaLiga}` : ''}</small></span><span class="rr-premio">${premio(PREMIO_LIGA[i])}</span></li>`).join('')
+  const ligas = LIGAS.map((l, i) => `<li class="rr-liga${i === minha ? ' minha' : ''}">${ligaImg(l.id, 'rr-emb')}<span class="rr-nome"><b>${nomeLiga(i)}</b><small>${num(l.min)} ${T.rank.pontos}${LIGAS_PISO.includes(i) ? ` · ${ic('escudo')}` : ''}${i === minha ? ` · ${T.rank.suaLiga}` : ''}</small></span><span class="rr-premio">${premio(PREMIO_LIGA[i])}</span></li>`).join('')
     + `<li class="rr-liga top10">${ligaImg('top10', 'rr-emb')}<span class="rr-nome"><b>${T.rank.top10}</b><small>${T.rank.trofeuExtra}</small></span><span class="rr-premio">+${GEMAS_TOP10} ${ic('gema')}</span></li>`;
   return `<div class="ov rk-recomp cosmo-fundo"><div class="panel wide painel-cosmico"><div class="gtop rr-topo"><h2 class="titulo-faixa">${BAU}${T.rank.recompensas}</h2><button class="m-fecha" data-act="rk-recomp-fechar" aria-label="${T.sair}">✕</button></div>`
     + `<div class="rr-corpo"><section class="rr-pontos"><h3>${T.rank.comoPontos}</h3><ul>${pts}</ul><p class="rr-nota">${T.rank.nuncaCai}</p><p class="rr-nota">${ic('temporada')} ${T.rank.termina(dias)} · ${T.rank.virada}</p></section>`

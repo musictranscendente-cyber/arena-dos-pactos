@@ -3,7 +3,7 @@
 // O cálculo dos pontos fica em meta/ranking.ts; aqui só lê, grava e lembra o que falta enviar.
 import { clienteNuvem, idConta } from './nuvem';
 import {
-  aplicarResultado, classificar, linhasDosBots, novoEstado, temporadaDe, temporadaPorId, virarTemporada,
+  aplicarResultado, classificar, ligaDe, linhasDosBots, novoEstado, temporadaDe, temporadaPorId, virarTemporada,
   type Classificacao, type EstadoRank, type Linha, type Resultado, type Temporada,
 } from '../meta/ranking';
 import { ORDER } from '../data/signos';
@@ -125,7 +125,7 @@ export async function carregarRanking(nome: string, signo: Signo, avatar = ''): 
         const v = virarTemporada(velho, temporada.id, pos);
         if (await enviar(v.e, { ant_temporada: velho.temporada, ant_pontos: velho.pontos })) {
           meu = v.e;
-          premio = { poeira: v.poeira, gemas: v.gemas, top10: v.top10, liga: velho.ligaMax, signo: signoValido(velho.temporada.split('-')[1] ?? '') };
+          premio = { poeira: v.poeira, gemas: v.gemas, top10: v.top10, liga: ligaDe(velho.pontos), signo: signoValido(velho.temporada.split('-')[1] ?? '') };
         }
       }
       // partida que ficou pela metade (fechou o jogo ou caiu a internet): derrota
@@ -167,7 +167,7 @@ export function comecarRanqueada(rival: number): void {
 }
 
 /** Fim de uma partida ranqueada: aplica os pontos na hora e envia para a nuvem. */
-export function terminarRanqueada(r: Resultado, rival: number): { delta: number; subiu: boolean; e: EstadoRank } | null {
+export function terminarRanqueada(r: Resultado, rival: number): { delta: number; subiu: boolean; caiu: boolean; e: EstadoRank } | null {
   gravarLocal(PENDENTE, null);
   if (!sit.meu) return null;
   const x = aplicarResultado(sit.meu, r, rival);

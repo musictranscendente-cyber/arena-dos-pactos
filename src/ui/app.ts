@@ -45,7 +45,7 @@ import { agendarLembretes, desligarLembrete, lembreteLigado, ligarLembrete } fro
 import { missoesHtml, temColeta, tempoAteMeiaNoite, type TelaMissoes } from './missoes';
 import { colecaoHtml, escolherOpcao, inicialHtml, limparFiltros, moedasHtml, pacotesHtml, proximoFiltro, cartasGanhasHtml, revelarHtml, type MenuColecao, type TelaColecao, type TelaPacotes } from './colecao';
 import { classificacaoAtual, carregarRanking, comecarRanqueada, situacaoRanking, terminarRanqueada } from '../services/ranking';
-import { sortearRival, type Rival } from '../meta/ranking';
+import { ligaDe, sortearRival, type Rival } from '../meta/ranking';
 import { buscaHtml, tempoBusca, ligaNome, premioTemporadaHtml, rankingHtml, recompensasRankHtml, vsRankHtml, type AcessoRanking } from './ranking';
 import { aplicarTabuleiro, avatarHtml, emoteHtml, nomeVisual, precarregarVisuais, videoEfeito, visualHtml, type TelaVisual } from './visual';
 import { comprarVisual, efeitoDoBot, EMOTES_BASICOS, ganharMedalhoes, itemVisual, podeComprar, usarVisual } from '../meta/cosmeticos';
@@ -1022,9 +1022,10 @@ function premioDaPartida(m: Match): string | undefined {
   if (ultimo?.modo === 'ranqueada') {
     const r = terminarRanqueada(m.g.result === 'p' ? 'vitoria' : m.g.result === 'draw' ? 'empate' : 'derrota', ultimo.rival.pontos);
     if (!r) return undefined;
-    const li = r.e.ligaMax;
+    const li = ligaDe(r.e.pontos);
     const partes = [`${r.delta >= 0 ? '+' : '−'}${Math.abs(r.delta)} 🏆`, `${r.e.pontos} ${T.rank.pontos}`];
     if (r.subiu) partes.push(T.rank.subiuLiga(ligaNome(li)));
+    else if (r.caiu) partes.push(T.rank.caiuLiga(ligaNome(li)));
     return partes.join(' · ');
   }
   if (ultimo?.modo === 'tutorial') {

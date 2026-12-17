@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  aplicarResultado, BOTS, classificar, forcaDaLiga, ligaDe, linhasDosBots, multidaoAcima, novoEstado, pontosBot,
+  aplicarResultado, BOTS, classificar, forcaDaLiga, ligaDe, linhasDosBots, multidaoAcima, novoEstado, pisoDe, pontosBot,
   sortearRival, tamanhoMultidao, temporadaDe, temporadaPorId, virarTemporada,
 } from '../src/meta/ranking';
 import { Rng } from '../src/engine/rng';
@@ -45,12 +45,23 @@ describe('pontos da partida', () => {
     expect(aplicarResultado(e0, 'derrota', 400).delta).toBe(-12);
     expect(aplicarResultado(e0, 'empate', 400).delta).toBe(3);
   });
-  it('não cai abaixo do piso da maior liga alcançada', () => {
+  it('cai de liga fora das ligas-piso', () => {
     const e = { ...novoEstado('t'), pontos: 305, ligaMax: 1 };
     const r = aplicarResultado(e, 'derrota', 300);
-    expect(r.e.pontos).toBe(300);
-    expect(r.delta).toBe(-5);
+    expect(r.e.pontos).toBe(293);
+    expect(r.caiu).toBe(true);
+    expect(r.e.ligaMax).toBe(1);
     expect(aplicarResultado(novoEstado('t'), 'derrota', 0).e.pontos).toBe(0);
+  });
+  it('Lua e Constelação protegem: não cai abaixo delas depois de alcançar', () => {
+    const lua = aplicarResultado({ ...novoEstado('t'), pontos: 705, ligaMax: 2 }, 'derrota', 700);
+    expect(lua.e.pontos).toBe(700);
+    expect(lua.caiu).toBe(false);
+    // chegou ao Sol (3): o piso continua sendo a Lua
+    expect(pisoDe(3)).toBe(700);
+    expect(aplicarResultado({ ...novoEstado('t'), pontos: 1200, ligaMax: 3 }, 'derrota', 1200).caiu).toBe(true);
+    expect(pisoDe(5)).toBe(1800);
+    expect(pisoDe(1)).toBe(0);
   });
   it('sobe de liga', () => {
     const r = aplicarResultado({ ...novoEstado('t'), pontos: 290 }, 'vitoria', 290);
@@ -61,6 +72,10 @@ describe('pontos da partida', () => {
 });
 
 describe('virada de temporada', () => {
+  it('prêmio pela liga em que terminou (não pela maior alcançada)', () => {
+    const v = virarTemporada({ ...novoEstado('a'), pontos: 1250, ligaMax: 4 }, 'b', 50);
+    expect(v.poeira).toBe(350);
+  });
   it('pontos pela metade, prêmio pela liga e troféu no Top 10', () => {
     const e = { ...novoEstado('a'), pontos: 1301, ligaMax: 3, vitorias: 60 };
     const v = virarTemporada(e, 'b', 7);
