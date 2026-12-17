@@ -843,7 +843,9 @@ function desenhar(): void {
     const dlg = dialogo === 'nivel' ? dificuldadeHtml(deckAtivo(meus), nivel) : dialogo === 'regras' ? regrasHtml(prog.teste, dev)
       : dialogo === 'missoes' ? missoesHtml(prog, hoje(), telaMissoes, new Date(), dadosAmigos()) : dialogo === 'config' ? configHtml(perfil, avisoCfg, telaCfg, nomeRascunho)
       : dialogo === 'visual' ? visualHtml(prog, telaVisual, signoDoJogador(), perfil, nomeRascunho)
-      : dialogo === 'ranking' ? rankingHtml(situacaoRanking(), acessoRanking() !== 'indisponivel' ? classificacaoAtual() : null, acessoRanking(), moedasHtml(prog)) + (recompRank ? recompensasRankHtml(situacaoRanking().meu?.pontos ?? null) : '') + (busca ? buscaHtml(busca.rival, Date.now() - busca.inicio) : '') + (premioRank ?? '') : '';
+      // procurando adversário: só a tela da busca (a tabela do ranking não aparece por baixo, nem por um instante)
+      : dialogo === 'ranking' && busca ? buscaHtml(busca.rival, Date.now() - busca.inicio)
+      : dialogo === 'ranking' ? rankingHtml(situacaoRanking(), acessoRanking() !== 'indisponivel' ? classificacaoAtual() : null, acessoRanking(), moedasHtml(prog)) + (recompRank ? recompensasRankHtml(situacaoRanking().meu?.pontos ?? null) : '') + (premioRank ?? '') : '';
     const conteudo = gal ? galleryHtml(gal, galSel)
       : tela === 'montar' && montagem ? montarHtml(montagem, meus.decks, meus.ativo, prog)
       : tela === 'conhecer' ? startHtml(new Date()) + (dialogo === 'regras' ? dlg : '')
