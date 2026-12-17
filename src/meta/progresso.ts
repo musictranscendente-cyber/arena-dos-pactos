@@ -26,6 +26,10 @@ export interface Progresso {
   rapida: { dia: string; vitorias: number };
   /** Missões diárias (sorteadas a cada dia). */
   missoes: EstadoMissoes;
+  /** Missões semanais (sorteadas toda segunda-feira). `semana` = a segunda-feira (AAAA-MM-DD). */
+  semanais: { semana: string; lista: MissaoDia[]; bau: boolean };
+  /** Convite de amigos: metas já resgatadas (índices de METAS_CONVITE), se usou um código, partidas depois dele e se já ganhou o prêmio de convidado. */
+  convite: { metas: number[]; usou: boolean; partidas: number; ganhou: boolean };
   /** Calendário de 7 dias: último dia em que coletou e qual o próximo prêmio (0..6). */
   login: { dia: string; passo: number };
   /** Cartas que acabaram de entrar na coleção e o jogador ainda não viu (mostram "NOVA" piscando). */
@@ -42,6 +46,8 @@ export function novoProgresso(): Progresso {
     v: 1, inicial: null, poeira: 0, gemas: 0, cartas: {}, teste: false, campanha: {},
     rapida: { dia: '', vitorias: 0 },
     missoes: { dia: '', lista: [], trocou: false, bau: false },
+    semanais: { semana: '', lista: [], bau: false },
+    convite: { metas: [], usou: false, partidas: 0, ganhou: false },
     login: { dia: '', passo: 0 },
     novas: [],
     visual: visualPadrao(),
@@ -76,6 +82,19 @@ export function normalizar(raw: unknown): Progresso {
       lista: r.missoes.lista.filter(m => m && typeof m.id === 'string').map(m => ({ id: m.id, prog: num(m.prog), coletada: m.coletada === true })),
       trocou: r.missoes.trocou === true,
       bau: r.missoes.bau === true,
+    };
+  }
+  if (r.semanais && typeof r.semanais.semana === 'string' && Array.isArray(r.semanais.lista)) {
+    p.semanais = {
+      semana: r.semanais.semana,
+      lista: r.semanais.lista.filter(m => m && typeof m.id === 'string').map(m => ({ id: m.id, prog: num(m.prog), coletada: m.coletada === true })),
+      bau: r.semanais.bau === true,
+    };
+  }
+  if (r.convite && typeof r.convite === 'object') {
+    p.convite = {
+      metas: Array.isArray(r.convite.metas) ? r.convite.metas.filter((x: unknown) => typeof x === 'number') : [],
+      usou: r.convite.usou === true, partidas: num(r.convite.partidas), ganhou: r.convite.ganhou === true,
     };
   }
   if (r.login && typeof r.login.dia === 'string') p.login = { dia: r.login.dia, passo: num(r.login.passo) % 7 };

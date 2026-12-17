@@ -1,6 +1,7 @@
 // Missões diárias e calendário de 7 dias (recompensa por entrar).
 // Todo dia (meia-noite do aparelho) saem 3 missões sorteadas + a missão de compartilhar o jogo.
 // Completar as 3 libera o Baú Diário. Dá para trocar 1 missão por dia.
+// Toda segunda-feira saem 4 missões semanais, maiores e com Gemas; completar as 4 libera o Baú Semanal.
 import type { Signo } from '../data/schema';
 import type { Rng } from '../engine/rng';
 import { cartaDaRaridade, darCartas, sortearCarta, type MissaoDia, type Progresso } from './progresso';
@@ -41,14 +42,12 @@ export function garantirDia(p: Progresso, dia: string, rng: Rng): Progresso {
   return { ...p, missoes: { dia, lista, trocou: false, bau: false } };
 }
 
-/** Soma o que aconteceu (ex.: { invocar: 4, vitoria: 1 }) nas missões do dia. */
+/** Soma o que aconteceu (ex.: { invocar: 4, vitoria: 1 }) nas missões do dia e da semana. */
 export function registrar(p: Progresso, cont: Partial<Record<Contagem, number>>): Progresso {
-  const lista = p.missoes.lista.map(md => {
-    const m = missao(md.id);
-    if (!m || md.coletada) return md;
-    return { ...md, prog: Math.min(m.alvo, md.prog + (cont[m.tipo] ?? 0)) };
-  });
-  return { ...p, missoes: { ...p.missoes, lista } };
+  const somar = (md: MissaoDia, m: Missao | undefined) => (!m || md.coletada ? md : { ...md, prog: Math.min(m.alvo, md.prog + (cont[m.tipo] ?? 0)) });
+  const lista = p.missoes.lista.map(md => somar(md, missao(md.id)));
+  const sem = p.semanais.lista.map(md => somar(md, missaoSemana(md.id)));
+  return { ...p, missoes: { ...p.missoes, lista }, semanais: { ...p.semanais, lista: sem } };
 }
 
 export const pronta = (md: MissaoDia) => { const m = missao(md.id); return !!m && !md.coletada && md.prog >= m.alvo; };
@@ -141,4 +140,68 @@ export function coletarLogin(p: Progresso, dia: string, rng: Rng, signo?: Signo)
   };
   const r = darCartas(q, cartas);
   return { p: r.p, premio, cartas, novas: r.novas };
+}
+
+/* ---------- missões semanais ---------- */
+
+export interface MissaoSemana extends Missao { gemas: number }
+
+export const MISSOES_SEMANA: readonly MissaoSemana[] = [
+  { id: 'sem-vencer', tipo: 'vitoria', alvo: 12, poeira: 250, gemas: 10 },
+  { id: 'sem-jogar', tipo: 'partida', alvo: 20, poeira: 200, gemas: 5 },
+  { id: 'sem-invocar', tipo: 'invocar', alvo: 60, poeira: 150, gemas: 5 },
+  { id: 'sem-magias', tipo: 'magia', alvo: 25, poeira: 150, gemas: 5 },
+  { id: 'sem-dano', tipo: 'danoHeroi', alvo: 250, poeira: 200, gemas: 5 },
+  { id: 'sem-abater', tipo: 'abater', alvo: 50, poeira: 200, gemas: 5 },
+];
+export const POR_SEMANA = 4;
+/** Baú Semanal (as 4 semanais coletadas): Poeira + 1 carta épica. */
+export const BAU_SEMANA_POEIRA = 300;
+
+export const missaoSemana = (id: string): MissaoSemana | undefined => MISSOES_SEMANA.find(m => m.id === id);
+
+/** A segunda-feira da semana de `dia` ("AAAA-MM-DD"). */
+export function semanaDe(dia: string): string {
+  const [a, m, d] = dia.split('-').map(Number);
+  const t = new Date(Date.UTC(a, m - 1, d));
+  t.setUTCDate(t.getUTCDate() - ((t.getUTCDay() + 6) % 7));
+  return t.toISOString().slice(0, 10);
+}
+
+/** Virou a semana: missões semanais novas. */
+export function garantirSemana(p: Progresso, dia: string, rng: Rng): Progresso {
+  const semana = semanaDe(dia);
+  if (p.semanais.semana === semana && p.semanais.lista.length) return p;
+  const livres = MISSOES_SEMANA.map(m => m.id);
+  const lista: MissaoDia[] = [];
+  for (let i = 0; i < POR_SEMANA && livres.length; i++) lista.push({ id: livres.splice(rng.int(livres.length), 1)[0], prog: 0, coletada: false });
+  return { ...p, semanais: { semana, lista, bau: false } };
+}
+
+export const prontaSemana = (md: MissaoDia) => { const m = missaoSemana(md.id); return !!m && !md.coletada && md.prog >= m.alvo; };
+
+/** Pega o prêmio de uma missão semanal completa. */
+export function coletarSemana(p: Progresso, id: string): { p: Progresso; poeira: number; gemas: number } {
+  const md = p.semanais.lista.find(x => x.id === id);
+  const m = missaoSemana(id);
+  if (!md || !m || !prontaSemana(md)) return { p, poeira: 0, gemas: 0 };
+  const lista = p.semanais.lista.map(x => (x.id === id ? { ...x, coletada: true } : x));
+  return { p: { ...p, poeira: p.poeira + m.poeira, gemas: p.gemas + m.gemas, semanais: { ...p.semanais, lista } }, poeira: m.poeira, gemas: m.gemas };
+}
+
+export const bauSemanaPronto = (p: Progresso) => !p.semanais.bau && p.semanais.lista.length > 0 && p.semanais.lista.every(x => x.coletada);
+
+/** Abre o Baú Semanal: Poeira + 1 carta épica. */
+export function abrirBauSemana(p: Progresso, rng: Rng, signo?: Signo): { p: Progresso; cartas: string[]; novas: string[] } | null {
+  if (!bauSemanaPronto(p)) return null;
+  const cartas = [cartaDaRaridade(rng, 'e', signo && rng.float() < 0.5 ? signo : undefined)];
+  const r = darCartas({ ...p, poeira: p.poeira + BAU_SEMANA_POEIRA, semanais: { ...p.semanais, bau: true } }, cartas);
+  return { p: r.p, cartas, novas: r.novas };
+}
+
+/** Tempo até a próxima segunda-feira 0h do aparelho (quando as semanais trocam), em minutos. */
+export function minutosAteSegunda(agora: Date): number {
+  const seg = new Date(agora); seg.setHours(0, 0, 0, 0);
+  seg.setDate(seg.getDate() + (((8 - seg.getDay()) % 7) || 7));
+  return Math.max(1, Math.ceil((seg.getTime() - agora.getTime()) / 60000));
 }

@@ -4252,3 +4252,53 @@ body.land .missoes2 .ms-topo{margin:-8px 0 4px;background:none}
 .ms-tag.amanha{background:#7fd0ff;color:#06213a}
 .ms-dia.prox{border-color:#7fd0ff!important;box-shadow:0 0 10px #7fd0ff66}
 .rr-nome small .ic{height:13px;vertical-align:-2px}
+/* Missões: abas Diárias / Semanais / Amigos */
+.missoes2 .ms-topo{display:flex;align-items:center;gap:10px}
+.ms-abas{display:flex;gap:6px;flex:1;justify-content:center;min-width:0}
+.ms-aba{position:relative;font-size:14px;padding:5px 14px}
+.ms-aba-ponto{position:absolute;top:-3px;right:-3px;width:11px;height:11px;border-radius:50%;background:#ff4d6d;box-shadow:0 0 0 2px #1d1048,0 0 8px #ff4d6d}
+@media (max-height:420px){.ms-aba{font-size:12.5px;padding:4px 10px}}
+/* coluna da esquerda das abas Semanais e Amigos */
+.ms-lado{display:flex;flex-direction:column;align-items:center;text-align:center;gap:5px;padding:10px 12px;border-radius:16px;border:2px solid #f6d27a;background:radial-gradient(circle at 50% 20%,#4a2a9a,#150a36 70%);box-shadow:0 0 16px #b96aff33,inset 0 0 18px #0008;min-height:0;overflow-y:auto}
+.ms-lado-arte{height:clamp(48px,18vmin,96px);width:auto;filter:drop-shadow(0 4px 8px #000a)}
+.ms-lado-tit{font-family:var(--titulo,inherit);font-size:17px;color:#ffe29a;text-shadow:0 2px 0 #000}
+.ms-lado>small{font-size:12px;color:#d9cff7;line-height:1.3}
+.ms-lado .ms-tempo .ic{height:16px}
+.ms-pontos{display:flex;align-items:center;gap:5px}
+.ms-pontos i{width:26px;height:9px;border-radius:5px;background:#0b0620;border:1px solid #e9c77a88}
+.ms-pontos i.on{background:linear-gradient(90deg,#ffd34d,#ff9f1a);box-shadow:0 0 6px #ffcf6a}
+.ms-pontos em{font-style:normal;font-weight:900;font-size:13px;margin-left:3px}
+.ms-bau-sem.pronto{border-color:#7dff9a;box-shadow:0 0 18px #7dff9a66}
+.ms-h .ic{height:1.2em;margin-right:6px;vertical-align:-.25em}
+.ms-premio .ic{height:1.05em}
+/* convite de amigos */
+.cv-premios{display:flex;flex-direction:column;gap:2px;font-size:12px;color:#d9cff7}
+.cv-premios b{color:#fff;white-space:nowrap}
+.cv-premios .ic{height:15px}
+.cv-codigo{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:3px}
+.cv-codigo small{font-size:11px;color:#bfb2ea;text-transform:uppercase}
+.cv-codigo>b{font-size:22px;letter-spacing:4px;padding:2px 12px;border-radius:10px;border:2px dashed #f6d27a;background:#0b0620;color:#ffe29a;font-variant-numeric:tabular-nums}
+.cv-bts{display:flex;gap:6px}
+.cv-pegar em{font-style:normal;display:inline-grid;place-items:center;min-width:18px;height:18px;border-radius:9px;background:#ff4d6d;color:#fff;font-size:11px;margin-left:3px}
+.cv-usar{display:flex;flex-direction:column;gap:3px;align-items:center;margin-top:4px}
+.cv-usar small{font-size:11.5px;color:#d9cff7}
+.cv-usar span{display:flex;gap:6px}
+.cv-in{width:9.5em;font:inherit;font-weight:800;letter-spacing:2px;text-transform:uppercase;text-align:center;padding:4px 8px;border-radius:9px;border:1.5px solid #e9c77a;background:#0b0620;color:#fff}
+.cv-in::placeholder{letter-spacing:0;font-weight:400;text-transform:none;color:#8f84b8}
+.cv-status{margin:4px 0 0;font-size:12px;color:#ffe29a}.cv-status.ok{color:#7dff9a}
+.cv-msg{margin:3px 0 0;font-size:12px;color:#ffe29a}
+.cv-aviso{font-size:13px;color:#d9cff7;margin:6px 0}
+.cv-metas{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-content:start}
+.cv-meta{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:10px 8px;border-radius:14px;border:1.5px solid #e9c77a77;background:linear-gradient(180deg,#2a1660,#120a30);text-align:center;min-height:84px}
+.cv-meta b{font-size:16px;color:#ffe29a}
+.cv-meta span{font-size:13px;font-weight:800}
+.cv-meta span .ic{height:17px}
+.cv-meta.pronta{border-color:#7dff9a;box-shadow:0 0 14px #7dff9a55}
+.cv-meta.feita{opacity:.75}
+@media (orientation:landscape),(min-width:0px){
+  body.land .missoes2 .ms-lado{grid-column:1;grid-row:2/5}
+}
+@media (max-height:420px){.ms-lado{padding:6px 10px;gap:3px}.ms-lado-tit{font-size:15px}.cv-codigo>b{font-size:18px}.cv-meta{min-height:64px;padding:6px}.cv-meta b{font-size:14px}}
+.missoes2 .ms-lista>.btn{align-self:flex-start;min-width:180px}
+.cv-meta .btn,.cv-bts .btn,.cv-usar .btn{font-size:13px;padding:5px 14px;min-height:0;line-height:1.1}
+@media (max-height:420px){.ms-convite .ms-lado-arte{height:38px}.ms-convite>small{font-size:10.5px}.cv-premios{font-size:11px;flex-direction:row;flex-wrap:wrap;justify-content:center;column-gap:10px}.cv-codigo{margin-top:0;gap:6px}.cv-usar{margin-top:2px}.cv-in{padding:3px 6px}}

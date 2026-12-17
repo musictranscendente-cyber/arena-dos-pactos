@@ -40,9 +40,11 @@ import { cartasDisponiveis } from '../engine';
 import { campanhaHtml, type TelaCampanha } from './campanha';
 import { desafioHtml, TEMPO_DESAFIO } from './desafio';
 import { deckDaFase, fase as dadosFase, FASES, estrelas, faseLiberada, mundoAtual, mundoLiberado, MUNDOS, nivelMedioDeck, vencerFase } from '../meta/campanha';
-import { abrirBau, BAU_POEIRA, CALENDARIO, coletar, coletarLogin, garantirDia, loginDisponivel, passoLogin, registrar, trocar, type Contagem } from '../meta/missoes';
+import { abrirBau, abrirBauSemana, BAU_POEIRA, BAU_SEMANA_POEIRA, CALENDARIO, coletar, coletarLogin, coletarSemana, garantirDia, garantirSemana, loginDisponivel, passoLogin, registrar, trocar, type Contagem } from '../meta/missoes';
+import { contarPartidaConvite, conviteProntoParaConfirmar, darPremio, pegarMetas, premioPadrinho, PREMIO_CONVIDADO } from '../meta/convites';
+import { carregarConvite, confirmarConvite, conviteAtual, estadoConvite, pegarConvites, usarCodigo } from '../services/convites';
 import { agendarLembretes, desligarLembrete, lembreteLigado, ligarLembrete } from '../services/lembrete';
-import { missoesHtml, temColeta, tempoAteMeiaNoite, type TelaMissoes } from './missoes';
+import { missoesHtml, temColeta, tempoAteMeiaNoite, type DadosAmigos, type TelaMissoes } from './missoes';
 import { colecaoHtml, escolherOpcao, inicialHtml, limparFiltros, moedasHtml, pacotesHtml, proximoFiltro, cartasGanhasHtml, revelarHtml, type MenuColecao, type TelaColecao, type TelaPacotes } from './colecao';
 import { classificacaoAtual, carregarRanking, comecarRanqueada, situacaoRanking, terminarRanqueada } from '../services/ranking';
 import { ligaDe, sortearRival, type Rival } from '../meta/ranking';
@@ -137,7 +139,7 @@ let prog: Progresso = lerProgresso();
 const hoje = () => diaDe(new Date());
 /** Missões do dia sempre em dia (vira à meia-noite). */
 function emDia(): void {
-  const p = garantirDia(prog, hoje(), new Rng(randomSeed()));
+  const p = garantirSemana(garantirDia(prog, hoje(), new Rng(randomSeed())), hoje(), new Rng(randomSeed()));
   if (p !== prog) mudarProgresso(p);
 }
 function mudarProgresso(p: Progresso): void { prog = p; salvarProgresso(p); }
@@ -839,7 +841,7 @@ function desenhar(): void {
     if (temAtualizacao) mostrarAtualizacao();
     emDia();
     const dlg = dialogo === 'nivel' ? dificuldadeHtml(deckAtivo(meus), nivel) : dialogo === 'regras' ? regrasHtml(prog.teste, dev)
-      : dialogo === 'missoes' ? missoesHtml(prog, hoje(), telaMissoes) : dialogo === 'config' ? configHtml(perfil, avisoCfg, telaCfg, nomeRascunho)
+      : dialogo === 'missoes' ? missoesHtml(prog, hoje(), telaMissoes, new Date(), dadosAmigos()) : dialogo === 'config' ? configHtml(perfil, avisoCfg, telaCfg, nomeRascunho)
       : dialogo === 'visual' ? visualHtml(prog, telaVisual, signoDoJogador(), perfil, nomeRascunho)
       : dialogo === 'ranking' ? rankingHtml(situacaoRanking(), situacaoRanking().estado !== 'carregando' && acessoRanking() !== 'indisponivel' ? classificacaoAtual() : null, acessoRanking(), moedasHtml(prog)) + (recompRank ? recompensasRankHtml(situacaoRanking().meu?.pontos ?? null, Math.max(1, Math.ceil((situacaoRanking().temporada.fim - Date.now()) / 86400_000))) : '') + (busca ? buscaHtml(busca.rival, Date.now() - busca.inicio) : '') + (premioRank ?? '') : '';
     const conteudo = gal ? galleryHtml(gal, galSel)
@@ -999,7 +1001,8 @@ function premiar(m: Match): string | undefined {
   const venceu = m.g.result === 'p';
   if (m.g.surrendered !== 'p') { m.cont.partida = 1; if (venceu) m.cont.vitoria = 1; }
   if (venceu && ultimo?.modo === 'campanha') m.cont.fase = 1;
-  mudarProgresso(registrar(prog, m.cont));
+  mudarProgresso(contarPartidaConvite(registrar(prog, m.cont), m.cont.partida ?? 0));
+  void confirmarSeConvidado();
   return premioDaPartida(m);
 }
 
@@ -1174,7 +1177,43 @@ function menuClick(a: string | undefined, t: HTMLElement): boolean {
     case 'rk-premio-ok': premioRank = null; render(); return true;
     case 'rk-recomp': recompRank = true; render(); return true;
     case 'rk-recomp-fechar': recompRank = false; render(); return true;
-    case 'missoes': emDia(); dialogo = 'missoes'; telaMissoes = { ajuda: false, trocar: null }; render(); return true;
+    case 'missoes': emDia(); dialogo = 'missoes'; telaMissoes = { ajuda: false, trocar: null }; void confirmarSeConvidado(); render(); return true;
+    case 'maba': {
+      telaMissoes = { ajuda: false, trocar: null, aba: t.dataset.a as TelaMissoes['aba'] };
+      if (telaMissoes.aba === 'amigos') abrirAmigos();
+      render();
+      return true;
+    }
+    case 'scoletar': {
+      const r = coletarSemana(prog, t.dataset.id!);
+      if (!r.poeira) return true;
+      mudarProgresso(r.p); tocar('cura'); render();
+      aviso(`+${r.poeira} ✨ · +${r.gemas} 💎`);
+      return true;
+    }
+    case 'sbau': {
+      const r = abrirBauSemana(prog, new Rng(randomSeed()), prog.inicial ?? undefined);
+      if (!r) return true;
+      mudarProgresso(r.p); tocar('vitoria');
+      revela = revelarHtml(T.bauSemana, r.cartas, r.novas, `+${BAU_SEMANA_POEIRA} ✨`);
+      render();
+      return true;
+    }
+    case 'cv-recarregar': abrirAmigos(); render(); return true;
+    case 'cv-convidar': void convidarAmigos(); return true;
+    case 'cv-usar': {
+      const cod = (app().querySelector<HTMLInputElement>('#cv-cod')?.value ?? '').trim();
+      amigosCodigo = cod;
+      void usarCodigo(cod).then(r => {
+        const msgs: Record<string, string> = { ok: T.cvOk, invalido: T.cvInvalido, proprio: T.cvProprio, ja: T.cvJa, antiga: T.cvAntiga, conta: T.cvPrecisaConta, erro: T.cvFalhou };
+        amigosMsg = msgs[r] ?? T.cvFalhou;
+        if (r === 'ok' || r === 'ja') mudarProgresso({ ...prog, convite: { ...prog.convite, usou: true } });
+        if (r === 'ok') amigosCodigo = '';
+        abrirAmigos(); render();
+      });
+      return true;
+    }
+    case 'cv-pegar': void pegarPremiosConvite(); return true;
     case 'majuda': telaMissoes = { ...telaMissoes, ajuda: !telaMissoes.ajuda }; render(); return true;
     case 'mtrocar-nao': telaMissoes = { ...telaMissoes, trocar: null }; render(); return true;
     case 'mtrocar-ok': {
@@ -1540,6 +1579,62 @@ let busca: { rival: Rival | null; inicio: number } | null = null;
 let relogioBusca = 0;
 /** Prêmio do fim da temporada, aberto por cima do ranking até tocar em OK. */
 let premioRank: string | null = null;
+
+/* ---------- convite de amigos ---------- */
+let amigosMsg = '';
+let amigosCodigo = '';
+function dadosAmigos(): DadosAmigos {
+  const e = estadoConvite();
+  return { estado: !logado() ? 'conta' : e === 'ok' ? 'ok' : e === 'erro' ? 'erro' : 'carregando', meu: conviteAtual(), msg: amigosMsg, codigo: amigosCodigo };
+}
+function abrirAmigos(): void {
+  if (!logado()) return;
+  void carregarConvite().then(() => { if (dialogo === 'missoes' && telaMissoes.aba === 'amigos') render(); });
+}
+/** Convidado: depois das partidas combinadas, confirma no servidor e ganha o prêmio de convidado. */
+async function confirmarSeConvidado(): Promise<void> {
+  if (!logado() || !conviteProntoParaConfirmar(prog)) return;
+  if (!(await confirmarConvite())) return;
+  const r = darPremio({ ...prog, convite: { ...prog.convite, ganhou: true } }, PREMIO_CONVIDADO, new Rng(randomSeed()));
+  mudarProgresso(r.p);
+  if (!M) { revela = revelarHtml(T.cvAmigoPremio, r.cartas, r.novas, `+${PREMIO_CONVIDADO.poeira} ✨ · +${PREMIO_CONVIDADO.gemas} 💎`); render(); }
+}
+/** Quem convidou: prêmios por amigo confirmado (servidor) e metas de 1, 3, 5 e 10 amigos. */
+async function pegarPremiosConvite(): Promise<void> {
+  const n = await pegarConvites();
+  const meu = await carregarConvite();
+  let p = prog;
+  const partes: string[] = [];
+  if (n > 0) {
+    const pr = premioPadrinho(n);
+    p = darPremio(p, pr, new Rng(randomSeed())).p;
+    partes.push(T.cvRecebeu(n), `+${pr.poeira} ✨ · +${pr.gemas} 💎`);
+  }
+  let cartas: string[] = [], novas: string[] = [];
+  if (meu) {
+    const r = pegarMetas(p, meu.confirmados, new Rng(randomSeed()), prog.inicial ?? undefined);
+    if (r.premio.poeira || r.premio.gemas || r.cartas.length) {
+      p = r.p; cartas = r.cartas; novas = r.novas;
+      partes.push(T.cvMetaPronta, [r.premio.poeira ? `+${r.premio.poeira} ✨` : '', r.premio.gemas ? `+${r.premio.gemas} 💎` : ''].filter(Boolean).join(' · '));
+    }
+  }
+  if (p === prog) { amigosMsg = T.cvNadaPegar; render(); return; }
+  mudarProgresso(p); tocar('vitoria'); amigosMsg = '';
+  if (cartas.length) revela = revelarHtml(T.cvMetaPronta, cartas, novas, partes.filter(x => x !== T.cvMetaPronta).join(' · '));
+  else aviso(partes.join(' · '));
+  render();
+}
+/** Compartilha o código com o link da Play Store. */
+async function convidarAmigos(): Promise<void> {
+  const cod = conviteAtual()?.codigo;
+  if (!cod) return;
+  const link = 'https://play.google.com/store/apps/details?id=com.cosmiccitadel.game';
+  const texto = T.cvMensagem(cod, link);
+  if (navigator.share) { try { await navigator.share({ title: T.compartilharTitulo, text: texto }); } catch { /* cancelou */ } return; }
+  if (!window.open(`https://wa.me/?text=${encodeURIComponent(texto)}`, '_blank', 'noopener')) {
+    try { await navigator.clipboard.writeText(texto); aviso(T.linkCopiado); } catch { /* sem permissão */ }
+  }
+}
 
 /** Reagenda o lembrete diário (se ligado): o próximo aviso diz o dia do calendário que está esperando. */
 function atualizarLembrete(): void {
@@ -1929,8 +2024,8 @@ export function startApp(): void {
   window.setInterval(() => {
     if (M || dialogo !== 'missoes') { diaVisto = hoje(); return; }
     if (hoje() !== diaVisto) { diaVisto = hoje(); render(); return; }
-    const el = app().querySelector('.ms-tempo b');
-    if (el) el.textContent = tempoAteMeiaNoite(new Date());
+    // só na aba Diárias (nas outras, o mesmo lugar mostra outra coisa)
+    app().querySelectorAll('.aba-dia .ms-cab .ms-tempo b, .aba-dia .ms-relogio').forEach(el => { el.textContent = tempoAteMeiaNoite(new Date()); });
   }, 20_000);
   // nome do deck: guarda enquanto digita, sem redesenhar (o teclado não fecha)
   app().addEventListener('input', e => {
