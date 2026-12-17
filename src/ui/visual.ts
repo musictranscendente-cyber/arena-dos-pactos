@@ -104,6 +104,7 @@ export function precarregarVisuais(): void {
     ...TABULEIROS.flatMap(i => { const c = casaTabuleiro(i.id); return c ? [c] : []; }),
     ...EFEITOS.flatMap(i => { const f = fotoEfeito(i.id); return f ? [f] : []; }),
     ...Object.entries(ARQ_EMOTES).flatMap(([k, u]) => (k.endsWith('.webp') ? [u] : [])),
+    ...Object.values(IMG_GEMAS),
   ];
   for (const u of urls) { const im = new Image(); im.src = u; void im.decode().catch(() => {}); }
 }
@@ -204,9 +205,9 @@ export function visualHtml(p: Progresso, t: TelaVisual, signo: Signo, perfil: Pe
     ?? (lista.some(i => i.id === usando) ? itemVisual(usando) : undefined) ?? lista[0];
   const itens = lista.map(i => {
     const tem = temVisual(p, i.id), uso = emUso(i.id);
-    // botão do próprio cartão: Usar (só para o que é seu e não está em uso); senão, a situação (Usando, Comprado ou o preço)
+    // botão do próprio cartão (na Loja e no Personalizar): Usar no que já é seu; senão, Usando ou o preço
     const acao = uso ? `<span class="vs-tag usando">✓ ${T.vis.usando}</span>`
-      : tem ? (loja ? `<span class="vs-tag comprado">✓ ${T.vis.comprado}</span>` : `<button class="vs-tag usar" data-act="vis-usar" data-id="${i.id}">${T.vis.usar}</button>`)
+      : tem ? `<button class="vs-tag usar" data-act="vis-usar" data-id="${i.id}">${T.vis.usar}</button>`
       : `<span class="vs-tag preco">${precoHtml(i)}</span>`;
     return `<div class="vs-item r-${i.r}${sel && i.id === sel.id ? ' sel' : ''}${uso ? ' usando' : ''}${tem && loja ? ' comprado' : ''}" data-act="vis-item" data-id="${i.id}" role="button" tabindex="0" aria-pressed="${!!sel && i.id === sel.id}" style="--rr:${RARITY[i.r].col};--vb:${corBrilho(i)}">`
 

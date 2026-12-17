@@ -21,6 +21,7 @@ import { launch, shotsOf } from './projetil';
 import { alternarSom, desbloquear, iconeSom, pausarSom, prefsSom, tocar, trilha, type Efeito } from './som';
 import { reverTutorial, tutorialEntendi, tutorialFimDePartida, tutorialHtml, tutorialNovaPartida, tutorialPendente, tutorialPular } from './tutorial';
 import { ic } from './icones';
+import { morfar } from './morfar';
 import { configHtml, type TelaConfig } from './config';
 import { entrarEmail, entrarGoogle, iniciarNuvem, logado, nuvemAtiva, restaurarBackup, sair } from '../services/nuvem';
 import { idiomaInicialHtml } from './idiomaInicial';
@@ -840,14 +841,17 @@ function desenhar(): void {
       : dialogo === 'missoes' ? missoesHtml(prog, hoje(), telaMissoes) : dialogo === 'config' ? configHtml(perfil, avisoCfg, telaCfg, nomeRascunho)
       : dialogo === 'visual' ? visualHtml(prog, telaVisual, signoDoJogador(), perfil, nomeRascunho)
       : dialogo === 'ranking' ? rankingHtml(situacaoRanking(), situacaoRanking().estado !== 'carregando' && acessoRanking() !== 'indisponivel' ? classificacaoAtual() : null, acessoRanking(), moedasHtml(prog)) + (busca ? buscaHtml(busca.rival, Date.now() - busca.inicio) : '') + (premioRank ?? '') : '';
-    root.innerHTML = gal ? galleryHtml(gal, galSel)
+    const conteudo = gal ? galleryHtml(gal, galSel)
       : tela === 'montar' && montagem ? montarHtml(montagem, meus.decks, meus.ativo, prog)
       : tela === 'conhecer' ? startHtml(new Date()) + (dialogo === 'regras' ? dlg : '')
       : tela === 'colecao' ? colecaoHtml(prog, telaColecao, deckAtivo(meus)?.cartas)
       : tela === 'campanha' ? campanhaHtml(prog, telaCamp, deckAtivo(meus))
       : tela === 'pacotes' ? hubHtml(new Date(), deckAtivo(meus), prog, temColeta(prog, hoje()), perfil.nome) + pacotesHtml(prog, telaPacotes)
       : hubHtml(new Date(), deckAtivo(meus), prog, temColeta(prog, hoje()), perfil.nome) + dlg + (prog.inicial ? '' : inicialHtml());
-    root.insertAdjacentHTML('beforeend', somHtml() + (revela ?? '') + htmlDesafio());
+    const extra = somHtml() + (revela ?? '') + htmlDesafio();
+    // Loja/Personalizar já aberta: muda só o que mudou (trocar de aba ou de item não recria as imagens nem pisca)
+    if (dialogo === 'visual' && root.querySelector('.ov.visual')) morfar(root, conteudo + extra);
+    else { root.innerHTML = conteudo; root.insertAdjacentHTML('beforeend', extra); }
     ajustarZooms(root);
     return;
   }
