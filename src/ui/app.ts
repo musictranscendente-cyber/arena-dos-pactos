@@ -1670,11 +1670,12 @@ function abrirRanking(): void {
 }
 
 /** "Procurando adversário..." por alguns segundos, mostra quem foi encontrado e vai para o VS. */
-function buscarRival(): void {
+/** Começa a procurar adversário. Devolve false se não deu para começar (sem conta, sem deck...). */
+function buscarRival(): boolean {
   const meu = situacaoRanking().meu;
-  if (busca || !meu || acessoRanking() !== 'sim') return;
+  if (busca || !meu || acessoRanking() !== 'sim') return false;
   const d = deckPronto();
-  if (!d) return;
+  if (!d) return false;
   busca = { rival: null, inicio: Date.now() };
   tocar('clique');
   render();
@@ -1698,6 +1699,7 @@ function buscarRival(): void {
     void tryLandscape();
     mostrarDesafio({ modo: 'ranqueada', deck: d, rival }, true);
   }, espera);
+  return true;
 }
 
 /* ---------- emoticons da arena ---------- */
@@ -1826,7 +1828,8 @@ function onClick(ev: Event): void {
     return;
   }
   if ((a === 'again' || a === 'menu' || a === 'mapa' || a === 'proxfase' || a === 'proxmundo') && M?.fim) intervalo();
-  if (a === 'rk-de-novo' && M?.fim) { intervalo(); M = null; dialogo = 'ranking'; tela = 'hub'; render(); buscarRival(); return; }
+  // vai direto para a busca (sem mostrar a tabela do ranking no meio)
+  if (a === 'rk-de-novo' && M?.fim) { intervalo(); M = null; dialogo = 'ranking'; tela = 'hub'; if (!buscarRival()) render(); return; }
   if (a === 'rk-ver' && M?.fim) { intervalo(); M = null; tela = 'hub'; abrirRanking(); return; }
   if (a === 'again' && M && ultimo) { revela = M.revelaDepois ?? null; startMatch(ultimo); render(); return; }
   if ((a === 'mapa' || a === 'proxfase' || a === 'proxmundo') && M && ultimo?.modo === 'campanha') {

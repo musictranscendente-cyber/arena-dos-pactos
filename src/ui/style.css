@@ -4479,3 +4479,6 @@ body.land .missoes2.ms3 .ms3-dias .ms-dia,body.land .missoes2.ms3 .ms3-dias .ms-
 .fim-der .fim2-titulo span{text-shadow:0 3px 0 #000,0 0 24px #ff4d6d88}
 .fim2-stats{justify-content:center}
 @media (max-height:420px){.fim2-so-eu .fim2-lado{transform:scale(1.1);margin-bottom:4px}.fim2-ganho{padding:3px 20px;margin:2px auto 0}}
+/* procurar adversário: fundo opaco desde o primeiro quadro (a tabela do ranking não aparece por trás); só o conteúdo faz a entrada */
+.ov.rk-busca2{animation:none;background:radial-gradient(ellipse at center,#1d1450,#08051a)}
+.ov.rk-busca2>*{animation:rk-busca-entra .25s ease-out both}
