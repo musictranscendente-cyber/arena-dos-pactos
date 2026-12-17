@@ -43,7 +43,7 @@ export function avatarHtml(id: string | undefined, signo: Signo, cls = ''): stri
     return `<span class="av av-cri ${cls}" style="--avc:${RACES[c.race].c}"><img src="${artUrl(i.cid, c.race, 'parado')}" alt="" draggable="false" loading="lazy"></span>`;
   }
   const arte = i ? RETRATOS[i.id] : undefined;
-  if (arte) return `<span class="av av-ret ${cls}"><img src="${arte}" alt="" draggable="false"></span>`;
+  if (arte) return `<span class="av av-ret${i?.exclusivo ? ' av-exclusivo' : ''} ${cls}"><img src="${arte}" alt="" draggable="false"></span>`;
   return sgImg(i?.signo ?? signo, cls);
 }
 /** Arte própria dos Retratos Celestiais (img/avatares/<id>.webp). */
@@ -56,6 +56,9 @@ const RETRATOS = Object.fromEntries(Object.entries(import.meta.glob('./img/avata
 const CASAS = Object.fromEntries(Object.entries(import.meta.glob('./img/tabuleiros/*.webp', { eager: true, import: 'default' }) as Record<string, string>)
   .map(([k, v]) => [k.replace(/^.*\/|\.webp$/g, ''), v]));
 export const casaTabuleiro = (id: string): string | undefined => CASAS[id];
+
+/** O exclusivo já tem arte no jogo (sem arte, fica escondido até ela chegar). */
+export const temArteExclusiva = (i: ItemVisual) => !!(i.tipo === 'avatar' ? RETRATOS[i.id] : i.tipo === 'tabuleiro' ? CASAS[i.id] : true);
 
 /** Variáveis de cor do tabuleiro escolhido (vazio = o clássico). */
 export function varsTabuleiro(id: string): string {
@@ -196,7 +199,8 @@ export function visualHtml(p: Progresso, t: TelaVisual, signo: Signo, perfil: Pe
   const aba = t.aba;
   if (aba === 'gemas') return molduraHtml(p, t, gemasHtml(t), true);
   const todos = aba === 'tabuleiro' ? TABULEIROS : aba === 'duelo' ? CAMPEOES : aba === 'final' ? EFEITOS : aba === 'emote' ? EMOTES : AVATARES;
-  const lista = todos.filter(i => (loja ? !!i.preco : temVisual(p, i.id)));
+  // exclusivos só aparecem quando a arte já está no jogo; na Loja aparecem (sem preço) para mostrar como ganhar
+  const lista = [...todos].sort((a, b) => Number(!!b.exclusivo) - Number(!!a.exclusivo)).filter(i => (i.exclusivo && !temArteExclusiva(i) ? false : loja ? !!i.preco || !!i.exclusivo : temVisual(p, i.id)));
   // emoticons: vários ficam "em uso" ao mesmo tempo (os escolhidos, até 6)
   const emotes = aba === 'emote';
   const usando = emotes ? '' : p.visual[aba] || (aba === 'avatar' ? `av-sg-${signo}` : '');
@@ -210,8 +214,9 @@ export function visualHtml(p: Progresso, t: TelaVisual, signo: Signo, perfil: Pe
     const acao = tem && loja ? `<span class="vs-tag comprado">✓ ${T.vis.comprado}</span>`
       : uso ? `<span class="vs-tag usando">✓ ${T.vis.usando}</span>`
       : tem ? `<button class="vs-tag usar" data-act="vis-usar" data-id="${i.id}">${T.vis.usar}</button>`
+      : i.exclusivo ? `<span class="vs-tag exclusivo">🔒 ${T.vis.exclusivo}</span>`
       : `<span class="vs-tag preco">${precoHtml(i)}</span>`;
-    return `<div class="vs-item r-${i.r}${sel && i.id === sel.id ? ' sel' : ''}${uso && !loja ? ' usando' : ''}${tem && loja ? ' comprado' : ''}" data-act="vis-item" data-id="${i.id}" role="button" tabindex="0" aria-pressed="${!!sel && i.id === sel.id}" style="--rr:${RARITY[i.r].col};--vb:${corBrilho(i)}">`
+    return `<div class="vs-item r-${i.r}${i.exclusivo ? ' exclusivo' : ''}${sel && i.id === sel.id ? ' sel' : ''}${uso && !loja ? ' usando' : ''}${tem && loja ? ' comprado' : ''}" data-act="vis-item" data-id="${i.id}" role="button" tabindex="0" aria-pressed="${!!sel && i.id === sel.id}" style="--rr:${RARITY[i.r].col};--vb:${corBrilho(i)}">`
 
       + `<span class="vs-prev">${previa(i)}</span><small class="vs-nome">${nomeVisual(i)}</small>${acao}</div>`;
   }).join('');
@@ -228,11 +233,12 @@ export function visualHtml(p: Progresso, t: TelaVisual, signo: Signo, perfil: Pe
     else if (cheio && tem) botao = `<button class="btn go" disabled>${T.vis.cheio(MAX_EMOTES)}</button>`;
     else if (uso) botao = `<button class="btn go vs-usando" disabled>✓ ${T.vis.usando}</button>`;
     else if (tem) botao = `<button class="btn go" data-act="vis-usar" data-id="${sel.id}">${loja ? T.vis.usarAgora : T.vis.usar}</button>`;
+    else if (sel.exclusivo) botao = `<button class="btn go vs-excl-bt" disabled>🔒 ${sel.exclusivo === 'seq7' ? T.vis.comoSeq7 : T.vis.comoConvite3}</button>`;
     else botao = `<button class="btn go${falta ? ' sem' : ''}" data-act="vis-comprar" data-id="${sel.id}">${T.vis.comprar} · ${precoHtml(sel)}</button>`;
     // campeão: o signo da criatura (dado real da carta)
     const info = sel.cid && CARDS[sel.cid] ? `<small class="vs-info">${sgImg(CARDS[sel.cid].race)} ${RACES[CARDS[sel.cid].race].n}</small>` : '';
     det = `<div class="vs-det" style="--rr:${RARITY[sel.r].col};--vb:${corBrilho(sel)}"><span class="vs-palco${uso && !loja ? ' em-uso' : ''}">${previa(sel, true)}</span>`
-      + `<b class="vs-det-nome">${nomeVisual(sel)}</b><small class="vs-rar">${RARITY[sel.r].n} · ${T.vis.tipo[sel.tipo]}</small>${info}`
+      + `<b class="vs-det-nome">${nomeVisual(sel)}</b><small class="vs-rar">${sel.exclusivo ? `✦ ${T.vis.exclusivo} · ${T.vis.naoVende}` : `${RARITY[sel.r].n} · ${T.vis.tipo[sel.tipo]}`}</small>${info}`
       // só a situação que o botão não diz: "Comprado" na Loja (o botão mostra Usar agora); no Personalizar tudo já é seu
       + `${botao}${t.msg ? `<p class="vs-msg">${t.msg}</p>` : ''}`
       + (emotes ? `<small class="vs-emo-conta">${T.vis.escolhidos(p.visual.emotes.length, MAX_EMOTES)}</small>` : '')
@@ -285,3 +291,16 @@ function gemasHtml(t: TelaVisual): string {
   return `<div class="gm-tela">${aviso}<p class="gm-topo">✨ ${T.vis.gemasTopo} ✨</p><div class="gm-grade">${cards}</div>`
     + `${t.msg ? `<p class="vs-msg gm-msg">${t.msg}</p>` : ''}<p class="vs-dica gm-dica">🔒 ${T.vis.gemasDica}</p></div>`;
 }
+
+/** Comemoração de um prêmio exclusivo: a prévia grande, o nome e os botões Usar agora / Compartilhar / OK. */
+export function exclusivoGanhoHtml(i: ItemVisual): string {
+  return `<div class="ov revela excl-ganho cosmo-fundo"><div class="panel painel-cosmico"><span class="excl-raios" aria-hidden="true"></span>`
+    + `<small class="excl-selo">✦ ${T.vis.exclusivo} ✦</small><h2 class="titulo-faixa">${T.vis.ganhouExcl(nomeVisual(i))}</h2>`
+    + `<div class="excl-palco">${previa(i, true)}</div>`
+    + `<div class="rv-bts"><button class="btn rc" data-act="compartilhar-excl" data-id="${i.id}">${T.shareBt}</button>`
+    + `<button class="btn go" data-act="excl-usar" data-id="${i.id}">${T.vis.usarAgora}</button></div>`
+    + `<button class="btn rc excl-ok" data-act="rv-ok">OK</button></div></div>`;
+}
+
+/** Arte do exclusivo para o cartão de compartilhar. */
+export const arteExclusivo = (i: ItemVisual) => (i.tipo === 'avatar' ? RETRATOS[i.id] : CASAS[i.id]) ?? '';

@@ -54,8 +54,8 @@ import { colecaoHtml, escolherOpcao, inicialHtml, limparFiltros, moedasHtml, pac
 import { classificacaoAtual, carregarRanking, comecarRanqueada, situacaoRanking, terminarRanqueada } from '../services/ranking';
 import { LIGAS, ligaDe, sortearRival, type Rival } from '../meta/ranking';
 import { buscaHtml, tempoBusca, ligaNome, premioTemporadaHtml, rankingHtml, recompensasRankHtml, vsRankHtml, type AcessoRanking } from './ranking';
-import { aplicarTabuleiro, avatarHtml, emoteHtml, nomeVisual, precarregarVisuais, videoEfeito, visualHtml, type TelaVisual } from './visual';
-import { comprarVisual, efeitoDoBot, EMOTES_BASICOS, ganharMedalhoes, itemVisual, podeComprar, usarVisual } from '../meta/cosmeticos';
+import { aplicarTabuleiro, arteExclusivo, avatarHtml, emoteHtml, exclusivoGanhoHtml, nomeVisual, temArteExclusiva, precarregarVisuais, videoEfeito, visualHtml, type TelaVisual } from './visual';
+import { comprarVisual, efeitoDoBot, EMOTES_BASICOS, ganharExclusivo, ganharMedalhoes, itemVisual, podeComprar, usarVisual } from '../meta/cosmeticos';
 import { comprarPacote, iniciarPagamentos } from '../services/pagamento';
 import { lerConvidado, lerDev, lerNivel, salvarDev, lerTelaCampanha, salvarConvidado, salvarNivel, salvarTelaCampanha } from '../services/preferencias';
 
@@ -1238,6 +1238,18 @@ function menuClick(a: string | undefined, t: HTMLElement): boolean {
       return true;
     }
     case 'cv-pegar': void pegarPremiosConvite(); return true;
+    case 'excl-usar': {
+      mudarProgresso(usarVisual(prog, t.dataset.id!));
+      aplicarTabuleiro(prog.visual.tabuleiro);
+      revela = exclusivosNaFila.shift() ?? null;
+      tocar('carta'); render();
+      return true;
+    }
+    case 'compartilhar-excl': {
+      const i = itemVisual(t.dataset.id!);
+      if (i) void compartilharConquista(arteExclusivo(i), T.vis.ganhouExcl(nomeVisual(i)));
+      return true;
+    }
     case 'compartilhar-lenda': {
       const cid = t.dataset.c ?? '';
       const c = CARDS[cid] ?? CARDS[baseCid(cid)];
@@ -1259,11 +1271,11 @@ function menuClick(a: string | undefined, t: HTMLElement): boolean {
       if (!r) return true;
       mudarProgresso(r.p);
       atualizarLembrete();
-  // convite que veio com a instalação (link da Play Store): guarda e usa quando tiver conta
-  void lerConviteDaInstalacao().then(c => { if (c) { amigosCodigo = c; void tentarConvitePendente(); } });
       tocar('vitoria');
       if (r.cartas.length) revela = revelarHtml(T.calendario, r.cartas, r.novas, [r.premio.poeira ? `+${r.premio.poeira} ✨` : '', r.premio.gemas ? `+${r.premio.gemas} 💎` : ''].filter(Boolean).join(' · '));
       else aviso(`+${r.premio.poeira ?? 0} ✨ · ${T.loginVolte}`);
+      // completou os 7 dias: prêmio exclusivo da primeira sequência (aparece depois das cartas do dia)
+      if (r.p.login.passo === 0) ganhouExclusivo('seq7');
       render();
       return true;
     }
@@ -1612,6 +1624,22 @@ let relogioBusca = 0;
 /** Prêmio do fim da temporada, aberto por cima do ranking até tocar em OK. */
 let premioRank: string | null = null;
 
+/** Comemorações de exclusivos esperando a vez (aparecem depois de outra tela de prêmio). */
+const exclusivosNaFila: string[] = [];
+/** Dá os exclusivos de uma conquista (uma vez) e mostra a comemoração (só se a arte já estiver no jogo). */
+function ganhouExclusivo(motivo: 'seq7' | 'convite3'): void {
+  const r = ganharExclusivo(prog, motivo);
+  if (!r.novos.length) return;
+  mudarProgresso(r.p);
+  for (const i of r.novos) {
+    if (!temArteExclusiva(i)) continue;
+    const html = exclusivoGanhoHtml(i);
+    if (revela) exclusivosNaFila.push(html); else revela = html;
+  }
+  tocar('vitoria');
+  if (!M) render();
+}
+
 /* ---------- convite de amigos ---------- */
 let amigosMsg = '';
 let amigosCodigo = '';
@@ -1621,7 +1649,10 @@ function dadosAmigos(): DadosAmigos {
 }
 function abrirAmigos(): void {
   if (!logado()) return;
-  void carregarConvite().then(() => { if (dialogo === 'missoes' && telaMissoes.aba === 'amigos') render(); });
+  void carregarConvite().then(m => {
+    if (m && m.confirmados >= 3) ganhouExclusivo('convite3');
+    if (dialogo === 'missoes' && telaMissoes.aba === 'amigos') render();
+  });
 }
 /** Convidado: depois das partidas combinadas, confirma no servidor e ganha o prêmio de convidado. */
 async function confirmarSeConvidado(): Promise<void> {
@@ -1636,6 +1667,7 @@ async function confirmarSeConvidado(): Promise<void> {
 async function pegarPremiosConvite(): Promise<void> {
   const n = await pegarConvites();
   const meu = await carregarConvite();
+  if (meu && meu.confirmados >= 3) ganhouExclusivo('convite3');
   let p = prog;
   const partes: string[] = [];
   if (n > 0) {
@@ -1838,7 +1870,7 @@ function onClick(ev: Event): void {
   if (a === 'som') { somAberto = !somAberto; tocar('clique'); render(); return; }
   if (a === 'som-musica' || a === 'som-efeitos') { alternarSom(a === 'som-musica' ? 'musica' : 'efeitos'); tocar('clique'); render(); return; }
   if (a === 'idioma-inicial' && ehIdioma(t.dataset.l)) { trocarIdioma(t.dataset.l); render(); return; }
-  if (a === 'rv-ok') { revela = null; render(); return; }
+  if (a === 'rv-ok') { revela = exclusivosNaFila.shift() ?? null; render(); return; }
   if (a === 'rv-pular') { t.closest('.revela')?.classList.add('pulou'); t.remove(); if (revela) revela = semAbertura(revela); return; }
   // carta ganha: toque abre ela inteira por cima; outro toque fecha
   if (a === 'rv-zoom' && t.dataset.k) {
@@ -2082,6 +2114,8 @@ export function startApp(): void {
   emDia();
   if (prog.inicial && loginDisponivel(prog, hoje())) dialogo = 'missoes';
   atualizarLembrete();
+  // convite que veio com a instalação (link da Play Store): guarda e usa quando tiver conta
+  void lerConviteDaInstalacao().then(c => { if (c) { amigosCodigo = c; void tentarConvitePendente(); } });
   app().addEventListener('click', onClick);
   // conta na nuvem: atualiza a janela de Configurações; ao entrar, relê o que veio da nuvem
   void iniciarNuvem(() => { if (!M && (dialogo === 'config' || (!logado() && !convidado) || app().querySelector('.entrar'))) render(); }, () => {

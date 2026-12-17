@@ -36,6 +36,8 @@ export interface ItemVisual {
   /** Avatar ou campeão: criatura (id da carta); avatar sem criatura = medalhão do signo. */
   cid?: string;
   signo?: Signo;
+  /** Exclusivo (não está à venda): só se ganha completando a 1ª sequência de 7 dias ou convidando 3 amigos. */
+  exclusivo?: 'seq7' | 'convite3';
 }
 
 const g = (v: number) => ({ m: 'gemas' as const, v });
@@ -57,6 +59,9 @@ export const TABULEIROS: readonly ItemVisual[] = [
     tab: { tinta: '#4f7cff', modo: 'multiply', plat: ['#6d8fe0', '#3a56b0', '#1e2c6a'], borda: '#9fd0ff', brilho: '#4fb0ff', cena: 'hue-rotate(-20deg) saturate(1.3) brightness(.75)', friso: 'hue-rotate(-30deg) saturate(1.5) brightness(.7)' } },
   { id: 'tab-obsidiana', tipo: 'tabuleiro', n: ['Obsidiana Abissal', 'Abyssal Obsidian'], r: 'l', preco: g(150),
     tab: { tinta: '#6a4a9a', modo: 'multiply', plat: ['#5a4680', '#36285a', '#1c1430'], borda: '#c79cff', brilho: '#a45cff', cena: 'saturate(1.2) brightness(.6) contrast(1.1)', friso: 'brightness(.45) saturate(1.4) hue-rotate(20deg)' } },
+  // exclusivo: primeira sequência de 7 dias seguidos
+  { id: 'tab-aurora', tipo: 'tabuleiro', n: ['Aurora Eterna', 'Eternal Aurora'], r: 'l', preco: null, exclusivo: 'seq7',
+    tab: { tinta: '#a8f5e4', modo: 'multiply', plat: ['#f2fffb', '#b4ece6', '#7ab8d8'], borda: '#ecfff8', brilho: '#7affd8', cena: 'hue-rotate(-30deg) saturate(1.25) brightness(1.02)', friso: 'hue-rotate(-40deg) saturate(1.3)' } },
 ];
 
 /**
@@ -107,6 +112,8 @@ export const PRECO_RETRATO = 40;
 export const AVATARES: readonly ItemVisual[] = [
   ...RETRATOS_PRONTOS.map((s): ItemVisual => ({ id: `av-ret-${s}`, tipo: 'avatar', n: ['Retrato Celestial', 'Celestial Portrait'], r: 'l', preco: g(PRECO_RETRATO), signo: s })),
   ...ORDER.map((s): ItemVisual => ({ id: `av-sg-${s}`, tipo: 'avatar', n: ['Medalhão', 'Medallion'], r: 'c', preco: p(PRECO_MEDALHAO), signo: s })),
+  // exclusivo: convidar 3 amigos (com moldura animada)
+  { id: 'av-embaixador', tipo: 'avatar', n: ['Embaixador Cósmico', 'Cosmic Ambassador'], r: 'l', preco: null, exclusivo: 'convite3' },
 ];
 
 /**
@@ -177,7 +184,7 @@ export function normalizarVisual(raw: unknown): EstadoVisual {
 
 export function temVisual(p: Progresso, id: string): boolean {
   const i = POR_ID.get(id);
-  return !!i && (!i.preco || p.visual.tem.includes(id));
+  return !!i && ((!i.preco && !i.exclusivo) || p.visual.tem.includes(id));
 }
 
 export type MotivoCompra = 'tem' | 'poeira' | 'gemas' | 'invalido';
@@ -186,6 +193,7 @@ export function podeComprar(p: Progresso, id: string): MotivoCompra | null {
   const i = POR_ID.get(id);
   if (!i) return 'invalido';
   if (temVisual(p, id)) return 'tem';
+  if (i.exclusivo) return 'invalido';
   if (i.preco && p[i.preco.m] < i.preco.v) return i.preco.m;
   return null;
 }
@@ -235,4 +243,16 @@ export function tabuleiroDoBot(sorte: number): string {
 /** Avatar de um jogador da arena (bot): uns usam o medalhão, outros o Retrato Celestial do signo (sempre o mesmo para o mesmo bot). */
 export function avatarDoBot(signo: Signo, sorte: number): string {
   return sorte < 0.6 ? `av-sg-${signo}` : `av-ret-${signo}`;
+}
+
+/** Itens exclusivos de uma conquista. */
+export const exclusivosDe = (motivo: 'seq7' | 'convite3') => [...TABULEIROS, ...AVATARES].filter(i => i.exclusivo === motivo);
+
+/** Dá os exclusivos de uma conquista (uma vez só). Devolve os itens novos (vazio se já tinha). */
+export function ganharExclusivo(p0: Progresso, motivo: 'seq7' | 'convite3'): { p: Progresso; novos: ItemVisual[] } {
+  const novos = exclusivosDe(motivo).filter(i => !p0.visual.tem.includes(i.id));
+  if (!novos.length) return { p: p0, novos };
+  const p = structuredClone(p0);
+  p.visual.tem.push(...novos.map(i => i.id));
+  return { p, novos };
 }

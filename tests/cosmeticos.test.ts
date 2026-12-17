@@ -7,10 +7,10 @@ const rico = () => ({ ...novoProgresso(), gemas: 500, poeira: 5000 });
 describe('visuais', () => {
   it('catálogo: ids únicos, um tabuleiro e um campeão grátis (automático), medalhões por Poeira', () => {
     expect(new Set(VISUAIS.map(i => i.id)).size).toBe(VISUAIS.length);
-    expect(TABULEIROS.filter(i => !i.preco)).toHaveLength(1);
+    expect(TABULEIROS.filter(i => !i.preco && !i.exclusivo)).toHaveLength(1);
     expect(CAMPEOES.filter(i => !i.preco)).toHaveLength(1);
     expect(CAMPEOES.filter(i => i.preco).every(i => i.cid)).toBe(true);
-    expect(AVATARES.filter(i => !i.preco)).toHaveLength(0);
+    expect(AVATARES.filter(i => !i.preco && !i.exclusivo)).toHaveLength(0);
     expect(AVATARES.filter(i => i.id.startsWith('av-sg-') && i.preco?.m === 'poeira')).toHaveLength(12);
     expect(TABULEIROS.filter(i => i.preco).every(i => i.tab)).toBe(true);
   });
@@ -134,5 +134,21 @@ describe('visuais', () => {
     expect(p.poeira).toBe(1500);
     expect(p.visual.tem).toEqual(['tab-gelo']);
     expect(p.visual.duelo).toBe('camp-auto');
+  });
+});
+
+describe('prêmios exclusivos', () => {
+  it('não estão à venda: só se ganham pela conquista, uma vez', async () => {
+    const { ganharExclusivo, temVisual, podeComprar, tabuleiroDoBot } = await import('../src/meta/cosmeticos');
+    const { novoProgresso } = await import('../src/meta/progresso');
+    const p = novoProgresso();
+    expect(temVisual(p, 'tab-aurora')).toBe(false);
+    expect(podeComprar(p, 'tab-aurora')).toBe('invalido');
+    const a = ganharExclusivo(p, 'seq7');
+    expect(a.novos.map(i => i.id)).toEqual(['tab-aurora']);
+    expect(temVisual(a.p, 'tab-aurora')).toBe(true);
+    expect(ganharExclusivo(a.p, 'seq7').novos).toHaveLength(0);
+    expect(ganharExclusivo(p, 'convite3').novos.map(i => i.id)).toEqual(['av-embaixador']);
+    for (let i = 0; i < 50; i++) expect(tabuleiroDoBot(i / 50)).not.toBe('tab-aurora');
   });
 });
