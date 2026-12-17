@@ -4566,13 +4566,16 @@ body.tabe-skin.tabe-arte.tabe-aurora .cell.theirs{background-image:linear-gradie
 .ms3 .cv-meta.com-excl{padding-top:4px;padding-bottom:4px}
 .ms-excl-tab{top:-13px;right:-10px;padding:1px 2px}.ms-excl-tab img{width:20px;height:20px}.ms-excl-tab em{font-size:7.5px}
 /* exclusivo: prévia menor para caber a explicação e o botão */
-.ov.visual .vs-det:has(.vs-excl-info) .vs-palco{min-height:0!important;max-height:72px;flex:0 0 auto!important}
-.ov.visual .vs-det:has(.vs-excl-info) .vs-palco .pv-av.grande{height:68px!important;width:68px!important}
-.ov.visual .vs-det:has(.vs-excl-info) .vs-palco .pv-arte.grande{height:68px;width:68px}
 .ov.visual .vs-det:has(.vs-excl-info){gap:2px}
 .ov.visual .vs-det:has(.vs-excl-info) .vs-det-nome{min-height:0;flex:none;-webkit-line-clamp:1;font-size:14px}
 .ov.visual .vs-det:has(.vs-excl-info)>*{flex-shrink:0}
-.ov.visual .vs-det:has(.vs-excl-info) .vs-palco{max-height:58px}
-.ov.visual .vs-det:has(.vs-excl-info) .pv-arte.grande{width:54px!important;height:54px!important;gap:1px!important;padding:2px!important}
-.ov.visual .vs-det:has(.vs-excl-info) .pv-av.grande{width:56px!important;height:56px!important}
 .ov.visual .vs-det:has(.vs-excl-info) .vs-excl-info{font-size:10.5px}
+/* exclusivo na Loja: a prévia fica do mesmo tamanho dos outros itens; só o texto e o botão ficam compactos */
+.ov.visual .vs-det:has(.vs-excl-info) .vs-excl-info{margin:0}
+.ov.visual .vs-det:has(.vs-excl-info) .vs-excl-ir{min-height:30px!important}
+/* Missões, Dia 7: selo do exclusivo pequeno no canto de dentro (não cobre o "Dia 7") */
+.ms-excl-tab{top:4px!important;right:4px!important;padding:2px!important;border-radius:6px;flex-direction:row}
+.ms-excl-tab img{width:22px!important;height:22px!important}
+.ms-excl-tab em{display:none}
+.ms-excl-tab::after{content:'✦';position:absolute;top:-6px;left:-6px;color:#ffe08a;font-size:12px;text-shadow:0 0 6px #ffcf6a}
+@media (max-height:380px){.ov.visual .vs-det:has(.vs-excl-info) .vs-excl-info{font-size:10px;line-height:1.2}}
