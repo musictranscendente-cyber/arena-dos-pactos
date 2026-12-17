@@ -1,5 +1,7 @@
 // Lembrete diário (só no app Android): uma notificação no aparelho avisando que o prêmio do dia está pronto.
 // O jogador liga ou desliga; a escolha fica guardada no aparelho. Nada sai do celular.
+// Os avisos são de horário aproximado (isExactNotification: false): assim o Android não abre a tela de
+// "Alarmes e lembretes" pedindo permissão de alarme exato (que o jogo não usa nem pede).
 import { Capacitor } from '@capacitor/core';
 import { LocalNotifications } from '@capacitor/local-notifications';
 
@@ -54,7 +56,7 @@ export async function agendarLembretes(coletouHoje: boolean, texto: (n: number) 
       notifications: IDS.map((id, n) => {
         const at = new Date(primeiro); at.setDate(at.getDate() + n);
         const t = texto(n);
-        return { id, title: t.titulo, body: t.corpo, schedule: { at } };
+        return { id, title: t.titulo, body: t.corpo, schedule: { at }, isExactNotification: false };
       }),
     });
   } catch { /* sem permissão ou sem suporte: o jogo segue normal */ }
@@ -71,14 +73,14 @@ export async function agendarExtras(o: { fimTemporada: number; temporada: AvisoE
   if (!lembreteDisponivel() || !lembreteLigado()) return;
   try {
     await LocalNotifications.cancel({ notifications: EXTRAS.map(id => ({ id })) });
-    const notifs: { id: number; title: string; body: string; schedule: { at: Date } }[] = [];
+    const notifs: { id: number; title: string; body: string; schedule: { at: Date }; isExactNotification: false }[] = [];
     const temp = new Date(o.fimTemporada - 2 * 86400_000); temp.setHours(HORA, 0, 0, 0);
-    if (temp.getTime() > agora.getTime()) notifs.push({ id: ID_TEMPORADA, title: o.temporada.titulo, body: o.temporada.corpo, schedule: { at: temp } });
+    if (temp.getTime() > agora.getTime()) notifs.push({ id: ID_TEMPORADA, title: o.temporada.titulo, body: o.temporada.corpo, schedule: { at: temp }, isExactNotification: false });
     const seg = new Date(agora); seg.setHours(10, 0, 0, 0);
     seg.setDate(seg.getDate() + (((8 - seg.getDay()) % 7) || 7));
-    notifs.push({ id: ID_SEMANA, title: o.semana.titulo, body: o.semana.corpo, schedule: { at: seg } });
+    notifs.push({ id: ID_SEMANA, title: o.semana.titulo, body: o.semana.corpo, schedule: { at: seg }, isExactNotification: false });
     const volta = new Date(agora); volta.setDate(volta.getDate() + 3); volta.setHours(HORA, 0, 0, 0);
-    notifs.push({ id: ID_VOLTA, title: o.volta.titulo, body: o.volta.corpo, schedule: { at: volta } });
+    notifs.push({ id: ID_VOLTA, title: o.volta.titulo, body: o.volta.corpo, schedule: { at: volta }, isExactNotification: false });
     await LocalNotifications.schedule({ notifications: notifs });
   } catch { /* sem permissão: o jogo segue normal */ }
 }
