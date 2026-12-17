@@ -33,7 +33,11 @@ function filhos(a: Node, b: Node): void {
 
 /** Põe `html` dentro de `alvo` mexendo só no que mudou. */
 export function morfar(alvo: Element, html: string): void {
+  // avisos rápidos (somem sozinhos) não fazem parte do HTML novo: ficam na tela
+  const avisos = [...alvo.querySelectorAll(':scope > .hub-aviso')];
+  avisos.forEach(a => a.remove());
   const novo = document.createElement('div');
   novo.innerHTML = html;
   filhos(alvo, novo);
+  avisos.forEach(a => alvo.appendChild(a));
 }

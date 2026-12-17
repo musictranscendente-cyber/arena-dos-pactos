@@ -4358,3 +4358,108 @@ body.land .missoes2.ms3 .ms3-dias .ms-dia,body.land .missoes2.ms3 .ms3-dias .ms-
 .ms3 .ms3-linha .btn,.ms3 .ms3-faixa .btn,.ms3 .cv-meta .btn{font-size:13px!important;padding:5px 14px!important;min-height:0!important;line-height:1.1;width:auto}
 .ms3 .ms3-dias .ms-dia{min-height:0!important;height:auto!important}.ms3-calendario,.ms3-corpo>*{flex:none}
 .missoes2.ms3 .ms3-dias .ms-dia .ms-arte,body.land .missoes2.ms3 .ms3-dias .ms-dia .ms-arte{height:clamp(32px,9vmin,44px)!important;width:auto!important;min-width:0}
+/* ===== Missões: tudo cabe sem deslizar (missões em 2 colunas, cartões compactos) ===== */
+.ms3 .ms3-corpo{overflow-y:auto;gap:6px}
+.ms3 .ms3-cab{gap:8px;flex-wrap:nowrap;min-width:0}
+.ms3 .ms3-cab .ms-h{white-space:nowrap;flex:none}
+.ms3 .ms3-cab .ms-fogo{margin-left:6px}
+.ms3 .ms3-cab .ms-seq-txt{flex:1;min-width:0;font-size:11.5px;line-height:1.2;color:#d9cff7;text-align:right}
+.ms3 .ms3-cab .ms-seq-txt .ic{height:14px}
+.ms3 .ms3-cab .ms-tempo{flex:none;font-size:12px;padding:2px 10px}
+.ms3 .ms-sino{padding:3px 8px;font-size:11.5px}
+.ms3 .ms3-calendario{gap:4px;padding:6px 10px 8px}
+.ms3 .ms3-dias{padding-top:6px;gap:5px}
+.ms3 .ms3-dias .ms-dia{padding:9px 2px 4px;gap:2px}
+.ms3 .ms3-dias .ms-dia small{font-size:10px}
+/* missões em 2 colunas */
+.missoes2.ms3 .ms-lista,body.land .missoes2.ms3 .ms-lista{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;overflow:visible;padding:0;min-height:0}
+.missoes2.ms3 .ms-m,body.land .missoes2.ms3 .ms-m{grid-template-columns:auto minmax(0,1fr) auto;gap:2px 8px;padding:5px 8px;border-radius:12px}
+.missoes2.ms3 .ms-ic{width:32px;height:32px;grid-row:1/3}
+.missoes2.ms3 .ms-ic .ic{height:22px}
+.missoes2.ms3 .ms-txt{grid-row:1/3;gap:3px}
+.missoes2.ms3 .ms-txt b{font-size:12.5px;line-height:1.15}
+.missoes2.ms3 .ms-txt small{font-size:10.5px}
+.missoes2.ms3 .ms-barra{height:12px}
+.missoes2.ms3 .ms-barra em{font-size:9.5px}
+.missoes2.ms3 .ms-premio{grid-column:3;grid-row:1;font-size:12.5px;text-align:right}
+.missoes2.ms3 .ms-premio .ic{width:14px;height:14px}
+.missoes2.ms3 .ms-acao{grid-column:3;grid-row:2;min-width:0}
+.missoes2.ms3 .ms-acao .btn,.missoes2.ms3 .ms-m .btn.mini{min-height:24px!important;padding:2px 10px!important;font-size:11.5px!important}
+.missoes2.ms3 .ms-estado{font-size:11px;padding:2px 8px}
+.missoes2.ms3 .ms-bau .ms-acao{grid-row:1/3}
+/* faixas mais baixas */
+.ms3 .ms3-faixa{padding:5px 12px}
+.ms3 .ms3-arte{height:clamp(36px,10vmin,52px)}
+/* Amigos: o código e o campo do amigo numa linha só */
+.ms3 .ms3-linha{flex-wrap:nowrap;padding:6px 12px;gap:10px}
+.ms3 .cv-codigo{flex-wrap:nowrap;gap:6px}
+.ms3 .cv-codigo>b{font-size:18px;letter-spacing:3px;padding:1px 10px}
+.ms3 .cv-usar{display:flex;flex-direction:row;align-items:center;gap:6px;margin:0 0 0 auto}
+.ms3 .cv-usar small{font-size:11px;max-width:9em;line-height:1.15;text-align:right}
+.ms3 .cv-in{width:8.5em;padding:3px 6px;font-size:13px}
+.ms3 .cv-metas{gap:6px}
+.ms3 .cv-meta{min-height:0;padding:6px;gap:2px}
+.ms3 .cv-meta b{font-size:14px}
+.ms3 .cv-meta span{font-size:12px}
+@media (max-width:760px){.ms3 .cv-usar small{display:none}}
+@media (max-height:420px){
+  .ms3 .ms3-cab .ms-h{font-size:15px}
+  .missoes2.ms3 .ms-m{padding:4px 7px}
+  .missoes2.ms3 .ms-ic{width:28px;height:28px}
+}
+/* Diárias: 3 colunas de missões e dias mais baixos (cabe sem deslizar) */
+.missoes2.ms3.aba-dia .ms-lista,body.land .missoes2.ms3.aba-dia .ms-lista{grid-template-columns:repeat(3,minmax(0,1fr))}
+.ms3 .ms3-dias .ms-dia .ms-cadeado{display:none}
+.missoes2.ms3 .ms3-dias .ms-dia .ms-arte,body.land .missoes2.ms3 .ms3-dias .ms-dia .ms-arte{height:clamp(26px,8vmin,40px)!important}
+.ms3.aba-dia .ms-premio{font-size:11.5px}
+.ms3.aba-dia .ms-txt b{font-size:12px}
+@media (max-height:460px){
+.missoes2.ms3 .ms3-dias .ms-dia .ms-arte,body.land .missoes2.ms3 .ms3-dias .ms-dia .ms-arte{height:24px!important}
+.ms3 .ms3-dias .ms-dia{padding:8px 2px 3px;gap:1px}
+.ms3 .ms3-dias .ms-dia b{font-size:9.5px;line-height:1.1}
+.ms3 .ms3-dias .ms-dia .btn.mini{min-height:19px!important;font-size:10.5px!important;padding:0 7px!important}
+.ms3 .ms3-dias .ms-dia .ms-check{font-size:14px}
+.ms3 .ms3-calendario{padding:4px 8px 6px;gap:2px}
+.ms3 .ms3-corpo{gap:4px}
+.ms3 .ms3-cab .ms-h{font-size:14px}
+.ms3 .ms-info{width:24px;height:24px;font-size:14px}
+.missoes2.ms3 .ms-m{padding:3px 7px}
+}
+@media (max-height:460px){
+.missoes2.ms3 .ms-txt b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11.5px}
+.missoes2.ms3 .ms-txt small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.missoes2.ms3 .ms-ic{width:26px;height:26px}.missoes2.ms3 .ms-ic .ic{height:19px}
+.missoes2.ms3 .ms-barra{height:11px}
+.missoes2.ms3>.panel{padding-top:4px;padding-bottom:6px}
+.missoes2.ms3 .ms-topo{padding-top:4px;padding-bottom:2px;margin-bottom:2px}
+.missoes2.ms3 .titulo-faixa{font-size:18px}
+.ms3 .ms3-cab{margin:0}
+.ms3 .ms3-cab .ms-tempo{padding:1px 8px;font-size:11px}
+}
+/* Recompensas da temporada: pontos numa linha e ligas em 2 colunas (cabe sem deslizar) */
+.rr-corpo2{display:flex;flex-direction:column;gap:6px;min-height:0;overflow-y:auto}
+.rr-corpo2 h3{margin:2px 0 0;font-size:13px;color:#ffe29a;text-transform:uppercase;letter-spacing:.5px}
+.rr-linha-pts{display:flex;flex-wrap:wrap;gap:5px}
+.rr-pt{font-size:12px;padding:3px 9px;border-radius:999px;border:1px solid #e9c77a55;background:linear-gradient(180deg,#2a1660,#120a30);white-space:nowrap}
+.rr-pt b{font-weight:900}.rr-pt.bom b{color:#7dff9a}.rr-pt.ruim b{color:#ff8a8a}
+.rr-corpo2 .rr-nota{margin:0;font-size:11.5px;line-height:1.3}
+.rr-corpo2 .rr-nota .ic{height:14px}
+.rr-grade{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.rr-grade .rr-liga{padding:2px 10px 2px 4px}
+.rr-grade .rr-liga .rr-emb{width:34px;height:34px}
+@media (max-height:420px){.rr-grade .rr-liga .rr-emb{width:28px;height:28px}.rr-grade{gap:4px}.rr-pt{font-size:11px;padding:2px 7px}.rr-corpo2{gap:4px}}
+.rr-grade .rr-liga{min-height:0}.rk-recomp .rr-topo{margin-bottom:2px}
+@media (max-height:420px){.rr-grade .rr-liga{padding:0 8px 0 3px}.rr-grade .rr-liga .rr-emb{width:26px;height:26px}.rr-corpo2 .rr-nota{font-size:11px}.rk-recomp>.panel{padding-top:6px;padding-bottom:8px}}
+/* Ranqueada: coluna da esquerda cabe sem deslizar no celular deitado */
+@media (max-height:460px){
+.ov.ranking .rk-emblema.com-img{width:54px;height:54px}
+.ov.ranking .rk-eu{gap:3px}
+.ov.ranking .rk-ligaNome{font-size:14px;padding:1px 12px}
+.ov.ranking .rk-meus b{font-size:15px}.ov.ranking .rk-meus span{padding:1px 6px}
+.ov.ranking .rk-falta,.ov.ranking .rk-vd{font-size:11px;line-height:1.2}
+.ov.ranking .rk-barra{margin:1px 0}
+.ov.ranking .rk-jogar.btn.go{min-height:36px;font-size:16px}
+.ov.ranking .rk-recomp-bt{margin-top:2px;padding:2px 12px 2px 4px;font-size:12px}
+.ov.ranking .rk-recomp-bt .rk-bau{height:26px}
+}
+@media (max-height:460px){.ov.ranking .rk-emblema.com-img{width:48px;height:48px}.ov.ranking .rk-meus small{font-size:9.5px}}

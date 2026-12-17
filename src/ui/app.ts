@@ -807,7 +807,7 @@ function marcarNovasVistas(): void {
 }
 
 /** Janelas com rolagem que não podem voltar para o topo quando a tela é redesenhada (ex.: coletar uma missão). */
-const ROLAGENS = ['.ov.missoes', '.ov.missoes .panel', '.ov.config', '.ov.config .panel', '.ov.visual .vs-grade', '.ov.visual .vs-corpo'];
+const ROLAGENS = ['.ov.missoes', '.ov.missoes .panel', '.ov.missoes .ms3-corpo', '.ov.config', '.ov.config .panel', '.ov.visual .vs-grade', '.ov.visual .vs-corpo'];
 
 function render(): void {
   const antes = ROLAGENS.map(s => document.querySelector(s)?.scrollTop ?? 0);
@@ -843,7 +843,7 @@ function desenhar(): void {
     const dlg = dialogo === 'nivel' ? dificuldadeHtml(deckAtivo(meus), nivel) : dialogo === 'regras' ? regrasHtml(prog.teste, dev)
       : dialogo === 'missoes' ? missoesHtml(prog, hoje(), telaMissoes, new Date(), dadosAmigos()) : dialogo === 'config' ? configHtml(perfil, avisoCfg, telaCfg, nomeRascunho)
       : dialogo === 'visual' ? visualHtml(prog, telaVisual, signoDoJogador(), perfil, nomeRascunho)
-      : dialogo === 'ranking' ? rankingHtml(situacaoRanking(), situacaoRanking().estado !== 'carregando' && acessoRanking() !== 'indisponivel' ? classificacaoAtual() : null, acessoRanking(), moedasHtml(prog)) + (recompRank ? recompensasRankHtml(situacaoRanking().meu?.pontos ?? null, Math.max(1, Math.ceil((situacaoRanking().temporada.fim - Date.now()) / 86400_000))) : '') + (busca ? buscaHtml(busca.rival, Date.now() - busca.inicio) : '') + (premioRank ?? '') : '';
+      : dialogo === 'ranking' ? rankingHtml(situacaoRanking(), situacaoRanking().estado !== 'carregando' && acessoRanking() !== 'indisponivel' ? classificacaoAtual() : null, acessoRanking(), moedasHtml(prog)) + (recompRank ? recompensasRankHtml(situacaoRanking().meu?.pontos ?? null) : '') + (busca ? buscaHtml(busca.rival, Date.now() - busca.inicio) : '') + (premioRank ?? '') : '';
     const conteudo = gal ? galleryHtml(gal, galSel)
       : tela === 'montar' && montagem ? montarHtml(montagem, meus.decks, meus.ativo, prog)
       : tela === 'conhecer' ? startHtml(new Date()) + (dialogo === 'regras' ? dlg : '')
@@ -853,7 +853,7 @@ function desenhar(): void {
       : hubHtml(new Date(), deckAtivo(meus), prog, temColeta(prog, hoje()), perfil.nome) + dlg + (prog.inicial ? '' : inicialHtml());
     const extra = somHtml() + (revela ?? '') + htmlDesafio();
     // Loja/Personalizar já aberta: muda só o que mudou (trocar de aba ou de item não recria as imagens nem pisca)
-    if (dialogo === 'visual' && root.querySelector('.ov.visual')) morfar(root, conteudo + extra);
+    if ((dialogo === 'visual' && root.querySelector('.ov.visual')) || (dialogo === 'missoes' && root.querySelector('.ov.missoes'))) morfar(root, conteudo + extra);
     else { root.innerHTML = conteudo; root.insertAdjacentHTML('beforeend', extra); }
     ajustarZooms(root);
     return;
@@ -1206,7 +1206,7 @@ function menuClick(a: string | undefined, t: HTMLElement): boolean {
       amigosCodigo = cod;
       void usarCodigo(cod).then(r => {
         const msgs: Record<string, string> = { ok: T.cvOk, invalido: T.cvInvalido, proprio: T.cvProprio, ja: T.cvJa, antiga: T.cvAntiga, conta: T.cvPrecisaConta, erro: T.cvFalhou };
-        amigosMsg = msgs[r] ?? T.cvFalhou;
+        aviso(msgs[r] ?? T.cvFalhou);
         if (r === 'ok' || r === 'ja') mudarProgresso({ ...prog, convite: { ...prog.convite, usou: true } });
         if (r === 'ok') amigosCodigo = '';
         abrirAmigos(); render();
@@ -1618,7 +1618,7 @@ async function pegarPremiosConvite(): Promise<void> {
       partes.push(T.cvMetaPronta, [r.premio.poeira ? `+${r.premio.poeira} ✨` : '', r.premio.gemas ? `+${r.premio.gemas} 💎` : ''].filter(Boolean).join(' · '));
     }
   }
-  if (p === prog) { amigosMsg = T.cvNadaPegar; render(); return; }
+  if (p === prog) { aviso(T.cvNadaPegar); return; }
   mudarProgresso(p); tocar('vitoria'); amigosMsg = '';
   if (cartas.length) revela = revelarHtml(T.cvMetaPronta, cartas, novas, partes.filter(x => x !== T.cvMetaPronta).join(' · '));
   else aviso(partes.join(' · '));

@@ -79,10 +79,9 @@ function amigosHtml(p: Progresso, a: DadosAmigos): string {
   // quem foi convidado: campo para o código (contas novas) ou como está o convite
   const usar = p.convite.ganhou || m.confirmei ? `<p class="cv-status ok">✓ ${T.cvGanhou}</p>`
     : p.convite.usou || m.usei ? `<p class="cv-status">✓ ${T.cvUsado} · ${T.cvFaltam(Math.max(1, PARTIDAS_CONVITE - p.convite.partidas))}</p>`
-    : `<div class="cv-usar"><small>${T.cvTemCodigo}</small><span><input id="cv-cod" class="cv-in" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="${T.cvDigite}" value="${a.codigo.replace(/[^A-Z0-9]/gi, '')}"><button class="btn rc mini" data-act="cv-usar">${T.cvUsar}</button></span></div>`;
+    : `<div class="cv-usar" title="${T.cvTemCodigo}"><small>${T.cvTemCodigo}</small><input id="cv-cod" class="cv-in" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="${T.cvDigite}" aria-label="${T.cvTemCodigo}" value="${a.codigo.replace(/[^A-Z0-9]/gi, '')}"><button class="btn rc mini" data-act="cv-usar">${T.cvUsar}</button></div>`;
   const linha = `<div class="ms3-linha"><div class="cv-codigo"><small>${T.cvSeuCodigo}</small><b>${m.codigo}</b><button class="btn go mini" data-act="cv-convidar">${T.cvConvidar}</button>`
-    + `<button class="btn rc mini cv-pegar${m.aPagar ? ' tem' : ''}" data-act="cv-pegar">${T.cvPegar}${m.aPagar ? ` <em>${m.aPagar}</em>` : ''}</button></div>${usar}</div>`
-    + (a.msg ? `<p class="cv-msg">${a.msg}</p>` : '');
+    + `<button class="btn rc mini cv-pegar${m.aPagar ? ' tem' : ''}" data-act="cv-pegar">${T.cvPegar}${m.aPagar ? ` <em>${m.aPagar}</em>` : ''}</button></div>${usar}</div>`;
   const metas = METAS_CONVITE.map((mt, i) => {
     const feita = p.convite.metas.includes(i), pronta = !feita && m.confirmados >= mt.amigos;
     return `<div class="cv-meta${feita ? ' feita' : ''}${pronta ? ' pronta' : ''}"><b>${T.cvAmigosN(mt.amigos)}</b><span>${premioConviteTxt(mt.premio)}</span>${feita ? '<i class="ms-check">✓</i>' : pronta ? `<button class="btn go mini" data-act="cv-pegar">${T.resgatar}</button>` : ''}</div>`;
@@ -157,8 +156,8 @@ export function missoesHtml(p: Progresso, dia: string, tm: TelaMissoes = { ajuda
   const topo = `<div class="gtop ms-topo"><h2 class="titulo-faixa"><span class="ms-tit-ic" aria-hidden="true">${ic('missoes')}</span>${T.missoes}</h2>${abas}<span class="m-topo-bts">${moedasHtml(p)}<button class="m-fecha" data-act="fechar" aria-label="${T.sair}">✕</button></span></div>`;
   const corpo = aba === 'semana' ? semanaisHtml(p, agora) : aba === 'amigos' ? amigosHtml(p, amigos)
     // Diárias: a recompensa de entrar (7 dias numa linha) e, embaixo, as missões do dia
-    : `<section class="ms3-calendario">${cabecalho(ic('premio'), T.calendario, `<span class="ms-fogo">${ic('sequencia')}<b>${T.sequenciaN(seguidos)}</b></span>`)}`
-      + `<div class="ms3-dias">${dias}</div><div class="ms3-seq">${aviso}${sino}</div></section>`
+    : `<section class="ms3-calendario">${cabecalho(ic('premio'), T.calendario, `<span class="ms-fogo">${ic('sequencia')}<b>${T.sequenciaN(seguidos)}</b></span>${aviso}${sino}`)}`
+      + `<div class="ms3-dias">${dias}</div></section>`
       + cabecalho(ic('pontos'), T.missoesDiarias, `<span class="ms-tempo">⏳ ${T.atualizamEm}: <b>${tempoAteMeiaNoite(agora)}</b></span><button class="ms-info${tm.ajuda ? ' on' : ''}" data-act="majuda" aria-label="${T.comoFunciona}" aria-expanded="${tm.ajuda}">i</button>`)
       + (tm.ajuda ? `<p class="ms-ajuda">${T.ajudaMissoes}</p>` : '')
       + `<div class="ms-lista">${lista}${bau}</div>`;

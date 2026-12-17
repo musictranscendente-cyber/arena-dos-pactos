@@ -66,20 +66,18 @@ export function rankingHtml(sit: SituacaoRanking, cls: Classificacao | null, ace
 const BAU = `<img class="rk-bau" src="${bauUrl}" alt="" draggable="false">`;
 
 /** Janela "Recompensas da temporada": como ganhar pontos e o prêmio de cada liga (a do jogador em destaque). */
-export function recompensasRankHtml(pontos: number | null, dias: number): string {
+export function recompensasRankHtml(pontos: number | null): string {
   const minha = pontos === null ? -1 : ligaDe(pontos);
-  const linha = (ic2: string, txt: string, v: string, cls = '') => `<li class="${cls}"><span class="rr-ic">${ic2}</span><span class="rr-txt">${txt}</span><b>${v}</b></li>`;
-  const pts = linha(ic('trofeu'), T.rank.ptVitoria, `+${VITORIA}`, 'bom')
-    + linha(ic('posicao'), T.rank.ptRival, `${T.rank.ate} +${BONUS_MAX}`, 'bom')
-    + linha(ic('sequencia'), T.rank.ptSequencia, `+${BONUS_SEQUENCIA}`, 'bom')
-    + linha(ic('escudo'), T.rank.ptEmpate, `+${EMPATE}`)
-    + linha(ic('derrota'), T.rank.ptDerrota, `−${DERROTA}`, 'ruim');
+  // pontos numa linha só (curta), para a janela caber sem deslizar
+  const pt = (txt: string, v: string, cls: string) => `<span class="rr-pt ${cls}">${txt} <b>${v}</b></span>`;
+  const pts = pt(T.rank.ptVitoria, `+${VITORIA}`, 'bom') + pt(T.rank.ptRival, `${T.rank.ate} +${BONUS_MAX}`, 'bom')
+    + pt(T.rank.ptSequencia, `+${BONUS_SEQUENCIA}`, 'bom') + pt(T.rank.ptEmpate, `+${EMPATE}`, '') + pt(T.rank.ptDerrota, `−${DERROTA}`, 'ruim');
   const premio = (pz: { poeira: number; gemas: number }) => `${num(pz.poeira)} ${ic('poeira')}${pz.gemas ? ` + ${pz.gemas} ${ic('gema')}` : ''}`;
   const ligas = LIGAS.map((l, i) => `<li class="rr-liga${i === minha ? ' minha' : ''}">${ligaImg(l.id, 'rr-emb')}<span class="rr-nome"><b>${nomeLiga(i)}</b><small>${num(l.min)} ${T.rank.pontos}${LIGAS_PISO.includes(i) ? ` · ${ic('escudo')}` : ''}${i === minha ? ` · ${T.rank.suaLiga}` : ''}</small></span><span class="rr-premio">${premio(PREMIO_LIGA[i])}</span></li>`).join('')
     + `<li class="rr-liga top10">${ligaImg('top10', 'rr-emb')}<span class="rr-nome"><b>${T.rank.top10}</b><small>${T.rank.trofeuExtra}</small></span><span class="rr-premio">+${GEMAS_TOP10} ${ic('gema')}</span></li>`;
   return `<div class="ov rk-recomp cosmo-fundo"><div class="panel wide painel-cosmico"><div class="gtop rr-topo"><h2 class="titulo-faixa">${BAU}${T.rank.recompensas}</h2><button class="m-fecha" data-act="rk-recomp-fechar" aria-label="${T.sair}">✕</button></div>`
-    + `<div class="rr-corpo"><section class="rr-pontos"><h3>${T.rank.comoPontos}</h3><ul>${pts}</ul><p class="rr-nota">${T.rank.nuncaCai}</p><p class="rr-nota">${ic('temporada')} ${T.rank.termina(dias)} · ${T.rank.virada}</p></section>`
-    + `<section class="rr-ligas"><h3>${T.rank.premioFim}</h3><ul>${ligas}</ul></section></div></div></div>`;
+    + `<div class="rr-corpo2"><div class="rr-linha-pts">${pts}</div><p class="rr-nota">${ic('escudo')} ${T.rank.nuncaCai} ${T.rank.virada}</p>`
+    + `<h3>${T.rank.premioFim}</h3><ul class="rr-grade">${ligas}</ul></div></div></div>`;
 }
 
 /** Tempo decorrido da busca (m:ss). */
