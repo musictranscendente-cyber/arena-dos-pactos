@@ -93,9 +93,11 @@ function suporteHtml(): string {
  * Configurações: categorias na lateral; "Geral" mostra tudo junto, as outras só a sua parte.
  * Todas as ações são as de antes (mesmos data-act); sair da conta e restaurar cópia pedem confirmação.
  */
-export function configHtml(perfil: Perfil, aviso: string, t: TelaConfig = { aba: 'geral', confirma: null }, nome: string | null = null): string {
+export function configHtml(perfil: Perfil, aviso: string, t: TelaConfig = { aba: 'geral', confirma: null }, nome: string | null = null, dev = false): string {
   const semConta = emPortal();
-  const abas = ABAS;
+  // Recuperar progresso (cópias de segurança): só no modo desenvolvedor, para suporte; o jogador já tem o salvamento na nuvem
+  const abas = ABAS.filter(a => a.id !== 'recuperar' || dev);
+  if (t.aba === 'recuperar' && !dev) t = { ...t, aba: 'geral' };
   const partes: Record<Exclude<AbaConfig, 'geral'>, () => string> = {
     // conta e perfil juntos: o nome de invocador logo abaixo do login
     conta: () => (semConta ? '' : bloco('conta', ic('avatar'), T.cfgConta, contaHtml(t))) + bloco('perfil', ic('escudo'), T.cfgPerfil, `<label class="cfg-campo" for="cfg-nome"><small>${T.cfgNome}</small></label>${campoNomeHtml(perfil, nome)}`),
@@ -105,7 +107,7 @@ export function configHtml(perfil: Perfil, aviso: string, t: TelaConfig = { aba:
     recuperar: () => bloco('recuperar', '☁️', T.cfgRecuperar, recuperarHtml(t)),
     suporte: () => bloco('suporte', '🎧', T.cfgSuporte, suporteHtml()),
   };
-  const ordem = Object.keys(partes) as Exclude<AbaConfig, 'geral'>[];
+  const ordem = (Object.keys(partes) as Exclude<AbaConfig, 'geral'>[]).filter(k => k !== 'recuperar' || dev);
   const conteudo = t.aba === 'geral' ? ordem.map(k => partes[k]()).join('') : partes[t.aba]();
   const nav = abas.map(a => `<button class="cfg-aba${a.id === t.aba ? ' on' : ''}" data-act="cfg-aba" data-a="${a.id}" aria-pressed="${a.id === t.aba}"><span aria-hidden="true">${a.i}</span><b>${T.cfgAbas[a.id]}</b></button>`).join('');
   return `<div class="ov config cfg-v2 cosmo-fundo"><div class="panel wide"><div class="gtop cfg-topo"><h2><span class="cfg-ic" aria-hidden="true">${ic('config')}</span>${T.config}</h2><button class="m-fecha" data-act="fechar" aria-label="${T.fechar}">✕</button></div>`

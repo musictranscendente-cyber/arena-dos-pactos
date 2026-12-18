@@ -857,7 +857,7 @@ function desenhar(): void {
     if (temAtualizacao) mostrarAtualizacao();
     emDia();
     const dlg = dialogo === 'nivel' ? dificuldadeHtml(deckAtivo(meus), nivel) : dialogo === 'regras' ? regrasHtml(prog.teste, dev)
-      : dialogo === 'missoes' ? missoesHtml(prog, hoje(), telaMissoes, new Date(), dadosAmigos()) : dialogo === 'config' ? configHtml(perfil, avisoCfg, telaCfg, nomeRascunho)
+      : dialogo === 'missoes' ? missoesHtml(prog, hoje(), telaMissoes, new Date(), dadosAmigos()) : dialogo === 'config' ? configHtml(perfil, avisoCfg, telaCfg, nomeRascunho, dev)
       : dialogo === 'visual' ? visualHtml(prog, telaVisual, signoDoJogador(), perfil, nomeRascunho)
       // procurando adversário: só a tela da busca (a tabela do ranking não aparece por baixo, nem por um instante)
       : dialogo === 'ranking' && busca ? buscaHtml(busca.rival, Date.now() - busca.inicio)

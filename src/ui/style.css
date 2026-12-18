@@ -4607,3 +4607,10 @@ body.tabe-skin.tabe-arte.tabe-aurora .cell.theirs{background-image:linear-gradie
 /* Evento da Temporada: tudo centralizado */
 .hub-v2 .hub-evento.hub-ev3{flex-direction:column;align-items:center;text-align:center}
 .hub-v2 .hub-ev3>b,.hub-v2 .hub-ev3 small{text-align:center!important;width:100%;justify-content:center}
+/* fim de partida: sem "Derrotados/Venceram" (o título já diz); signos e deck lado a lado, centralizados */
+.fim2-so-eu .fim2-estado{display:none!important}
+.fim2-so-eu .fim2-lado{display:flex!important;flex-direction:row;align-items:center;justify-content:center;gap:12px}
+.fim2-so-eu .fim2-sgs,.fim2-so-eu .fim2-deck{margin:0}
+/* derrota: a base (plataforma) e as casas descem juntas, sem descolar */
+.board.desaba-p .cell.mine:nth-child(odd),.board.desaba-e .cell.theirs:nth-child(odd){animation-delay:0s}
+.board.com-fx.desaba-p .cell.mine:nth-child(odd),.board.com-fx.desaba-e .cell.theirs:nth-child(odd){animation-delay:var(--fx-atraso)}

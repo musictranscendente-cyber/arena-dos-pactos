@@ -61,7 +61,7 @@ export const TABULEIROS: readonly ItemVisual[] = [
     tab: { tinta: '#6a4a9a', modo: 'multiply', plat: ['#5a4680', '#36285a', '#1c1430'], borda: '#c79cff', brilho: '#a45cff', cena: 'saturate(1.2) brightness(.6) contrast(1.1)', friso: 'brightness(.45) saturate(1.4) hue-rotate(20deg)' } },
   // exclusivo: primeira sequência de 7 dias seguidos
   { id: 'tab-aurora', tipo: 'tabuleiro', n: ['Aurora Eterna', 'Eternal Aurora'], r: 'l', preco: null, exclusivo: 'seq7',
-    tab: { tinta: '#a8f5e4', modo: 'multiply', plat: ['#f2fffb', '#b4ece6', '#7ab8d8'], borda: '#ecfff8', brilho: '#7affd8', cena: 'hue-rotate(-30deg) saturate(1.25) brightness(1.02)', friso: 'hue-rotate(-40deg) saturate(1.3)' } },
+    tab: { tinta: '#a8f5e4', modo: 'multiply', plat: ['#f2fffb', '#b4ece6', '#7ab8d8'], borda: '#ecfff8', brilho: '#7affd8', cena: 'hue-rotate(-30deg) saturate(1.25) brightness(1.02)', friso: 'saturate(.45) brightness(1.3) hue-rotate(-30deg)' } },
 ];
 
 /**
