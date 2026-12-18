@@ -525,6 +525,7 @@ export const T_TR: TextosPT = {
   cartaRara: '1 nadir kart',
   cartaEpica: '1 epik kart',
   nCartas: (n: number) => `${n} kart`,
+  nCartasAleatorias: (n: number) => `${n} rastgele kart`,
   temPremio: 'Alınacak bir ödül var!',
   tempoEsgotado: 'Süre doldu!',
   tempoRestante: (s: number) => `${s} saniye kaldı`,

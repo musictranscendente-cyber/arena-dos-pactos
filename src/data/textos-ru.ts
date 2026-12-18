@@ -534,6 +534,7 @@ export const T_RU: TextosPT = {
   cartaRara: '1 редкая карта',
   cartaEpica: '1 эпическая карта',
   nCartas: (n: number) => `${n} ${carta(n)}`,
+  nCartasAleatorias: (n: number) => `${n} случайн. ${carta(n)}`,
   temPremio: 'Есть награда, которую можно забрать!',
   tempoEsgotado: 'Время вышло!',
   tempoRestante: (s: number) => `Осталось ${s} с`,

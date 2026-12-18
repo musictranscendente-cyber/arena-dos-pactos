@@ -534,6 +534,7 @@ const T_PT = {
   cartaRara: '1 carta rara',
   cartaEpica: '1 carta épica',
   nCartas: (n: number) => `${n} cartas`,
+  nCartasAleatorias: (n: number) => `${n} cartas aleatórias`,
   temPremio: 'Tem prêmio para coletar!',
   tempoEsgotado: 'Tempo esgotado!',
   tempoRestante: (s: number) => `${s} segundos restantes`,

@@ -527,6 +527,7 @@ export const T_IT: TextosPT = {
   cartaRara: '1 carta rara',
   cartaEpica: '1 carta epica',
   nCartas: (n: number) => `${n} carte`,
+  nCartasAleatorias: (n: number) => `${n} carte casuali`,
   temPremio: 'C’è un premio da riscuotere!',
   tempoEsgotado: 'Tempo scaduto!',
   tempoRestante: (s: number) => `Mancano ${s} secondi`,

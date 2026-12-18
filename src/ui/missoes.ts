@@ -23,7 +23,7 @@ function exclusivoPendente(p: Progresso, id: string) {
 function premioTexto(pr: PremioLogin): string {
   const partes: string[] = [];
   if (pr.poeira) partes.push(`${pr.poeira} ${ic('poeira')}`);
-  if (pr.cartas) partes.push(pr.cartas.r === 'qualquer' ? T.nCartas(pr.cartas.n) : pr.cartas.r === 'c' ? T.cartaComum : pr.cartas.r === 'r' ? T.cartaRara : T.cartaEpica);
+  if (pr.cartas) partes.push(pr.cartas.r === 'qualquer' ? T.nCartasAleatorias(pr.cartas.n) : pr.cartas.r === 'c' ? T.cartaComum : pr.cartas.r === 'r' ? T.cartaRara : T.cartaEpica);
   if (pr.gemas) partes.push(`${pr.gemas} ${ic('gema')}`);
   return partes.join(' + ');
 }

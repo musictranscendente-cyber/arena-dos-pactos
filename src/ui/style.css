@@ -4604,3 +4604,6 @@ body.tabe-skin.tabe-arte.tabe-aurora .cell.theirs{background-image:linear-gradie
 .missoes2.ms3.aba-dia .ms-m{padding:8px 10px!important}
 .missoes2.ms3.aba-dia .ms-txt b{font-size:13.5px!important;white-space:normal}
 .missoes2.ms3.aba-dia .ms-ic{width:36px;height:36px}
+/* Evento da Temporada: tudo centralizado */
+.hub-v2 .hub-evento.hub-ev3{flex-direction:column;align-items:center;text-align:center}
+.hub-v2 .hub-ev3>b,.hub-v2 .hub-ev3 small{text-align:center!important;width:100%;justify-content:center}
