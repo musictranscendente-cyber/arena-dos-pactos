@@ -4616,3 +4616,6 @@ body.tabe-skin.tabe-arte.tabe-aurora .cell.theirs{background-image:linear-gradie
 .board.com-fx.desaba-p .cell.mine:nth-child(odd),.board.com-fx.desaba-e .cell.theirs:nth-child(odd){animation-delay:var(--fx-atraso)}
 /* vídeos (campeão, avatar, emoticon): fundo transparente enquanto carregam, nunca o quadrado branco */
 video.camp-anim,.av-video video,.emo video,.pv-camp video{background:transparent!important}
+/* base com arte própria do tabuleiro (sem filtro de cor por cima) */
+body.tab-friso.batalha .plat.mine::after{background:var(--tab-friso-img) 0 50%/auto 100% repeat-x;filter:none}
+body.tabe-friso.batalha .plat.theirs::after{background:var(--tabe-friso-img) 0 50%/auto 100% repeat-x;filter:none}

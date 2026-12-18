@@ -65,6 +65,9 @@ const RETRATOS = Object.fromEntries(Object.entries(import.meta.glob('./img/avata
 const CASAS = Object.fromEntries(Object.entries(import.meta.glob('./img/tabuleiros/*.webp', { eager: true, import: 'default' }) as Record<string, string>)
   .map(([k, v]) => [k.replace(/^.*\/|\.webp$/g, ''), v]));
 export const casaTabuleiro = (id: string): string | undefined => CASAS[id];
+/** Arte própria da base (friso) do tabuleiro (img/frisos/<id>.webp). */
+const FRISOS = Object.fromEntries(Object.entries(import.meta.glob('./img/frisos/*.webp', { eager: true, import: 'default' }) as Record<string, string>)
+  .map(([k, v]) => [k.replace(/^.*\/|\.webp$/g, ''), v]));
 
 /** O exclusivo já tem arte no jogo (sem arte, fica escondido até ela chegar). */
 export const temArteExclusiva = (i: ItemVisual) => !!(i.tipo === 'avatar' ? RETRATOS[i.id] : i.tipo === 'tabuleiro' ? CASAS[i.id] : true);
@@ -95,6 +98,10 @@ export function aplicarTabuleiro(id: string, lado: 'p' | 'e' = 'p'): void {
   // Aurora Eterna (exclusivo): um brilho de aurora passa devagar pelas casas
   document.body.classList.toggle(lado === 'p' ? 'tab-aurora' : 'tabe-aurora', id === 'tab-aurora');
   if (casa) st.setProperty(pre + 'casa', `url("${casa}")`);
+  // base (friso da frente) com arte própria do tabuleiro: substitui o mármore pintado
+  const friso = vars ? FRISOS[id] : undefined;
+  document.body.classList.toggle(lado === 'p' ? 'tab-friso' : 'tabe-friso', !!friso);
+  if (friso) st.setProperty(pre + 'friso-img', `url("${friso}")`);
 }
 
 /* ---------- campeão do duelo ---------- */
