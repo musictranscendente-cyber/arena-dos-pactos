@@ -2,7 +2,10 @@
 // preta por um instante no celular), compara o HTML novo com o que já está na tela e muda só o que mudou.
 
 function mesmoTipo(a: Node, b: Node): boolean {
-  return a.nodeType === b.nodeType && a.nodeName === b.nodeName;
+  if (a.nodeType !== b.nodeType || a.nodeName !== b.nodeName) return false;
+  // vídeo com outra fonte: troca o elemento inteiro (mudar o src de um vídeo na tela pisca branco/play no Android)
+  if (a.nodeName === 'VIDEO') return (a as Element).getAttribute('src') === (b as Element).getAttribute('src');
+  return true;
 }
 
 function atualizar(a: Node, b: Node): void {

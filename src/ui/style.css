@@ -4614,3 +4614,5 @@ body.tabe-skin.tabe-arte.tabe-aurora .cell.theirs{background-image:linear-gradie
 /* derrota: a base (plataforma) e as casas descem juntas, sem descolar */
 .board.desaba-p .cell.mine:nth-child(odd),.board.desaba-e .cell.theirs:nth-child(odd){animation-delay:0s}
 .board.com-fx.desaba-p .cell.mine:nth-child(odd),.board.com-fx.desaba-e .cell.theirs:nth-child(odd){animation-delay:var(--fx-atraso)}
+/* vídeos (campeão, avatar, emoticon): fundo transparente enquanto carregam, nunca o quadrado branco */
+video.camp-anim,.av-video video,.emo video,.pv-camp video{background:transparent!important}
