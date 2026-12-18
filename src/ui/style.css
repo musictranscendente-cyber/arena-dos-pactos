@@ -4531,10 +4531,10 @@ body.land .missoes2.ms3 .ms3-dias .ms-dia,body.land .missoes2.ms3 .ms3-dias .ms-
 .av.av-video video{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
 .av.av-video video::-webkit-media-controls,.av.av-video video::-webkit-media-controls-start-playback-button,.av.av-video video::-webkit-media-controls-overlay-play-button{display:none!important}
 /* Aurora Eterna: faixa de luz de aurora passando pelas casas (só o fundo da casa; as criaturas não mudam) */
-body.tab-skin.tab-arte.tab-aurora .cell.mine,body.tabe-skin.tabe-arte.tabe-aurora .cell.theirs{
+body.tab-skin.tab-arte.tab-aurora .board:not(.desaba-p) .cell.mine,body.tabe-skin.tabe-arte.tabe-aurora .board:not(.desaba-e) .cell.theirs{
   background-image:linear-gradient(115deg,transparent 30%,#a8ffe655 42%,#ffb8f055 50%,#c8a8ff44 58%,transparent 70%),var(--tab-casa);
   background-size:300% 100%,100% 100%;background-repeat:no-repeat;animation:aurora-luz 7s ease-in-out infinite}
-body.tabe-skin.tabe-arte.tabe-aurora .cell.theirs{background-image:linear-gradient(115deg,transparent 30%,#a8ffe655 42%,#ffb8f055 50%,#c8a8ff44 58%,transparent 70%),var(--tabe-casa)}
+body.tabe-skin.tabe-arte.tabe-aurora .board:not(.desaba-e) .cell.theirs{background-image:linear-gradient(115deg,transparent 30%,#a8ffe655 42%,#ffb8f055 50%,#c8a8ff44 58%,transparent 70%),var(--tabe-casa)}
 @keyframes aurora-luz{0%{background-position:120% 0,center}100%{background-position:-20% 0,center}}
 @media (prefers-reduced-motion:reduce){body.tab-aurora .cell.mine,body.tabe-aurora .cell.theirs{animation:none}}
 /* avatar em vídeo: ocupa só o círculo do avatar (igual à imagem), sem crescer pelo tamanho do vídeo */
@@ -4619,3 +4619,5 @@ video.camp-anim,.av-video video,.emo video,.pv-camp video{background:transparent
 /* base com arte própria do tabuleiro (sem filtro de cor por cima) */
 body.tab-friso.batalha .plat.mine::after{background:var(--tab-friso-img) 0 50%/auto 100% repeat-x;filter:none}
 body.tabe-friso.batalha .plat.theirs::after{background:var(--tabe-friso-img) 0 50%/auto 100% repeat-x;filter:none}
+/* VS: sem o "Toque para lutar agora" (a partida começa sozinha quando a barra enche) */
+.df-dica{display:none!important}
