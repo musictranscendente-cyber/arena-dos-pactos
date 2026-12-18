@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Transforma o vídeo de apresentação de um campeão (Grok, fundo verde ou magenta) na animação da tela de VS.
 # Uso:  bash ferramentas/campeao_video.sh <video.mp4> <id-da-carta>   (fundo verde ou magenta: a cor é lida do canto do vídeo)
-# Opções: DEST=src/ui/img/emotes ALTURA=240 (emoticons), CRF=41 (arquivo menor), BORDA=60 (suaviza o que foi cortado pela borda do vídeo), SIM=0.25 (apaga também fundo que clareou), BLEND=0.15 (brilho da borda mais transparente), DESPILL=0 (não neutraliza o verde da borda)
+# Opções: DEST=src/ui/img/emotes ALTURA=240 (emoticons), CRF=41 (arquivo menor), BORDA=60 (suaviza o que foi cortado pela borda do vídeo), SIM=0.25 (apaga também fundo que clareou), BLEND=0.15 (brilho da borda mais transparente), DESPILL=0 (não neutraliza o verde da borda), GK=0.8 (fogo/brilho sem tom verde)
 # Gera: src/ui/img/campeoes/<id>.webm  (vídeo VP9 com fundo transparente, em loop, 480 px de altura, sem som)
 set -euo pipefail
 VIDEO="$1"; ID="$2"
@@ -14,7 +14,8 @@ FILTRO="chromakey=0x${HEX:0:6}:${SIM:-0.15}:${BLEND:-0.07},format=rgba"
 # fundo verde: o verde que vazou para a borda e para os brilhos vira neutro (o verde nunca passa do vermelho/azul);
 # o amarelo e o dourado ficam iguais. Fundo magenta: nada a tirar (o verde do personagem fica).
 R=$((16#${HEX:0:2})); G=$((16#${HEX:2:2}))
-GV="g(X,Y)"; [ "${DESPILL:-1}" = 1 ] && [ "$G" -gt "$R" ] && GV="min(g(X,Y),max(r(X,Y),b(X,Y)))"
+# GK=0.8: limita o verde mais forte ainda (fogo e brilho amarelo meio transparentes não ficam esverdeados)
+GV="g(X,Y)"; [ "${DESPILL:-1}" = 1 ] && [ "$G" -gt "$R" ] && GV="min(g(X,Y),max(r(X,Y),b(X,Y))*${GK:-1})"
 # BORDA=N: o que encosta nas bordas do vídeo (asa, capa cortada) some aos poucos em N px, em vez de ter um corte reto
 AV="alpha(X,Y)"; [ "${BORDA:-0}" -gt 0 ] && AV="alpha(X,Y)*min(1,min(min(X,W-1-X),Y)/${BORDA})"
 FILTRO="$FILTRO,geq=r='r(X,Y)':g='$GV':b='b(X,Y)':a='$AV'"
